@@ -409,6 +409,47 @@ each simulated every 5 minutes with the rules below. The local DB covers only ab
   - Main README, Usage: add a sentence once usage-counting has merged.
   - `changelog/price-alerts.json`
 
+### Phase D as built
+- **An alert** (`PriceAlert`) is a kind, a place (`WidgetPlaceRef`: Home and Work by kind, another place by id, or where
+  you are), a fuel and cents, and on or off. The fuel is kept with the alert (the map's when it's set up): a price per
+  litre means nothing on another fuel, and the map's changes often.
+- **The check** (`AlertChecks`) groups the alerts on by place and fuel: each group asks `/stations/best` once (the car
+  driven, `ignoreHours`), and `/stations/trends` once when it has a rise alert, after a probe without the point. A price
+  alert compares its cents with the `cheapestId` station; a rise alert needs `Usual` false and the rise as the text rounds
+  it at least its cents, and the group's smallest threshold is the one told. What's remembered (`AlertState`, per
+  server): each price alert's `Told` and `ToldAt` under its `Condition` (kind, place, fuel, cents: a change starts it
+  afresh, as turning it off does), and each group's last rise. At night nothing is told: a price that didn't tell isn't
+  asked about (nothing it says would change anything), one that told is, to see it go back above; rises aren't asked
+  about at all.
+- **The host** (`IAppHost`): `NotificationsAllowed` (null where alerts can't be checked: the panel and About's line
+  hide), `RequestNotificationsAsync` (Android 13+ asks, twice at most, then its notification settings open) and
+  `AlertsChanged` (check soon, schedule or stop, take back a deleted or turned-off alert's notification).
+- **The panel** lists the alerts with a switch, Change and a bin (Undo), and opens a form in the row: kind, place, fuel
+  and the cents, typed in a text input (`inputmode="decimal"`): a number input's value goes empty while "158," is typed.
+  It asks the probe once, and hides "Unusual rise" on a server without trends.
+- **Review fixes** (an adversarial review of phase D):
+  - an alert turned back on, changed or put back with Undo starts afresh through a `Generation` in its `Condition`: with
+    no alert on, no check ran to forget what it told, and one turned off and on stayed silent; a check that was running
+    can't bring the old memo back either;
+  - the job pins a check to the server it began with (its state too), and posts only for alerts still on with the same
+    `Condition`, then takes back what was posted for one gone meanwhile;
+  - alerts are grouped by the place as it's saved now (`WidgetPlaceRef.Current`): a named place made Home was asked
+    about twice;
+  - rises are told per place and fuel, and the rise's title names the fuel; the smallest rise threshold is 5 ¢, since
+    no station counts as gone up for less (`TrendRules.RiseTenths`); the card and the alerts round a rise the same way
+    (`AreaTrendsView.RoundedRise`, halves up);
+  - the panel keeps the focus when a form opens or closes, names each row's controls with its place, and Escape in the
+    cents cancels the form.
+- **Quiet hours are a setting** (owner, 2026-11-28, after the PR): the panel's *Quiet hours* turn them off or change
+  their start and end, to the minute, past midnight or not (`QuietHours`, `essence.alerts-quiet`, shared by every
+  server, beside the alerts); 10 p.m. to 7 a.m. until changed. A change is checked at once, so turning them off at
+  night brings what was held.
+- **Checked on the owner's phone** (the debug app on production, 2026-11-28): Android 16 asked, the notification came
+  ("Régulier at 139.9 near you", "Costco, 15.1 km · your alert: 160.0 or less", only "Price alert" on the lock screen), a
+  tap opened the station and took it back, a check again posted nothing, revoking the permission stopped the job and
+  About said "notifications not allowed", the dialog came again after one refusal and Android's settings after two, and
+  coming back from them scheduled the checks again. No unusual rise was going on to check one live.
+
 ## Verification
 - **Tests** (xUnit v3, `FakeTimeProvider`, no database). `dotnet test` must pass each phase, including the
   `StringsTests` and `AndroidStringsTests` parity checks.

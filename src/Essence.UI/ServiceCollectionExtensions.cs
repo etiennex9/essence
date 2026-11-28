@@ -41,6 +41,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AreaTrends>();
         services.AddScoped<UsuallyCheap>();
         services.AddScoped<SavedPlaces>();
+        // Shown only in the Android app (PriceAlerts.Opens), but About and the page ask for it everywhere.
+        services.AddScoped<App.Alerts.PriceAlerts>();
         services.AddScoped<TripState>();
         services.AddScoped<PlaceSearch>();
         services.AddScoped<PlaceAddresses>();

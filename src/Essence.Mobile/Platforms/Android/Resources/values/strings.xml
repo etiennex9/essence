@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What Android itself shows of the widgets: the picker, the settings screens' titles, and the notice while ↻ finds where
-     you are. Everything the app writes on them is in Essence.UI's Strings.resx. values-fr has the same names
-     (AndroidStringsTests). -->
+<!-- What Android itself shows of the widgets and the price alerts: the picker, the settings screens' titles, the notice
+     while ↻ finds where you are, and the notification channels' names. Everything the app writes on them is in
+     Essence.UI's Strings.resx. values-fr has the same names (AndroidStringsTests). -->
 <resources>
     <string name="widget_best_label">Best near a place</string>
     <string name="widget_best_description">The station Best near you picks from where you are, Home or Work.</string>
@@ -14,4 +14,6 @@
     <string name="widget_follow_title">Follow where I am</string>
     <string name="widget_location_channel">Widget location</string>
     <string name="widget_location_finding">Finding where you are…</string>
+    <string name="alerts_price_channel">Price alerts</string>
+    <string name="alerts_rise_channel">Unusual rises</string>
 </resources>

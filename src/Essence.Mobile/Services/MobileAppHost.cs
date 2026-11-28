@@ -1,13 +1,15 @@
 using System.Globalization;
 using Essence.UI.App;
+using Essence.UI.App.Alerts;
 using Essence.UI.Resources;
+using Essence.UI.Services;
 using Microsoft.Extensions.Localization;
 
 namespace Essence.Mobile.Services;
 
 /// <summary>
 /// What the app adds to Essence.UI's page (<see cref="IAppHost"/>): its version name, the server, newer builds and installing
-/// them, and whether the widgets follow where you are.
+/// them, whether the widgets follow where you are, and the price alerts' notifications.
 /// </summary>
 public sealed class MobileAppHost : IAppHost
 {
@@ -64,7 +66,62 @@ public sealed class MobileAppHost : IAppHost
         }
     });
 
-    /// <summary>The app came back: Follow may have been turned on or off, or its permission changed in Android's settings.</summary>
+    public bool? NotificationsAllowed => Alerts.AlertNotifications.Allowed(Platform.AppContext);
+
+    /// <summary>
+    /// Android 13+ asks, twice at most; then, and before Android 13, its notification settings for the app open, and the app
+    /// coming back says what was chosen (<see cref="OnResumed"/>).
+    /// </summary>
+    public Task RequestNotificationsAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
+    {
+        var context = Platform.AppContext;
+        if (!Alerts.AlertNotifications.Allowed(context) && Platform.CurrentActivity is { } activity)
+        {
+            if (Alerts.AlertNotifications.CanAsk(activity))
+            {
+                Alerts.AlertNotifications.MarkAsked();
+                try
+                {
+                    await Permissions.RequestAsync<Permissions.PostNotifications>();
+                }
+                catch (PermissionException)
+                {
+                    Alerts.AlertNotifications.OpenSettings(activity);
+                }
+            }
+            else
+            {
+                Alerts.AlertNotifications.OpenSettings(activity);
+            }
+        }
+
+        Alerts.PriceAlertUpdates.Schedule(context, checkNow: true);
+        OnChanged();
+    });
+
+    public void AlertsChanged()
+    {
+        var context = Platform.AppContext;
+        var preferences = IPlatformApplication.Current!.Services.GetRequiredService<IPreferenceStore>();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var on = (await PriceAlerts.ReadAsync(preferences)).Where(a => a.On).Select(a => a.Id).ToHashSet();
+                Alerts.AlertNotifications.CancelExcept(context, on);
+                Alerts.PriceAlertUpdates.Schedule(context, checkNow: true);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Android.Util.Log.Warn("Essence.Alerts", $"Changed: {ex.GetType().Name}: {ex.Message}");
+            }
+        });
+    }
+
+    /// <summary>
+    /// The app came back: Follow may have been turned on or off, its permission or the notifications changed in Android's
+    /// settings.
+    /// </summary>
     public void OnResumed() => OnChanged();
 
     private void OnChanged() => Changed?.Invoke();

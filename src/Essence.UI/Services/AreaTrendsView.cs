@@ -34,7 +34,10 @@ public sealed class AreaTrendsView(IStringLocalizer<Strings> l)
     public static DateTimeOffset? ChangesAt(PriceTrends? trends, DateTimeOffset now) =>
         trends?.Jump is { } jump && IsGoingUp(jump, now) ? jump.Until : null;
 
-    /// <summary>"Prices are going up: 116 of 160 stations up about 11 ¢ since 12:05 a.m."; null when none is going on.</summary>
+    /// <summary>The rise in whole cents, as the card and the alerts say it ("about 11 ¢"), and as the alerts compare it: 10.5 is 11.</summary>
+    public static decimal RoundedRise(PriceJump jump) => Math.Round(jump.RiseCents, MidpointRounding.AwayFromZero);
+
+    /// <summary>"Prices have been going up since 12:05 a.m.: 116 of 160 stations up about 11 ¢."; null when none is going on.</summary>
     public string? JumpText(PriceJump? jump, DateTimeOffset now, TimeZoneInfo zone)
     {
         if (jump is null || !IsGoingUp(jump, now))
@@ -43,7 +46,7 @@ public sealed class AreaTrendsView(IStringLocalizer<Strings> l)
         }
 
         var culture = CultureInfo.CurrentCulture;
-        return l["TrendsJump", jump.Raised, jump.Stations, Math.Round(jump.RiseCents).ToString("0", culture),
+        return l["TrendsJump", jump.Raised, jump.Stations, RoundedRise(jump).ToString("0", culture),
             Formatting.Clock(jump.Since, zone, culture, l["Midnight"])];
     }
 

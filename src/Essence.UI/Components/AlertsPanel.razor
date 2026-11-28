@@ -1,0 +1,453 @@
+@using Essence.UI.App.Widgets
+@implements IDisposable
+@inject PriceAlerts Alerts
+@inject SavedPlaces Places
+@inject EssenceApiClient Api
+@inject IStringLocalizer<Strings> L
+
+@* Price alerts, in the Android app only (?view=alerts, opened from About; PriceAlerts.Opens): what they do, Android's
+   permission to notify while it's missing, then the alerts and the form for one. Each change is saved at once and told to
+   the host (IAppHost.AlertsChanged), which checks the alerts in the background (AlertChecks). *@
+<Pane TitleId="ess-alerts-title" OnClose="OnClose" Expanded="true">
+    <Header>
+        <div class="title">
+            <h2 id="ess-alerts-title">@L["Alerts"]</h2>
+            <p class="subtitle">@L["AlertsHelp"]</p>
+        </div>
+    </Header>
+    <ChildContent>
+        @if (Host.NotificationsAllowed == false)
+        {
+            <section class="ask" aria-labelledby="ess-alerts-ask">
+                <h3 id="ess-alerts-ask">@L["AlertsNotifications"]</h3>
+                <p>@L["AlertsNotificationsWhy"]</p>
+                <button type="button" class="done" @onclick="() => Host.RequestNotificationsAsync()">@L["AlertsAllow"]</button>
+            </section>
+        }
+
+        <section class="yours" aria-labelledby="ess-alerts-yours">
+            @* Takes the focus back when a form closes, so it isn't lost at the top of the page. *@
+            <h3 id="ess-alerts-yours" tabindex="-1" @ref="_heading">@L["AlertsYours"]</h3>
+            @* Kept in the page empty, so it's read out when it says something. *@
+            <p class="removed @(_removed is null ? null : "is-shown")" role="status">
+                @if (_removed is not null)
+                {
+                    @L["AlertDeleted"]
+                    <text> </text>
+                    <button type="button" class="link" @onclick="UndoAsync">@L["Undo"]</button>
+                }
+            </p>
+            <ul>
+                @foreach (var alert in Alerts.Alerts)
+                {
+                    <li @key="alert.Id" class="@(_editing == alert.Id ? "is-editing" : null)">
+                        @if (_editing == alert.Id)
+                        {
+                            @Form()
+                        }
+                        else
+                        {
+                            var title = TitleOf(alert);
+                            // Two alerts may differ only by place: the controls' names say it.
+                            var named = $"{title}, {WhereOf(alert)}";
+                            <span class="ic @(alert.On ? null : "is-off")" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round"><path d="@IconOf(alert.Place)" /></svg>
+                            </span>
+                            <span class="tx">
+                                <b>@title</b>
+                                <span class="sub">@SubOf(alert)</span>
+                            </span>
+                            <button type="button" class="switch @(alert.On ? "is-on" : null)" role="switch" aria-checked="@(alert.On ? "true" : "false")"
+                                    aria-label="@named" @onclick="() => SaveAsync(alert with { On = !alert.On })"></button>
+                            <button type="button" class="edit" @onclick="() => StartEditing(alert)" aria-label="@L["ChangeAlertLabel", named]">@L["Change"]</button>
+                            <button type="button" class="forget" @onclick="() => RemoveAsync(alert)" aria-label="@L["DeleteAlertLabel", named]"
+                                    title="@L["DeleteAlertLabel", named]">
+                                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round"><path d="@Icons.Trash" /></svg>
+                            </button>
+                        }
+                    </li>
+                }
+                @if (_editing == NewAlert)
+                {
+                    <li class="is-editing">@Form()</li>
+                }
+                else if (Alerts.CanAdd)
+                {
+                    <li>
+                        <button type="button" class="row" @onclick="StartAdding">
+                            <span class="ic" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round"><path d="@Icons.Plus" /></svg>
+                            </span>
+                            <span class="tx">
+                                <b>@L["AddAlert"]</b>
+                                <span class="sub">@L["AddAlertHelp", PriceAlerts.MaxAlerts]</span>
+                            </span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        @{
+            var quiet = Alerts.Quiet;
+        }
+        <section class="quiet" aria-labelledby="ess-alerts-quiet">
+            <h3 id="ess-alerts-quiet">@L["AlertsQuiet"]</h3>
+            <div class="field">
+                <div class="label">
+                    <span id="ess-alerts-quiet-on">@L["AlertsQuietHold"]</span>
+                    <span class="help">@QuietHelp(quiet)</span>
+                </div>
+                <button type="button" class="switch @(quiet.On ? "is-on" : null)" role="switch" aria-checked="@(quiet.On ? "true" : "false")"
+                        aria-labelledby="ess-alerts-quiet-on" @onclick="() => SaveQuietAsync(quiet with { On = !quiet.On })"></button>
+            </div>
+            @if (quiet.On)
+            {
+                @QuietTime("ess-alerts-quiet-from", L["AlertsQuietFrom"], quiet.From, time => quiet with { From = time })
+                @QuietTime("ess-alerts-quiet-to", L["AlertsQuietTo"], quiet.To, time => quiet with { To = time })
+            }
+        </section>
+
+        <p class="note">@L["AlertsWhen"]</p>
+    </ChildContent>
+</Pane>
+
+@code {
+    /// <summary><see cref="_editing"/> for the form of an alert being added.</summary>
+    private const string NewAlert = "new";
+
+    /// <summary>The alert whose form is open (or <see cref="NewAlert"/>); null with none.</summary>
+    private string? _editing;
+
+    private Draft _draft = new(AlertKind.Price, WidgetPlaceRef.You, Fuels.Default);
+
+    /// <summary>The cents as typed, each kind's own, so switching kinds keeps both.</summary>
+    private string _priceText = "";
+
+    private string _riseText = "";
+
+    private RemovedAlert? _removed;
+
+    /// <summary>
+    /// Where the focus goes after the next render: the form just opened, or the list's heading once it closed. The button
+    /// that opened or closed it is gone from the page, and the focus would be left at the top of it.
+    /// </summary>
+    private Focus _focus;
+
+    private ElementReference _form;
+
+    private ElementReference _heading;
+
+    /// <summary>The server follows rises (<c>/stations/trends</c>): an older one answers 404, and rises aren't offered.</summary>
+    private bool _rises = true;
+
+    /// <summary>Changes with each time entered, so the inputs show what was saved even when it's what they showed before.</summary>
+    private int _quietEntries;
+
+    /// <summary>The Android app's host, which posts the notifications.</summary>
+    [Parameter, EditorRequired]
+    public IAppHost Host { get; set; } = null!;
+
+    /// <summary>The map's fuel: a new alert watches it.</summary>
+    [Parameter]
+    public string Fuel { get; set; } = Fuels.Default;
+
+    /// <summary>
+    /// The Close button or the sheet dragged away. The alerts took the open pane's place, as any list does (MapPage's
+    /// ShowListAsync): this goes back to the map, or to the list under the details About was opened over.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Alerts.Changed += OnChanged;
+        Places.Changed += OnChanged;
+        Host.Changed += OnChanged;
+        _ = ProbeAsync();
+        await Task.WhenAll(Alerts.LoadAsync(), Places.LoadAsync());
+    }
+
+    /// <summary>Asks once whether the server follows rises, without a point (as AreaTrends does).</summary>
+    private async Task ProbeAsync()
+    {
+        try
+        {
+            if (await Api.ProbeTrendsAsync(CancellationToken.None) == ApiError.NotFound)
+            {
+                _rises = false;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Left before the answer.
+        }
+    }
+
+    /// <summary>"Régulier at 160.0 or less", "Unusual rise of 5 ¢ or more (Régulier)".</summary>
+    private string TitleOf(PriceAlert alert) => alert.Kind == AlertKind.Rise
+        ? L["AlertRiseRow", alert.Fuel, alert.Cents.ToString("0", CultureInfo.CurrentCulture)]
+        : L["AlertPriceRow", alert.Fuel, Formatting.Price(alert.Cents, CultureInfo.CurrentCulture)];
+
+    /// <summary>"Near Home", or that its place was forgotten.</summary>
+    private string WhereOf(PriceAlert alert) => !alert.Place.IsYou && alert.Place.Find(Places) is null
+        ? L["AlertPlaceGone"].Value
+        : L["AlertNear", alert.Place.NameIn(Places, L)].Value;
+
+    /// <summary>"Near Home", or why it isn't checked: its place forgotten, a server without rises, or turned off.</summary>
+    private string SubOf(PriceAlert alert)
+    {
+        var where = WhereOf(alert);
+        if (alert.Kind == AlertKind.Rise && !_rises)
+        {
+            where = $"{where} · {L["AlertRiseUnsupported"]}";
+        }
+
+        return alert.On ? where : $"{where} · {L["AlertOff"]}";
+    }
+
+    private static string IconOf(WidgetPlaceRef place) => place.Kind switch
+    {
+        PlaceKind.Home => Icons.Home,
+        PlaceKind.Work => Icons.Work,
+        _ => Icons.Place,
+    };
+
+    /// <summary>Where an alert can be for: where you are, then the saved places (Home, Work, the others).</summary>
+    private IEnumerable<WidgetPlaceRef> PlaceChoices() => Places.Places.Select(WidgetPlaceRef.For).Prepend(WidgetPlaceRef.You);
+
+    private RenderFragment Form() =>
+        @<form class="alert-form" tabindex="-1" @ref="_form" @onsubmit="SaveDraftAsync">
+            <div class="field wraps">
+                <div class="label">
+                    <span id="ess-alert-kind">@L["AlertKindLabel"]</span>
+                    <span class="help">@L[_draft.Kind == AlertKind.Rise ? "AlertKindRiseHelp" : "AlertKindPriceHelp"]</span>
+                </div>
+                <div class="segments" role="radiogroup" aria-labelledby="ess-alert-kind">
+                    @Segment(L["AlertKindPrice"], _draft.Kind == AlertKind.Price, () => _draft = _draft with { Kind = AlertKind.Price })
+                    @if (_rises || _draft.Kind == AlertKind.Rise)
+                    {
+                        @Segment(L["AlertKindRise"], _draft.Kind == AlertKind.Rise, () => _draft = _draft with { Kind = AlertKind.Rise })
+                    }
+                </div>
+            </div>
+            <div class="field wraps">
+                <div class="label">
+                    <span id="ess-alert-place">@L["AlertPlaceLabel"]</span>
+                    @if (_draft.Place.IsYou)
+                    {
+                        <span class="help">@L["AlertPlaceYouHelp"]</span>
+                    }
+                </div>
+                <div class="segments wrap" role="radiogroup" aria-labelledby="ess-alert-place">
+                    @foreach (var place in PlaceChoices())
+                    {
+                        @Segment(place.IsYou ? L["AlertPlaceYou"] : place.NameIn(Places, L), place == _draft.Place, () => _draft = _draft with { Place = place })
+                    }
+                </div>
+            </div>
+            <div class="field wraps">
+                <div class="label">
+                    <span id="ess-alert-fuel">@L["FuelLabel"]</span>
+                </div>
+                <div class="segments" role="radiogroup" aria-labelledby="ess-alert-fuel">
+                    @foreach (var fuel in Fuels.All)
+                    {
+                        @Segment(fuel, fuel == _draft.Fuel, () => _draft = _draft with { Fuel = fuel })
+                    }
+                </div>
+            </div>
+            <div class="field">
+                <div class="label">
+                    <label for="ess-alert-cents">@L[_draft.Kind == AlertKind.Rise ? "AlertRiseLabel" : "AlertPriceLabel"]</label>
+                </div>
+                <span class="number">
+                    @* Text, not a number input: the WebView empties a number input's value while it reads "158," as typed. *@
+                    @if (_draft.Kind == AlertKind.Rise)
+                    {
+                        <input id="ess-alert-cents" type="text" inputmode="numeric" autocomplete="off" maxlength="2" data-ess-own-escape
+                               @onkeydown="OnCentsKeyDown" @bind="_riseText" @bind:event="oninput" />
+                        <span class="unit">¢</span>
+                    }
+                    else
+                    {
+                        <input id="ess-alert-cents" type="text" inputmode="decimal" autocomplete="off" maxlength="5" data-ess-own-escape @onkeydown="OnCentsKeyDown"
+                               placeholder="@Formatting.Price(159.9m, CultureInfo.CurrentCulture)" @bind="_priceText" @bind:event="oninput" />
+                        <span class="unit">¢/L</span>
+                    }
+                </span>
+            </div>
+            <div class="end">
+                <button type="button" class="delete" @onclick="StopEditing">@L["Cancel"]</button>
+                <button type="submit" class="done" disabled="@(CentsOf(_draft.Kind) is null)">@L["SaveAlert"]</button>
+            </div>
+        </form>;
+
+    /// <summary>One choice of a radio group of segments, as My cars draws them.</summary>
+    private RenderFragment Segment(string text, bool on, Action choose) =>
+        @<button type="button" role="radio" aria-checked="@(on ? "true" : "false")" class="@(on ? "is-on" : null)" @onclick="choose">@text</button>;
+
+    /// <summary>The cents typed for <paramref name="kind"/>; null while Save waits (<see cref="PriceAlert.ReadCents"/>).</summary>
+    private decimal? CentsOf(AlertKind kind) => PriceAlert.ReadCents(kind == AlertKind.Rise ? _riseText : _priceText, kind);
+
+    /// <summary>Escape in the cents cancels the form, as in a place being renamed; elsewhere it closes the pane.</summary>
+    private void OnCentsKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            StopEditing();
+        }
+    }
+
+    private void StartAdding()
+    {
+        _removed = null;
+        _editing = NewAlert;
+        _focus = Focus.Form;
+        _draft = new Draft(AlertKind.Price, Places.Home is not null ? new WidgetPlaceRef(PlaceKind.Home) : WidgetPlaceRef.You, Fuels.Normalize(Fuel));
+        _priceText = "";
+        _riseText = Text(PriceAlert.DefaultRiseCents);
+    }
+
+    private void StartEditing(PriceAlert alert)
+    {
+        _removed = null;
+        _editing = alert.Id;
+        _focus = Focus.Form;
+        // A place no longer saved isn't among the choices: where you are is picked instead.
+        var place = alert.Place.Current(Places);
+        _draft = new Draft(alert.Kind, place.IsYou || place.Find(Places) is not null ? place : WidgetPlaceRef.You, alert.Fuel);
+        _priceText = alert.Kind == AlertKind.Price ? Text(alert.Cents) : "";
+        _riseText = Text(alert.Kind == AlertKind.Rise ? alert.Cents : PriceAlert.DefaultRiseCents);
+    }
+
+    private static string Text(decimal cents) => PriceAlert.CentsText(cents, CultureInfo.CurrentCulture);
+
+    private void StopEditing()
+    {
+        _editing = null;
+        _focus = Focus.List;
+    }
+
+    private async Task SaveDraftAsync()
+    {
+        if (CentsOf(_draft.Kind) is not { } cents || _editing is not { } editing)
+        {
+            return;
+        }
+
+        if (editing == NewAlert)
+        {
+            await Alerts.AddAsync(_draft.Kind, _draft.Place, _draft.Fuel, cents);
+        }
+        else if (Alerts.Alerts.FirstOrDefault(a => a.Id == editing) is { } alert)
+        {
+            await Alerts.SaveAsync(alert with { Kind = _draft.Kind, Place = _draft.Place, Fuel = _draft.Fuel, Cents = cents, On = true });
+        }
+
+        StopEditing();
+        Host.AlertsChanged();
+    }
+
+    private async Task SaveAsync(PriceAlert alert)
+    {
+        await Alerts.SaveAsync(alert);
+        Host.AlertsChanged();
+    }
+
+    private async Task RemoveAsync(PriceAlert alert)
+    {
+        _removed = await Alerts.RemoveAsync(alert.Id);
+        Host.AlertsChanged();
+    }
+
+    private async Task UndoAsync()
+    {
+        if (_removed is { } removed)
+        {
+            _removed = null;
+            await Alerts.RestoreAsync(removed);
+            Host.AlertsChanged();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var focus = _focus;
+        _focus = Focus.None;
+        try
+        {
+            if (focus == Focus.Form)
+            {
+                await _form.FocusAsync();
+            }
+            else if (focus == Focus.List)
+            {
+                await _heading.FocusAsync();
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // Gone before it was drawn: the pane was closed.
+        }
+    }
+
+    /// <summary>"Nothing comes from 10:00 p.m. to 7:00 a.m.; at 7:00 a.m., what’s still true comes.", or at any hour.</summary>
+    private string QuietHelp(QuietHours quiet) => quiet.Any
+        ? L["AlertsQuietHelp", Clock(quiet.From), Clock(quiet.To)]
+        : L["AlertsQuietNone"];
+
+    private string Clock(TimeOnly time) => Formatting.Clock(time, CultureInfo.CurrentCulture, L["Midnight"]);
+
+    /// <summary>When the quiet hours start or end, to the minute; the WebView shows it the device's way (10:00 PM, 22 h).</summary>
+    private RenderFragment QuietTime(string id, string label, TimeOnly value, Func<TimeOnly, QuietHours> change) =>
+        @<div class="field">
+            <label for="@id">@label</label>
+            <input @key="_quietEntries" id="@id" class="time" type="time" step="60" required
+                   value="@value.ToString("HH:mm", CultureInfo.InvariantCulture)" @onchange="e => ChangeQuietAsync(e.Value, change)" />
+        </div>;
+
+    private async Task ChangeQuietAsync(object? value, Func<TimeOnly, QuietHours> change)
+    {
+        if (TimeOnly.TryParseExact(value?.ToString(), ["HH:mm", "HH:mm:ss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+        {
+            await SaveQuietAsync(change(time));
+        }
+        else
+        {
+            // Emptied, the input would keep showing nothing: it's drawn again with the time saved. Only then, since a new
+            // input loses the focus.
+            _quietEntries++;
+        }
+    }
+
+    /// <summary>The checks hear of it at once: turned off in the night, what was held comes now.</summary>
+    private async Task SaveQuietAsync(QuietHours quiet)
+    {
+        await Alerts.SaveQuietAsync(quiet);
+        Host.AlertsChanged();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Alerts.Changed -= OnChanged;
+        Places.Changed -= OnChanged;
+        Host.Changed -= OnChanged;
+    }
+
+    /// <summary>The form's choices so far; the cents are typed (<see cref="_priceText"/>, <see cref="_riseText"/>).</summary>
+    private sealed record Draft(AlertKind Kind, WidgetPlaceRef Place, string Fuel);
+
+    private enum Focus
+    {
+        None,
+        Form,
+        List,
+    }
+}

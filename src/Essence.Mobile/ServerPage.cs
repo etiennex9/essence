@@ -146,6 +146,10 @@ public sealed class ServerPage : ContentPage
             var changed = server != _servers.Current;
             _servers.Save(server);
             Widgets.WidgetUpdates.RefreshNow(Platform.AppContext);
+            if (changed)
+            {
+                Alerts.PriceAlertUpdates.ServerChanged(Platform.AppContext);
+            }
             await App.Current.ShowMapAsync(newPage: changed);
         }
         catch (OperationCanceledException)

@@ -1431,4 +1431,139 @@
   <data name="UsuallyCheapHelp" xml:space="preserve">
     <value>Parmi le cinquième le moins cher des stations à moins de 10 km au moins 40 % du temps ces 30 derniers jours, et pas plus chère que la plupart d’entre elles en ce moment</value>
   </data>
+  <data name="Alerts" xml:space="preserve">
+    <value>Alertes de prix</value>
+  </data>
+  <data name="AlertsHelp" xml:space="preserve">
+    <value>Votre téléphone vous avertit quand le prix près d’un lieu descend jusqu’au vôtre, ou quand les prix y montent à un moment inhabituel.</value>
+  </data>
+  <data name="AlertsNotifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="AlertsNotificationsWhy" xml:space="preserve">
+    <value>Les alertes arrivent en notifications, qui doivent être autorisées. Elles disent un prix et où, rien de plus. Les autoriser laisse aussi paraître le court avis pendant que le ↻ d’un widget cherche votre position.</value>
+  </data>
+  <data name="AlertsAllow" xml:space="preserve">
+    <value>Autoriser les notifications</value>
+  </data>
+  <data name="AlertsYours" xml:space="preserve">
+    <value>Vos alertes</value>
+  </data>
+  <data name="AlertPriceRow" xml:space="preserve">
+    <value>{0} à {1} ou moins</value>
+  </data>
+  <data name="AlertRiseRow" xml:space="preserve">
+    <value>Hausse inhabituelle de {1} ¢ ou plus ({0})</value>
+  </data>
+  <data name="AlertNear" xml:space="preserve">
+    <value>Près de {0}</value>
+  </data>
+  <data name="AlertPlaceGone" xml:space="preserve">
+    <value>Son lieu a été oublié</value>
+  </data>
+  <data name="AlertRiseUnsupported" xml:space="preserve">
+    <value>Ce serveur ne suit pas les hausses</value>
+  </data>
+  <data name="AlertOff" xml:space="preserve">
+    <value>Désactivée</value>
+  </data>
+  <data name="ChangeAlertLabel" xml:space="preserve">
+    <value>Modifier {0}</value>
+  </data>
+  <data name="DeleteAlertLabel" xml:space="preserve">
+    <value>Supprimer {0}</value>
+  </data>
+  <data name="AlertDeleted" xml:space="preserve">
+    <value>Alerte supprimée.</value>
+  </data>
+  <data name="AddAlert" xml:space="preserve">
+    <value>Ajouter une alerte</value>
+  </data>
+  <data name="AddAlertHelp" xml:space="preserve">
+    <value>Jusqu’à {0}</value>
+  </data>
+  <data name="AlertKindLabel" xml:space="preserve">
+    <value>M’avertir quand</value>
+  </data>
+  <data name="AlertKindPrice" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="AlertKindRise" xml:space="preserve">
+    <value>Hausse inhabituelle</value>
+  </data>
+  <data name="AlertKindPriceHelp" xml:space="preserve">
+    <value>La station la moins chère près du lieu est à votre prix ou moins.</value>
+  </data>
+  <data name="AlertKindRiseHelp" xml:space="preserve">
+    <value>Les prix autour du lieu se mettent à monter à un moment où ils ne le font pas d’habitude. La hausse habituelle de chaque jour ne compte pas.</value>
+  </data>
+  <data name="AlertPlaceLabel" xml:space="preserve">
+    <value>Près de</value>
+  </data>
+  <data name="AlertPlaceYou" xml:space="preserve">
+    <value>Là où vous êtes</value>
+  </data>
+  <data name="AlertPlaceYouHelp" xml:space="preserve">
+    <value>Là où l’application ou un widget vous a trouvé la dernière fois; ignoré quand ça date de plus d’un jour.</value>
+  </data>
+  <data name="AlertPriceLabel" xml:space="preserve">
+    <value>Votre prix</value>
+  </data>
+  <data name="AlertRiseLabel" xml:space="preserve">
+    <value>Une hausse d’au moins</value>
+  </data>
+  <data name="SaveAlert" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="AlertsWhen" xml:space="preserve">
+    <value>Vérifiées environ toutes les 30 minutes quand il y a du réseau, ou moins souvent quand Android économise la batterie. Une alerte de prix avertit une fois, puis de nouveau seulement après que le prix est remonté au-dessus du vôtre, au plus toutes les 12 heures.</value>
+  </data>
+  <data name="AlertPriceTitle" xml:space="preserve">
+    <value>{0} à {1} près de {2}</value>
+  </data>
+  <data name="AlertPriceText" xml:space="preserve">
+    <value>{0}, {1} · votre alerte : {2} ou moins</value>
+  </data>
+  <data name="AlertRiseTitle" xml:space="preserve">
+    <value>Les prix du {0} montent près de {1}</value>
+  </data>
+  <data name="AlertRiseText" xml:space="preserve">
+    <value>{0} stations sur {1} ont augmenté d’environ {2} ¢ depuis {3}, à un moment inhabituel.</value>
+  </data>
+  <data name="AlertRiseHoldout" xml:space="preserve">
+    <value>{0} est encore à {1}.</value>
+  </data>
+  <data name="AlertPublic" xml:space="preserve">
+    <value>Alerte de prix</value>
+  </data>
+  <data name="AppAlerts" xml:space="preserve">
+    <value>Alertes de prix : {0}</value>
+  </data>
+  <data name="AppAlertsOn" xml:space="preserve">
+    <value>activées</value>
+  </data>
+  <data name="AppAlertsOff" xml:space="preserve">
+    <value>désactivées</value>
+  </data>
+  <data name="AppAlertsBlocked" xml:space="preserve">
+    <value>notifications non autorisées</value>
+  </data>
+  <data name="AlertsQuiet" xml:space="preserve">
+    <value>Heures de silence</value>
+  </data>
+  <data name="AlertsQuietHold" xml:space="preserve">
+    <value>Retenir les alertes</value>
+  </data>
+  <data name="AlertsQuietHelp" xml:space="preserve">
+    <value>Rien n’arrive de {0} à {1}; à {1}, ce qui est encore vrai arrive.</value>
+  </data>
+  <data name="AlertsQuietNone" xml:space="preserve">
+    <value>Les alertes arrivent à toute heure.</value>
+  </data>
+  <data name="AlertsQuietFrom" xml:space="preserve">
+    <value>De</value>
+  </data>
+  <data name="AlertsQuietTo" xml:space="preserve">
+    <value>À</value>
+  </data>
 </root>
