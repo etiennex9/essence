@@ -1,3 +1,4 @@
+using System.Globalization;
 using Essence.UI.App;
 using Essence.UI.App.Alerts;
 using Essence.UI.App.Widgets;
@@ -46,7 +47,8 @@ public class PriceAlertsTests
     [InlineData(AlertKind.Price, 12, 50)]
     [InlineData(AlertKind.Price, 999, 300)]
     [InlineData(AlertKind.Rise, 4.5, 5)]
-    [InlineData(AlertKind.Rise, 0, 1)]
+    [InlineData(AlertKind.Rise, 0, 5)]
+    [InlineData(AlertKind.Rise, 5.5, 6)]
     [InlineData(AlertKind.Rise, 99, 30)]
     public async Task Cents_are_kept_in_range_a_tenth_for_a_price_whole_for_a_rise(AlertKind kind, double typed, double kept)
     {
@@ -69,19 +71,67 @@ public class PriceAlertsTests
 
         await alerts.RestoreAsync(removed!);
         await alerts.RestoreAsync(removed!);
-        Assert.Equal([first!, second, third!], await PriceAlerts.ReadAsync(_preferences));
+        var read = await PriceAlerts.ReadAsync(_preferences);
+        Assert.Equal([first!.Id, second.Id, third!.Id], read.Select(a => a.Id));
+        // Put back, it starts afresh.
+        Assert.Equal(second with { Generation = second.Generation + 1 }, read[1]);
     }
 
     [Fact]
-    public async Task Changing_an_alert_changes_what_its_checked_for_but_turning_it_off_doesnt()
+    public async Task An_alert_turned_back_on_or_changed_starts_afresh()
     {
         var alerts = new PriceAlerts(_preferences);
         var alert = (await alerts.AddAsync(AlertKind.Price, new WidgetPlaceRef(PlaceKind.Home), Fuels.Default, 150m))!;
+        var conditions = new List<string> { alert.Condition };
 
-        Assert.NotEqual(alert.Condition, (alert with { Cents = 151m }).Condition);
-        Assert.NotEqual(alert.Condition, (alert with { Fuel = "Diesel" }).Condition);
-        Assert.NotEqual(alert.Condition, (alert with { Place = new WidgetPlaceRef(PlaceKind.Work) }).Condition);
-        Assert.Equal(alert.Condition, (alert with { On = false }).Condition);
+        await alerts.SaveAsync(alert with { On = false });
+        Assert.Equal(alert.Condition, alerts.Alerts[0].Condition);
+
+        await alerts.SaveAsync(alerts.Alerts[0] with { On = true });
+        conditions.Add(alerts.Alerts[0].Condition);
+        await alerts.SaveAsync(alerts.Alerts[0] with { Cents = 151m });
+        conditions.Add(alerts.Alerts[0].Condition);
+        await alerts.SaveAsync(alerts.Alerts[0] with { Fuel = "Diesel" });
+        conditions.Add(alerts.Alerts[0].Condition);
+        await alerts.SaveAsync(alerts.Alerts[0] with { Place = new WidgetPlaceRef(PlaceKind.Work) });
+        conditions.Add(alerts.Alerts[0].Condition);
+        Assert.Equal(conditions.Count, conditions.Distinct().Count());
+
+        // Saved as it is (the form's Save with nothing changed), and with an older generation: nothing changes.
+        var saved = alerts.Alerts[0];
+        await alerts.SaveAsync(saved with { On = true });
+        await alerts.SaveAsync(saved with { Generation = 0 });
+        Assert.Equal(saved, Assert.Single(await PriceAlerts.ReadAsync(_preferences)));
+    }
+
+    [Theory]
+    [InlineData("159.9", AlertKind.Price, "159.9")]
+    [InlineData("159,9", AlertKind.Price, "159.9")]
+    [InlineData(" 160 ", AlertKind.Price, "160")]
+    [InlineData("158,", AlertKind.Price, "158")]
+    [InlineData("300", AlertKind.Price, "300")]
+    [InlineData("300.1", AlertKind.Price, null)]
+    [InlineData("49.9", AlertKind.Price, null)]
+    [InlineData("-150", AlertKind.Price, null)]
+    [InlineData("", AlertKind.Price, null)]
+    [InlineData("abc", AlertKind.Price, null)]
+    [InlineData("5", AlertKind.Rise, "5")]
+    [InlineData("30", AlertKind.Rise, "30")]
+    [InlineData("4", AlertKind.Rise, null)]
+    [InlineData("31", AlertKind.Rise, null)]
+    public void The_form_reads_cents_with_a_comma_or_a_point_in_range(string typed, AlertKind kind, string? read) =>
+        Assert.Equal(read is null ? null : decimal.Parse(read, CultureInfo.InvariantCulture), PriceAlert.ReadCents(typed, kind));
+
+    [Theory]
+    [InlineData("en-CA", "159.9")]
+    [InlineData("fr-CA", "159,9")]
+    public void The_form_shows_cents_as_typed_in_the_language(string culture, string shown)
+    {
+        var text = PriceAlert.CentsText(159.9m, CultureInfo.GetCultureInfo(culture));
+
+        Assert.Equal(shown, text);
+        Assert.Equal(159.9m, PriceAlert.ReadCents(text, AlertKind.Price));
+        Assert.Equal("160", PriceAlert.CentsText(160m, CultureInfo.GetCultureInfo(culture)));
     }
 
     [Theory]

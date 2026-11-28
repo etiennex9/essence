@@ -10,8 +10,12 @@ namespace Essence.UI.App.Alerts;
 
 /// <summary>A notification to post for an alert, ready to show.</summary>
 /// <param name="AlertId">The alert it's for: a newer one for the same alert replaces it.</param>
+/// <param name="Condition">
+/// What the alert was checked for (<see cref="PriceAlert.Condition"/>): an alert changed, turned off or deleted since the
+/// check began isn't told of.
+/// </param>
 /// <param name="Tap">The page's path a tap opens (MapPage's query parameters).</param>
-public sealed record AlertNotice(string AlertId, AlertKind Kind, string Title, string Text, string Tap);
+public sealed record AlertNotice(string AlertId, string Condition, AlertKind Kind, string Title, string Text, string Tap);
 
 /// <summary>
 /// The price alerts' check, which the Android app runs in the background every 30 minutes (<see cref="PriceAlerts"/>). It
@@ -34,7 +38,7 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
     /// <summary>A price alert tells at most this often, even when the price went back up and came down again meanwhile.</summary>
     public static readonly TimeSpan PriceAgainAfter = TimeSpan.FromHours(12);
 
-    /// <summary>A rise lasts 3 hours at most (TrendRules.JumpMax): one told of isn't told of again.</summary>
+    /// <summary>A rise lasts 3 hours at most (TrendRules.JumpLastsAtMost): one told of isn't told of again.</summary>
     public static readonly TimeSpan RiseAgainAfter = TimeSpan.FromHours(4);
 
     /// <summary>A fix older than this isn't where you are.</summary>
@@ -90,7 +94,8 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
             var risesOn = !quiet && alerts.Exists(a => a.Kind == AlertKind.Rise)
                 && await api.ProbeTrendsAsync(cancellationToken) is ApiError.Invalid or ApiError.None;
 
-            foreach (var group in alerts.GroupBy(a => RiseKey(a.Place, a.Fuel)))
+            // By the place as it's saved now: a named place made Home since is Home's, asked about once.
+            foreach (var group in alerts.GroupBy(a => RiseKey(a.Place.Current(places), a.Fuel)))
             {
                 var first = group.First();
                 if (PointOf(first.Place, places, fix, now) is not { } point)
@@ -147,7 +152,7 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
                 }
 
                 // As big as the text says: "about 5 ¢" is a 5 ¢ rise.
-                var rise = Math.Round(jump.RiseCents, MidpointRounding.AwayFromZero);
+                var rise = AreaTrendsView.RoundedRise(jump);
                 if (riseAlerts.Where(a => rise >= a.Cents).MinBy(a => a.Cents) is not { } told)
                 {
                     continue;
@@ -178,6 +183,7 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
         var distance = l[nearby.ByRoad ? "DistanceByRoad" : "DistanceApprox", Formatting.Km(cheapest.DistanceKm, culture)];
         return new AlertNotice(
             alert.Id,
+            alert.Condition,
             AlertKind.Price,
             l["AlertPriceTitle", alert.Fuel, Formatting.Price(cheapest.PriceCents, culture), place],
             l["AlertPriceText", NameOf(cheapest.Brand), distance, Formatting.Price(alert.Cents, culture)],
@@ -185,7 +191,7 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
     }
 
     /// <summary>
-    /// "Prices going up near Home": "116 of 160 stations up about 11 ¢ since 2:05 p.m. Ultramar is still at 158.9." with the
+    /// "Régulier prices going up near Home": "116 of 160 stations up about 11 ¢ since 2:05 p.m. Ultramar is still at 158.9." with the
     /// cheapest of Best's stations that hasn't gone up yet, which a tap opens; without one, a tap opens Best near you.
     /// </summary>
     private AlertNotice RiseNotice(
@@ -193,7 +199,7 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
     {
         var culture = CultureInfo.CurrentCulture;
         var zone = QuebecTime.ZoneFor(point.Latitude, point.Longitude);
-        var text = l["AlertRiseText", jump.Raised, jump.Stations, Math.Round(jump.RiseCents, MidpointRounding.AwayFromZero).ToString("0", culture),
+        var text = l["AlertRiseText", jump.Raised, jump.Stations, AreaTrendsView.RoundedRise(jump).ToString("0", culture),
             Formatting.Clock(jump.Since, zone, culture, l["Midnight"])].Value;
         var holdout = stations.Where(s => AreaTrendsView.HasntGoneUp(trends, s.Id, s.PriceCents, now)).MinBy(s => s.PriceCents);
         if (holdout is not null)
@@ -202,7 +208,7 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
         }
 
         var tap = holdout is null ? "/?view=best" : string.Create(CultureInfo.InvariantCulture, $"/?station={holdout.Id}");
-        return new AlertNotice(alert.Id, AlertKind.Rise, l["AlertRiseTitle", place], text, tap);
+        return new AlertNotice(alert.Id, alert.Condition, AlertKind.Rise, l["AlertRiseTitle", alert.Fuel, place], text, tap);
     }
 
     private string NameOf(string? brand) => BrandCatalog.For(brand).Name ?? l["Independent"];

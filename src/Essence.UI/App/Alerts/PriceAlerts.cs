@@ -21,22 +21,50 @@ public enum AlertKind
 /// <param name="Fuel">The fuel it watches: the map's when it was set up, kept when the map changes fuel.</param>
 /// <param name="Cents">For a price, the price per litre it waits for, at or below; for a rise, the smallest rise it tells of.</param>
 /// <param name="On">Off, it's kept but not checked.</param>
-public sealed record PriceAlert(string Id, AlertKind Kind, WidgetPlaceRef Place, string Fuel, decimal Cents, bool On = true)
+/// <param name="Generation">
+/// Raised each time the alert is turned on, changed or put back (<see cref="PriceAlerts"/>): what its checks remembered of
+/// it before doesn't count then, even when a check that was running writes it after.
+/// </param>
+public sealed record PriceAlert(string Id, AlertKind Kind, WidgetPlaceRef Place, string Fuel, decimal Cents, bool On = true, int Generation = 0)
 {
     public const decimal MinPriceCents = 50;
     public const decimal MaxPriceCents = 300;
-    public const decimal MinRiseCents = 1;
-    public const decimal MaxRiseCents = 30;
-
-    /// <summary>A rise of 5 ¢ is what an area-wide rise starts at (TrendRules.RiseCents).</summary>
-    public const decimal DefaultRiseCents = 5;
 
     /// <summary>
-    /// What it's checked for: the kind, place, fuel and cents. Changing any of these starts it afresh, as a new alert
-    /// (<see cref="AlertState"/>).
+    /// A station counts as gone up at 5 ¢ (TrendRules.RiseTenths), so no rise the server tells of is smaller: a lower
+    /// threshold would do what 5 does.
+    /// </summary>
+    public const decimal MinRiseCents = 5;
+
+    public const decimal MaxRiseCents = 30;
+
+    public const decimal DefaultRiseCents = MinRiseCents;
+
+    /// <summary>
+    /// What it's checked for: the kind, place, fuel and cents, and its <see cref="Generation"/>. Another starts it afresh,
+    /// as a new alert (<see cref="AlertState"/>).
     /// </summary>
     [JsonIgnore]
-    public string Condition => string.Create(CultureInfo.InvariantCulture, $"{Kind}|{AlertChecks.PlaceKey(Place)}|{Fuel}|{Cents}");
+    public string Condition => string.Create(CultureInfo.InvariantCulture, $"{Kind}|{AlertChecks.PlaceKey(Place)}|{Fuel}|{Cents}|{Generation}");
+
+    /// <summary>Whether it watches the same as <paramref name="other"/>: the kind, place, fuel and cents.</summary>
+    public bool Watches(PriceAlert other) => Kind == other.Kind && Place == other.Place && Fuel == other.Fuel && Cents == other.Cents;
+
+    /// <summary>
+    /// Cents as typed in the form, with a comma or a point; null when it isn't a number in range for <paramref name="kind"/>
+    /// (Save waits then).
+    /// </summary>
+    public static decimal? ReadCents(string? text, AlertKind kind)
+    {
+        var (min, max) = kind == AlertKind.Rise ? (MinRiseCents, MaxRiseCents) : (MinPriceCents, MaxPriceCents);
+        return decimal.TryParse((text ?? "").Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var cents)
+               && cents >= min && cents <= max
+            ? cents
+            : null;
+    }
+
+    /// <summary>Cents as the form shows them to change: "159.9", "159,9" in French, "5".</summary>
+    public static string CentsText(decimal cents, IFormatProvider culture) => cents.ToString("0.#", culture);
 
     /// <summary>The same alert with a known fuel, and its cents in range: a tenth of a cent for a price, whole cents for a rise.</summary>
     public PriceAlert Normalized() => this with
@@ -104,15 +132,29 @@ public sealed class PriceAlerts(IPreferenceStore preferences)
         return alert;
     }
 
-    /// <summary>Saves an alert's settings, or turns it on or off; one no longer set up is left out.</summary>
+    /// <summary>
+    /// Saves an alert's settings, or turns it on or off; one no longer set up is left out. Turned on or changed, it starts
+    /// afresh (<see cref="PriceAlert.Generation"/>).
+    /// </summary>
     public async Task SaveAsync(PriceAlert alert)
     {
         await LoadAsync();
-        alert = alert.Normalized();
         var index = _alerts.FindIndex(a => a.Id == alert.Id);
-        if (index < 0 || _alerts[index] == alert)
+        if (index < 0)
         {
             return;
+        }
+
+        var old = _alerts[index];
+        alert = (alert with { Generation = old.Generation }).Normalized();
+        if (alert == old)
+        {
+            return;
+        }
+
+        if (alert.On && (!old.On || !alert.Watches(old)))
+        {
+            alert = alert with { Generation = old.Generation + 1 };
         }
 
         _alerts[index] = alert;
@@ -137,7 +179,10 @@ public sealed class PriceAlerts(IPreferenceStore preferences)
         return removed;
     }
 
-    /// <summary>Undo: puts a deleted alert back where it was, if there's still room and it isn't back already.</summary>
+    /// <summary>
+    /// Undo: puts a deleted alert back where it was, if there's still room and it isn't back already. It starts afresh, as
+    /// one turned back on.
+    /// </summary>
     public async Task RestoreAsync(RemovedAlert removed)
     {
         await LoadAsync();
@@ -146,7 +191,7 @@ public sealed class PriceAlerts(IPreferenceStore preferences)
             return;
         }
 
-        _alerts.Insert(Math.Clamp(removed.Index, 0, _alerts.Count), removed.Alert);
+        _alerts.Insert(Math.Clamp(removed.Index, 0, _alerts.Count), removed.Alert with { Generation = removed.Alert.Generation + 1 });
         await WriteAsync();
         Changed?.Invoke();
     }

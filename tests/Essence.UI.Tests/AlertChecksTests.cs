@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using Essence.UI.App;
 using Essence.UI.App.Alerts;
+using Essence.Contracts;
 using Essence.UI.App.Widgets;
 using Essence.UI.Resources;
 using Essence.UI.Services;
@@ -219,13 +220,50 @@ public sealed class AlertChecksTests : IDisposable
         AnswerBest(HomePoint, cheapest: 2, (2, "Costco", 158.9m, 2.1));
         Assert.Single(await CheckAsync());
 
+        // No check sees it off: with no alert on, the app doesn't check.
         await _alerts.SaveAsync(alert with { On = false });
-        _time.Advance(TimeSpan.FromMinutes(30));
-        Assert.Empty(await CheckAsync());
-
         await _alerts.SaveAsync(alert with { On = true });
         _time.Advance(TimeSpan.FromMinutes(30));
         Assert.Single(await CheckAsync());
+    }
+
+    [Fact]
+    public async Task An_alert_deleted_and_put_back_starts_afresh()
+    {
+        await SaveHomeAsync();
+        var alert = await AddAsync(AlertKind.Price, Home, 160m);
+        AnswerBest(HomePoint, cheapest: 2, (2, "Costco", 158.9m, 2.1));
+        Assert.Single(await CheckAsync());
+
+        await _alerts.RestoreAsync((await _alerts.RemoveAsync(alert.Id))!);
+        _time.Advance(TimeSpan.FromMinutes(30));
+        Assert.Single(await CheckAsync());
+    }
+
+    [Fact]
+    public async Task A_notice_says_what_its_alert_was_checked_for()
+    {
+        await SaveHomeAsync();
+        var alert = await AddAsync(AlertKind.Price, Home, 160m);
+        AnswerBest(HomePoint, cheapest: 2, (2, "Costco", 158.9m, 2.1));
+
+        Assert.Equal(alert.Condition, Assert.Single(await CheckAsync()).Condition);
+    }
+
+    [Fact]
+    public async Task A_named_place_since_made_home_is_asked_about_once_with_home()
+    {
+        var places = new SavedPlaces(_preferences);
+        var mom = await places.SaveAsync(PlaceKind.Other, HomePoint, "Chez maman");
+        await _alerts.AddAsync(AlertKind.Rise, WidgetPlaceRef.For(mom), Fuels.Default, 5m);
+        await places.UpdateAsync(mom.Id, PlaceKind.Home, HomePoint);
+        await AddAsync(AlertKind.Rise, Home, 5m);
+        AnswerTrends(HomePoint, Jump(usual: false, riseCents: 10.6m));
+        AnswerBest(HomePoint, cheapest: 1, (1, "Shell", 162.9m, 0.8));
+
+        Assert.Equal("Régulier prices going up near Home", Assert.Single(await CheckAsync()).Title);
+        Assert.Single(_http.Requests, r => r.RequestUri!.AbsolutePath == "/stations/best");
+        Assert.Single(_http.Requests, r => r.RequestUri!.AbsolutePath == "/stations/trends" && r.RequestUri.Query.Length > 0);
     }
 
     [Fact]
@@ -253,13 +291,45 @@ public sealed class AlertChecksTests : IDisposable
 
         Assert.Equal(alert.Id, notice.AlertId);
         Assert.Equal(AlertKind.Rise, notice.Kind);
-        Assert.Equal("Prices going up near Home", notice.Title);
+        Assert.Equal("Régulier prices going up near Home", notice.Title);
         Assert.Equal("116 of 160 stations up about 11 ¢ since 1:05 p.m., at an unusual time. Ultramar is still at 158.9.", Plain(notice.Text));
         Assert.Equal("/?station=3", notice.Tap);
 
         // The same rise, a check later.
         _time.Advance(TimeSpan.FromMinutes(30));
         Assert.Empty(await CheckAsync());
+    }
+
+    [Fact]
+    public async Task A_rise_is_as_big_as_the_card_says_it_rounding_halves_up()
+    {
+        await SaveHomeAsync();
+        await AddAsync(AlertKind.Rise, Home, 9m);
+        AnswerTrends(HomePoint, Jump(usual: false, riseCents: 8.5m));
+        AnswerBest(HomePoint, cheapest: 1, (1, "Shell", 162.9m, 0.8));
+
+        Assert.StartsWith("116 of 160 stations up about 9 ¢", Assert.Single(await CheckAsync()).Text);
+        Assert.Equal(9m, AreaTrendsView.RoundedRise(new PriceJump(Afternoon, Afternoon, 1, 8, 8.5m, 150m, 158.5m, [], Usual: false)));
+    }
+
+    [Fact]
+    public async Task Alerts_read_in_french()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-CA");
+        await SaveHomeAsync();
+        await AddAsync(AlertKind.Price, Home, 160m);
+        await AddAsync(AlertKind.Rise, Home, 5m);
+        AnswerTrends(HomePoint, Jump(usual: false, riseCents: 10.6m, (3, 158.9m)));
+        AnswerBest(HomePoint, cheapest: 2, (2, "Costco", 158.9m, 2.1), (3, "Ultramar", 158.9m, 1.2));
+
+        var notices = await CheckAsync();
+
+        Assert.Equal("Régulier à 158,9 près de Maison", notices[0].Title);
+        Assert.Equal("Costco, 2,1 km · votre alerte : 160,0 ou moins", Plain(notices[0].Text));
+        Assert.Equal("Les prix du Régulier montent près de Maison", notices[1].Title);
+        Assert.Equal(
+            "116 stations sur 160 ont augmenté d’environ 11 ¢ depuis 13 h 05, à un moment inhabituel. Ultramar est encore à 158,9.",
+            Plain(notices[1].Text));
     }
 
     [Fact]

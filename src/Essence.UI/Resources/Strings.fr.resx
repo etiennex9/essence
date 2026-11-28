@@ -1441,7 +1441,7 @@
     <value>Notifications</value>
   </data>
   <data name="AlertsNotificationsWhy" xml:space="preserve">
-    <value>Les alertes arrivent en notifications, qu’Android vous demande d’abord d’autoriser. Elles disent un prix et où, rien de plus, et seulement pour les alertes choisies ici.</value>
+    <value>Les alertes arrivent en notifications, qui doivent être autorisées. Elles disent un prix et où, rien de plus. Les autoriser laisse aussi paraître le court avis pendant que le ↻ d’un widget cherche votre position.</value>
   </data>
   <data name="AlertsAllow" xml:space="preserve">
     <value>Autoriser les notifications</value>
@@ -1525,7 +1525,7 @@
     <value>{0}, {1} · votre alerte : {2} ou moins</value>
   </data>
   <data name="AlertRiseTitle" xml:space="preserve">
-    <value>Les prix montent près de {0}</value>
+    <value>Les prix du {0} montent près de {1}</value>
   </data>
   <data name="AlertRiseText" xml:space="preserve">
     <value>{0} stations sur {1} ont augmenté d’environ {2} ¢ depuis {3}, à un moment inhabituel.</value>

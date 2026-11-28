@@ -114,9 +114,13 @@ each for Home, Work, another saved place or where you are, and a fuel:
   being driven and the hours corrected on the device) at or below the user's price. It tells once, then again only after
   the price went back above it, and at most every 12 hours.
 - **An unusual rise**: prices around the place going up (`/stations/trends`' `jump`) at a time they usually don't
-  (`usual` false), by at least the user's cents (5 by default), naming the cheapest of Best's stations not up yet. A rise
-  is told of once near a place. A server without trends is only asked whether it has them, without a point, as the trends
-  card does, and the panel doesn't offer rises then.
+  (`usual` false), by at least the user's cents (5 at least, the smallest rise the server tells of), naming the fuel and
+  the cheapest of Best's stations not up yet. A rise is told of once near a place for a fuel. A server without trends is
+  only asked whether it has them, without a point, as the trends card does, and the panel doesn't offer rises then.
+
+Turning an alert back on, changing it or putting it back with Undo starts it afresh. A check runs on the server it began
+with and posts only for the alerts still on as they were checked: one changed, turned off or deleted meanwhile tells
+nothing, and changing server takes back what the alerts posted.
 
 A background job checks them every 30 minutes while one is on, notifications are allowed and a server is chosen, and soon
 after they change or the server does (`Platforms/Android/Alerts/PriceAlertUpdates.cs`): its own JobScheduler jobs, with

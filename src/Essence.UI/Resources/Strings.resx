@@ -1441,7 +1441,7 @@
     <value>Notifications</value>
   </data>
   <data name="AlertsNotificationsWhy" xml:space="preserve">
-    <value>Alerts come as notifications, which Android asks you to allow first. They say a price and where, nothing more, and only for the alerts you set here.</value>
+    <value>Alerts come as notifications, which need your permission. They say a price and where, nothing more. Allowing them also lets the short notice show while a widget’s ↻ finds where you are.</value>
   </data>
   <data name="AlertsAllow" xml:space="preserve">
     <value>Allow notifications</value>
@@ -1525,7 +1525,7 @@
     <value>{0}, {1} · your alert: {2} or less</value>
   </data>
   <data name="AlertRiseTitle" xml:space="preserve">
-    <value>Prices going up near {0}</value>
+    <value>{0} prices going up near {1}</value>
   </data>
   <data name="AlertRiseText" xml:space="preserve">
     <value>{0} of {1} stations up about {2} ¢ since {3}, at an unusual time.</value>

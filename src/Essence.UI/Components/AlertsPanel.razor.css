@@ -241,6 +241,17 @@
     flex-direction: column;
 }
 
+/* Beside long choices (the places, Unusual rise), the label and its help go above them rather than in a narrow column. */
+.field.wraps .label {
+    flex: 1 1 140px;
+}
+
+/* Focused from code, after the form opens or closes: no ring for a tap, as for a heading. */
+.alert-form:focus,
+.yours h3:focus {
+    outline: none;
+}
+
 .field label,
 .label > span:first-child {
     font-size: 15px;

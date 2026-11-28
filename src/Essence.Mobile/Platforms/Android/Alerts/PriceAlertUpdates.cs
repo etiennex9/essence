@@ -3,6 +3,7 @@ using Android.App.Job;
 using Android.Content;
 using AndroidX.Core.App;
 using Essence.Mobile.Services;
+using Essence.UI.App;
 using Essence.UI.App.Alerts;
 using Essence.UI.Resources;
 using Essence.UI.Services;
@@ -26,8 +27,9 @@ public static class PriceAlertUpdates
 
     /// <summary>
     /// As the app starts and comes back, and after a change: kept as it is when already scheduled, and cancelled when
-    /// there's nothing to check or no way to tell. <paramref name="checkNow"/> checks soon too, replacing a check waiting
-    /// for the network and stopping one running, so that it can't finish after this one with the alerts as they were.
+    /// there's nothing to check or no way to tell. <paramref name="checkNow"/> checks soon too, replacing a check soon
+    /// that's waiting for the network or running. A 30-minute check running finishes, and posts only for the alerts as they
+    /// are when it ends, on the server it began with (<see cref="PriceAlertJob"/>).
     /// </summary>
     public static void Schedule(Context context, bool checkNow = false)
     {
@@ -180,12 +182,35 @@ public sealed class PriceAlertJob : JobService
         // In Android's language now, which may not be the one the process started with.
         AppCulture.Apply(context);
         var l = services.GetRequiredService<IStringLocalizer<Strings>>();
+
+        // The server the check began with, for what it remembers too: changed meanwhile, its answers are the old one's.
+        var serverId = servers.ServerId;
         var checks = new AlertChecks(
-            services.GetRequiredService<IPreferenceStore>(), servers.CreateApiClient(), l, services.GetRequiredService<TimeProvider>());
-        foreach (var notice in await checks.CheckAsync(cancellationToken))
+            new ServerScopedPreferences(services.GetRequiredService<MauiPreferenceStore>(), () => serverId),
+            servers.CreateApiClient(), l, services.GetRequiredService<TimeProvider>());
+        var notices = await checks.CheckAsync(cancellationToken);
+        if (servers.ServerId != serverId)
+        {
+            return;
+        }
+
+        // Only for the alerts still on as they were checked: one turned off, changed or deleted meanwhile tells nothing.
+        // Read again after posting, what was posted for one gone in between is taken back (AlertsChanged does it before).
+        var preferences = services.GetRequiredService<IPreferenceStore>();
+        var on = (await PriceAlerts.ReadAsync(preferences)).Where(a => a.On).ToDictionary(a => a.Id, a => a.Condition);
+        foreach (var notice in notices.Where(n => on.GetValueOrDefault(n.AlertId) == n.Condition))
         {
             AlertNotifications.Post(context, notice, l["AlertPublic"]);
         }
+
+        if (servers.ServerId != serverId)
+        {
+            AlertNotifications.CancelAll(context);
+            return;
+        }
+
+        on = (await PriceAlerts.ReadAsync(preferences)).Where(a => a.On).ToDictionary(a => a.Id, a => a.Condition);
+        AlertNotifications.CancelExcept(context, on.Keys.ToHashSet());
     }
 }
 

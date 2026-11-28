@@ -26,7 +26,8 @@
         }
 
         <section class="yours" aria-labelledby="ess-alerts-yours">
-            <h3 id="ess-alerts-yours">@L["AlertsYours"]</h3>
+            @* Takes the focus back when a form closes, so it isn't lost at the top of the page. *@
+            <h3 id="ess-alerts-yours" tabindex="-1" @ref="_heading">@L["AlertsYours"]</h3>
             @* Kept in the page empty, so it's read out when it says something. *@
             <p class="removed @(_removed is null ? null : "is-shown")" role="status">
                 @if (_removed is not null)
@@ -47,6 +48,8 @@
                         else
                         {
                             var title = TitleOf(alert);
+                            // Two alerts may differ only by place: the controls' names say it.
+                            var named = $"{title}, {WhereOf(alert)}";
                             <span class="ic @(alert.On ? null : "is-off")" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
                                      stroke-linecap="round" stroke-linejoin="round"><path d="@IconOf(alert.Place)" /></svg>
@@ -56,10 +59,10 @@
                                 <span class="sub">@SubOf(alert)</span>
                             </span>
                             <button type="button" class="switch @(alert.On ? "is-on" : null)" role="switch" aria-checked="@(alert.On ? "true" : "false")"
-                                    aria-label="@title" @onclick="() => SaveAsync(alert with { On = !alert.On })"></button>
-                            <button type="button" class="edit" @onclick="() => StartEditing(alert)" aria-label="@L["ChangeAlertLabel", title]">@L["Change"]</button>
-                            <button type="button" class="forget" @onclick="() => RemoveAsync(alert)" aria-label="@L["DeleteAlertLabel", title]"
-                                    title="@L["DeleteAlertLabel", title]">
+                                    aria-label="@named" @onclick="() => SaveAsync(alert with { On = !alert.On })"></button>
+                            <button type="button" class="edit" @onclick="() => StartEditing(alert)" aria-label="@L["ChangeAlertLabel", named]">@L["Change"]</button>
+                            <button type="button" class="forget" @onclick="() => RemoveAsync(alert)" aria-label="@L["DeleteAlertLabel", named]"
+                                    title="@L["DeleteAlertLabel", named]">
                                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
                                      stroke-linecap="round" stroke-linejoin="round"><path d="@Icons.Trash" /></svg>
                             </button>
@@ -108,6 +111,16 @@
 
     private RemovedAlert? _removed;
 
+    /// <summary>
+    /// Where the focus goes after the next render: the form just opened, or the list's heading once it closed. The button
+    /// that opened or closed it is gone from the page, and the focus would be left at the top of it.
+    /// </summary>
+    private Focus _focus;
+
+    private ElementReference _form;
+
+    private ElementReference _heading;
+
     /// <summary>The server follows rises (<c>/stations/trends</c>): an older one answers 404, and rises aren't offered.</summary>
     private bool _rises = true;
 
@@ -119,7 +132,10 @@
     [Parameter]
     public string Fuel { get; set; } = Fuels.Default;
 
-    /// <summary>The Close button or the sheet dragged away: back to where About was opened.</summary>
+    /// <summary>
+    /// The Close button or the sheet dragged away. The alerts took the open pane's place, as any list does (MapPage's
+    /// ShowListAsync): this goes back to the map, or to the list under the details About was opened over.
+    /// </summary>
     [Parameter]
     public EventCallback OnClose { get; set; }
 
@@ -154,12 +170,15 @@
         ? L["AlertRiseRow", alert.Fuel, alert.Cents.ToString("0", CultureInfo.CurrentCulture)]
         : L["AlertPriceRow", alert.Fuel, Formatting.Price(alert.Cents, CultureInfo.CurrentCulture)];
 
+    /// <summary>"Near Home", or that its place was forgotten.</summary>
+    private string WhereOf(PriceAlert alert) => !alert.Place.IsYou && alert.Place.Find(Places) is null
+        ? L["AlertPlaceGone"].Value
+        : L["AlertNear", alert.Place.NameIn(Places, L)].Value;
+
     /// <summary>"Near Home", or why it isn't checked: its place forgotten, a server without rises, or turned off.</summary>
     private string SubOf(PriceAlert alert)
     {
-        var where = !alert.Place.IsYou && alert.Place.Find(Places) is null
-            ? L["AlertPlaceGone"].Value
-            : L["AlertNear", alert.Place.NameIn(Places, L)].Value;
+        var where = WhereOf(alert);
         if (alert.Kind == AlertKind.Rise && !_rises)
         {
             where = $"{where} · {L["AlertRiseUnsupported"]}";
@@ -179,7 +198,7 @@
     private IEnumerable<WidgetPlaceRef> PlaceChoices() => Places.Places.Select(WidgetPlaceRef.For).Prepend(WidgetPlaceRef.You);
 
     private RenderFragment Form() =>
-        @<form class="alert-form" @onsubmit="SaveDraftAsync">
+        @<form class="alert-form" tabindex="-1" @ref="_form" @onsubmit="SaveDraftAsync">
             <div class="field wraps">
                 <div class="label">
                     <span id="ess-alert-kind">@L["AlertKindLabel"]</span>
@@ -228,12 +247,12 @@
                     @if (_draft.Kind == AlertKind.Rise)
                     {
                         <input id="ess-alert-cents" type="text" inputmode="numeric" autocomplete="off" maxlength="2" data-ess-own-escape
-                               @bind="_riseText" @bind:event="oninput" />
+                               @onkeydown="OnCentsKeyDown" @bind="_riseText" @bind:event="oninput" />
                         <span class="unit">¢</span>
                     }
                     else
                     {
-                        <input id="ess-alert-cents" type="text" inputmode="decimal" autocomplete="off" maxlength="5" data-ess-own-escape
+                        <input id="ess-alert-cents" type="text" inputmode="decimal" autocomplete="off" maxlength="5" data-ess-own-escape @onkeydown="OnCentsKeyDown"
                                placeholder="@Formatting.Price(159.9m, CultureInfo.CurrentCulture)" @bind="_priceText" @bind:event="oninput" />
                         <span class="unit">¢/L</span>
                     }
@@ -249,25 +268,23 @@
     private RenderFragment Segment(string text, bool on, Action choose) =>
         @<button type="button" role="radio" aria-checked="@(on ? "true" : "false")" class="@(on ? "is-on" : null)" @onclick="choose">@text</button>;
 
-    /// <summary>
-    /// The cents typed for <paramref name="kind"/>, with a comma or a point; null when it isn't a number in range, and Save
-    /// waits.
-    /// </summary>
-    private decimal? CentsOf(AlertKind kind)
+    /// <summary>The cents typed for <paramref name="kind"/>; null while Save waits (<see cref="PriceAlert.ReadCents"/>).</summary>
+    private decimal? CentsOf(AlertKind kind) => PriceAlert.ReadCents(kind == AlertKind.Rise ? _riseText : _priceText, kind);
+
+    /// <summary>Escape in the cents cancels the form, as in a place being renamed; elsewhere it closes the pane.</summary>
+    private void OnCentsKeyDown(KeyboardEventArgs e)
     {
-        var text = (kind == AlertKind.Rise ? _riseText : _priceText).Trim().Replace(',', '.');
-        var (min, max) = kind == AlertKind.Rise
-            ? (PriceAlert.MinRiseCents, PriceAlert.MaxRiseCents)
-            : (PriceAlert.MinPriceCents, PriceAlert.MaxPriceCents);
-        return decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var cents) && cents >= min && cents <= max
-            ? cents
-            : null;
+        if (e.Key == "Escape")
+        {
+            StopEditing();
+        }
     }
 
     private void StartAdding()
     {
         _removed = null;
         _editing = NewAlert;
+        _focus = Focus.Form;
         _draft = new Draft(AlertKind.Price, Places.Home is not null ? new WidgetPlaceRef(PlaceKind.Home) : WidgetPlaceRef.You, Fuels.Normalize(Fuel));
         _priceText = "";
         _riseText = Text(PriceAlert.DefaultRiseCents);
@@ -277,6 +294,7 @@
     {
         _removed = null;
         _editing = alert.Id;
+        _focus = Focus.Form;
         // A place no longer saved isn't among the choices: where you are is picked instead.
         var place = alert.Place.Current(Places);
         _draft = new Draft(alert.Kind, place.IsYou || place.Find(Places) is not null ? place : WidgetPlaceRef.You, alert.Fuel);
@@ -284,10 +302,13 @@
         _riseText = Text(alert.Kind == AlertKind.Rise ? alert.Cents : PriceAlert.DefaultRiseCents);
     }
 
-    /// <summary>A number as the form shows it: with the culture's decimal separator, as it's typed.</summary>
-    private static string Text(decimal cents) => cents.ToString("0.#", CultureInfo.CurrentCulture);
+    private static string Text(decimal cents) => PriceAlert.CentsText(cents, CultureInfo.CurrentCulture);
 
-    private void StopEditing() => _editing = null;
+    private void StopEditing()
+    {
+        _editing = null;
+        _focus = Focus.List;
+    }
 
     private async Task SaveDraftAsync()
     {
@@ -305,7 +326,7 @@
             await Alerts.SaveAsync(alert with { Kind = _draft.Kind, Place = _draft.Place, Fuel = _draft.Fuel, Cents = cents, On = true });
         }
 
-        _editing = null;
+        StopEditing();
         Host.AlertsChanged();
     }
 
@@ -331,6 +352,27 @@
         }
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var focus = _focus;
+        _focus = Focus.None;
+        try
+        {
+            if (focus == Focus.Form)
+            {
+                await _form.FocusAsync();
+            }
+            else if (focus == Focus.List)
+            {
+                await _heading.FocusAsync();
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // Gone before it was drawn: the pane was closed.
+        }
+    }
+
     private void OnChanged() => InvokeAsync(StateHasChanged);
 
     public void Dispose()
@@ -342,4 +384,11 @@
 
     /// <summary>The form's choices so far; the cents are typed (<see cref="_priceText"/>, <see cref="_riseText"/>).</summary>
     private sealed record Draft(AlertKind Kind, WidgetPlaceRef Place, string Fuel);
+
+    private enum Focus
+    {
+        None,
+        Form,
+        List,
+    }
 }
