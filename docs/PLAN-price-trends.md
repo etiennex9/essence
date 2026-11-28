@@ -441,7 +441,7 @@ each simulated every 5 minutes with the rules below. The local DB covers only ab
   - the panel keeps the focus when a form opens or closes, names each row's controls with its place, and Escape in the
     cents cancels the form.
 - **Quiet hours are a setting** (owner, 2026-11-28, after the PR): the panel's *Quiet hours* turn them off or change
-  their start and end, to 5 minutes, past midnight or not (`QuietHours`, `essence.alerts-quiet`, shared by every
+  their start and end, to the minute, past midnight or not (`QuietHours`, `essence.alerts-quiet`, shared by every
   server, beside the alerts); 10 p.m. to 7 a.m. until changed. A change is checked at once, so turning them off at
   night brings what was held.
 - **Checked on the owner's phone** (the debug app on production, 2026-11-28): Android 16 asked, the notification came

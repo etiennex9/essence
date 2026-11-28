@@ -403,21 +403,25 @@
 
     private string Clock(TimeOnly time) => Formatting.Clock(time, CultureInfo.CurrentCulture, L["Midnight"]);
 
-    /// <summary>When the quiet hours start or end, to 5 minutes; the WebView shows it the device's way (10:00 PM, 22 h).</summary>
+    /// <summary>When the quiet hours start or end, to the minute; the WebView shows it the device's way (10:00 PM, 22 h).</summary>
     private RenderFragment QuietTime(string id, string label, TimeOnly value, Func<TimeOnly, QuietHours> change) =>
         @<div class="field">
             <label for="@id">@label</label>
-            <input @key="_quietEntries" id="@id" class="time" type="time" step="300" required
+            <input @key="_quietEntries" id="@id" class="time" type="time" step="60" required
                    value="@value.ToString("HH:mm", CultureInfo.InvariantCulture)" @onchange="e => ChangeQuietAsync(e.Value, change)" />
         </div>;
 
     private async Task ChangeQuietAsync(object? value, Func<TimeOnly, QuietHours> change)
     {
-        // Emptied, the input would keep showing nothing: it's drawn again with the time saved.
-        _quietEntries++;
         if (TimeOnly.TryParseExact(value?.ToString(), ["HH:mm", "HH:mm:ss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
         {
             await SaveQuietAsync(change(time));
+        }
+        else
+        {
+            // Emptied, the input would keep showing nothing: it's drawn again with the time saved. Only then, since a new
+            // input loses the focus.
+            _quietEntries++;
         }
     }
 

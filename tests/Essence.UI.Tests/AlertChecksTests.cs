@@ -455,7 +455,7 @@ public sealed class AlertChecksTests : IDisposable
     }
 
     [Fact]
-    public async Task Quiet_hours_changed_hold_alerts_then_and_not_at_night()
+    public async Task Quiet_hours_changed_hold_alerts_then_and_tell_when_they_end()
     {
         await SaveHomeAsync();
         await AddAsync(AlertKind.Price, Home, 160m);
@@ -468,6 +468,19 @@ public sealed class AlertChecksTests : IDisposable
 
         // 2 p.m.: told.
         _time.SetUtcNow(new DateTimeOffset(2026, 11, 8, 19, 0, 0, TimeSpan.Zero));
+        Assert.Single(await CheckAsync());
+    }
+
+    [Fact]
+    public async Task Quiet_hours_moved_to_the_afternoon_let_alerts_come_at_night()
+    {
+        await SaveHomeAsync();
+        await AddAsync(AlertKind.Price, Home, 160m);
+        AnswerBest(HomePoint, cheapest: 2, (2, "Costco", 158.9m, 2.1));
+        await _alerts.SaveQuietAsync(new QuietHours(true, new TimeOnly(13, 0), new TimeOnly(14, 0)));
+
+        // 11 p.m.
+        _time.SetUtcNow(new DateTimeOffset(2026, 11, 9, 4, 0, 0, TimeSpan.Zero));
         Assert.Single(await CheckAsync());
     }
 
