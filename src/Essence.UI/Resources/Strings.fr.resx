@@ -1516,7 +1516,7 @@
     <value>Enregistrer</value>
   </data>
   <data name="AlertsWhen" xml:space="preserve">
-    <value>Vérifiées environ toutes les 30 minutes quand il y a du réseau, ou moins souvent quand Android économise la batterie. Rien n’arrive entre 22 h et 7 h : ce qui est encore vrai arrive à 7 h. Une alerte de prix avertit une fois, puis de nouveau seulement après que le prix est remonté au-dessus du vôtre, au plus toutes les 12 heures.</value>
+    <value>Vérifiées environ toutes les 30 minutes quand il y a du réseau, ou moins souvent quand Android économise la batterie. Une alerte de prix avertit une fois, puis de nouveau seulement après que le prix est remonté au-dessus du vôtre, au plus toutes les 12 heures.</value>
   </data>
   <data name="AlertPriceTitle" xml:space="preserve">
     <value>{0} à {1} près de {2}</value>
@@ -1547,5 +1547,23 @@
   </data>
   <data name="AppAlertsBlocked" xml:space="preserve">
     <value>notifications non autorisées</value>
+  </data>
+  <data name="AlertsQuiet" xml:space="preserve">
+    <value>Heures de silence</value>
+  </data>
+  <data name="AlertsQuietHold" xml:space="preserve">
+    <value>Retenir les alertes</value>
+  </data>
+  <data name="AlertsQuietHelp" xml:space="preserve">
+    <value>Rien n’arrive de {0} à {1}; à {1}, ce qui est encore vrai arrive.</value>
+  </data>
+  <data name="AlertsQuietNone" xml:space="preserve">
+    <value>Les alertes arrivent à toute heure.</value>
+  </data>
+  <data name="AlertsQuietFrom" xml:space="preserve">
+    <value>De</value>
+  </data>
+  <data name="AlertsQuietTo" xml:space="preserve">
+    <value>À</value>
   </data>
 </root>

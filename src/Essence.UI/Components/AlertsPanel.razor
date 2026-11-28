@@ -91,6 +91,26 @@
             </ul>
         </section>
 
+        @{
+            var quiet = Alerts.Quiet;
+        }
+        <section class="quiet" aria-labelledby="ess-alerts-quiet">
+            <h3 id="ess-alerts-quiet">@L["AlertsQuiet"]</h3>
+            <div class="field">
+                <div class="label">
+                    <span id="ess-alerts-quiet-on">@L["AlertsQuietHold"]</span>
+                    <span class="help">@QuietHelp(quiet)</span>
+                </div>
+                <button type="button" class="switch @(quiet.On ? "is-on" : null)" role="switch" aria-checked="@(quiet.On ? "true" : "false")"
+                        aria-labelledby="ess-alerts-quiet-on" @onclick="() => SaveQuietAsync(quiet with { On = !quiet.On })"></button>
+            </div>
+            @if (quiet.On)
+            {
+                @QuietTime("ess-alerts-quiet-from", L["AlertsQuietFrom"], quiet.From, time => quiet with { From = time })
+                @QuietTime("ess-alerts-quiet-to", L["AlertsQuietTo"], quiet.To, time => quiet with { To = time })
+            }
+        </section>
+
         <p class="note">@L["AlertsWhen"]</p>
     </ChildContent>
 </Pane>
@@ -123,6 +143,9 @@
 
     /// <summary>The server follows rises (<c>/stations/trends</c>): an older one answers 404, and rises aren't offered.</summary>
     private bool _rises = true;
+
+    /// <summary>Changes with each time entered, so the inputs show what was saved even when it's what they showed before.</summary>
+    private int _quietEntries;
 
     /// <summary>The Android app's host, which posts the notifications.</summary>
     [Parameter, EditorRequired]
@@ -371,6 +394,38 @@
         {
             // Gone before it was drawn: the pane was closed.
         }
+    }
+
+    /// <summary>"Nothing comes from 10:00 p.m. to 7:00 a.m.; at 7:00 a.m., what’s still true comes.", or at any hour.</summary>
+    private string QuietHelp(QuietHours quiet) => quiet.Any
+        ? L["AlertsQuietHelp", Clock(quiet.From), Clock(quiet.To)]
+        : L["AlertsQuietNone"];
+
+    private string Clock(TimeOnly time) => Formatting.Clock(time, CultureInfo.CurrentCulture, L["Midnight"]);
+
+    /// <summary>When the quiet hours start or end, to 5 minutes; the WebView shows it the device's way (10:00 PM, 22 h).</summary>
+    private RenderFragment QuietTime(string id, string label, TimeOnly value, Func<TimeOnly, QuietHours> change) =>
+        @<div class="field">
+            <label for="@id">@label</label>
+            <input @key="_quietEntries" id="@id" class="time" type="time" step="300" required
+                   value="@value.ToString("HH:mm", CultureInfo.InvariantCulture)" @onchange="e => ChangeQuietAsync(e.Value, change)" />
+        </div>;
+
+    private async Task ChangeQuietAsync(object? value, Func<TimeOnly, QuietHours> change)
+    {
+        // Emptied, the input would keep showing nothing: it's drawn again with the time saved.
+        _quietEntries++;
+        if (TimeOnly.TryParseExact(value?.ToString(), ["HH:mm", "HH:mm:ss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+        {
+            await SaveQuietAsync(change(time));
+        }
+    }
+
+    /// <summary>The checks hear of it at once: turned off in the night, what was held comes now.</summary>
+    private async Task SaveQuietAsync(QuietHours quiet)
+    {
+        await Alerts.SaveQuietAsync(quiet);
+        Host.AlertsChanged();
     }
 
     private void OnChanged() => InvokeAsync(StateHasChanged);

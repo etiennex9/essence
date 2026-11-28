@@ -83,11 +83,13 @@ public sealed record RemovedAlert(PriceAlert Alert, int Index);
 /// <summary>
 /// The price alerts set up on this device, at most <see cref="MaxAlerts"/>, kept through <see cref="IPreferenceStore"/> as
 /// the cars and places are, and shared by every server: they name places, not stations. Only the Android app checks them
-/// (<see cref="AlertChecks"/>) and shows them (<see cref="Opens"/>).
+/// (<see cref="AlertChecks"/>) and shows them (<see cref="Opens"/>). Their quiet hours are kept beside them (<see cref="Quiet"/>).
 /// </summary>
 public sealed class PriceAlerts(IPreferenceStore preferences)
 {
     public const string StorageKey = "essence.alerts";
+
+    public const string QuietKey = "essence.alerts-quiet";
 
     /// <summary>More would be a lot of requests every 30 minutes, and a lot of notifications.</summary>
     public const int MaxAlerts = 5;
@@ -106,6 +108,9 @@ public sealed class PriceAlerts(IPreferenceStore preferences)
 
     /// <summary>Room for another.</summary>
     public bool CanAdd => _alerts.Count < MaxAlerts;
+
+    /// <summary>When no alert is told (<see cref="QuietHours"/>): 10 p.m. to 7 a.m. until changed.</summary>
+    public QuietHours Quiet { get; private set; } = QuietHours.Default;
 
     /// <summary>
     /// Whether <c>?view=alerts</c> opens: only in a host that can post notifications (the Android app). On the web, or in a
@@ -223,12 +228,47 @@ public sealed class PriceAlerts(IPreferenceStore preferences)
             .ToList();
     }
 
+    /// <summary>Changes the quiet hours, for every alert.</summary>
+    public async Task SaveQuietAsync(QuietHours quiet)
+    {
+        await LoadAsync();
+        quiet = quiet.Normalized();
+        if (quiet == Quiet)
+        {
+            return;
+        }
+
+        Quiet = quiet;
+        await preferences.SetAsync(QuietKey, JsonSerializer.Serialize(quiet, AlertsJsonContext.Default.QuietHours));
+        Changed?.Invoke();
+    }
+
+    /// <summary>The quiet hours as saved, for the background checks; the default ones when none are, or they can't be read.</summary>
+    public static async Task<QuietHours> ReadQuietAsync(IPreferenceStore preferences)
+    {
+        if (await preferences.GetAsync(QuietKey) is not { Length: > 0 } json)
+        {
+            return QuietHours.Default;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize(json, AlertsJsonContext.Default.QuietHours)?.Normalized() ?? QuietHours.Default;
+        }
+        catch (JsonException)
+        {
+            return QuietHours.Default;
+        }
+    }
+
     private async Task LoadCoreAsync()
     {
         var saved = await ReadAsync(preferences);
-        if (saved.Count > 0)
+        var quiet = await ReadQuietAsync(preferences);
+        _alerts.AddRange(saved);
+        Quiet = quiet;
+        if (saved.Count > 0 || quiet != QuietHours.Default)
         {
-            _alerts.AddRange(saved);
             Changed?.Invoke();
         }
     }
@@ -241,4 +281,5 @@ public sealed class PriceAlerts(IPreferenceStore preferences)
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, UseStringEnumConverter = true)]
 [JsonSerializable(typeof(List<PriceAlert?>))]
 [JsonSerializable(typeof(AlertState))]
+[JsonSerializable(typeof(QuietHours))]
 internal sealed partial class AlertsJsonContext : JsonSerializerContext;

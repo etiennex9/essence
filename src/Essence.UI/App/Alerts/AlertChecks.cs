@@ -28,8 +28,8 @@ public sealed record AlertNotice(string AlertId, string Condition, AlertKind Kin
 /// <item>A rise alert tells of a rise going on that isn't the area's usual one (<see cref="PriceJump.Usual"/>), as big as
 /// its cents at least, naming the cheapest of Best's stations that hasn't gone up yet; near the same place, not again within
 /// <see cref="RiseAgainAfter"/>. A server without trends (an older one) is asked nothing more about rises.</item>
-/// <item>Nothing is told at night (<see cref="IsQuiet"/>): the check at 7 tells what's still so then, a price still down or a
-/// rise still going on.</item>
+/// <item>Nothing is told in the quiet hours (<see cref="QuietHours"/>, 10 p.m. to 7 a.m. until changed): the first check
+/// after them tells what's still so then, a price still down or a rise still going on.</item>
 /// <item>Where you last were counts for <see cref="LocationKeptFor"/>: an older fix says little of where you are.</item>
 /// </list>
 /// </summary>
@@ -43,15 +43,6 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
 
     /// <summary>A fix older than this isn't where you are.</summary>
     public static readonly TimeSpan LocationKeptFor = TimeSpan.FromHours(24);
-
-    /// <summary>Quiet nights, on the device's clock: from 10 p.m. to 7 a.m.</summary>
-    public const int QuietFromHour = 22;
-
-    public const int QuietToHour = 7;
-
-    /// <summary>Whether <paramref name="now"/> is in the quiet night, when nothing is told.</summary>
-    public static bool IsQuiet(DateTimeOffset now, TimeZoneInfo zone) =>
-        TimeZoneInfo.ConvertTime(now, zone).Hour is >= QuietFromHour or < QuietToHour;
 
     /// <summary>How a place is known in what the checks remember: Home and Work by their kind (<see cref="WidgetPlaceRef"/>).</summary>
     public static string PlaceKey(WidgetPlaceRef place) => place.Kind switch
@@ -80,7 +71,7 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
         var notices = new List<AlertNotice>();
         if (alerts.Count > 0)
         {
-            var quiet = IsQuiet(now, time.LocalTimeZone);
+            var quiet = (await PriceAlerts.ReadQuietAsync(preferences)).Covers(now, time.LocalTimeZone);
             var cars = new CarProfiles(preferences);
             await cars.LoadAsync();
             var places = new SavedPlaces(preferences);
@@ -89,7 +80,7 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
             await overrides.LoadAsync();
             var fix = await LastLocation.ReadAsync(preferences);
 
-            // Nothing would be told of a rise at night, so nothing is asked. The probe first, without the point: an older
+            // Nothing would be told of a rise in the quiet hours, so nothing is asked. The probe first, without the point: an older
             // server's web container logs the query strings it doesn't know (as AreaTrends).
             var risesOn = !quiet && alerts.Exists(a => a.Kind == AlertKind.Rise)
                 && await api.ProbeTrendsAsync(cancellationToken) is ApiError.Invalid or ApiError.None;
@@ -115,8 +106,8 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
                         : new PriceAlertMemo(alert.Condition, Told: false, ToldAt: null);
                     prices[alert.Id] = memo;
 
-                    // At night a price that came down waits for 7: only an alert that told needs asking, to see whether the
-                    // price went back above it.
+                    // In the quiet hours a price that came down waits for their end: only an alert that told needs asking, to
+                    // see whether the price went back above it.
                     if (quiet && !memo.Told)
                     {
                         continue;

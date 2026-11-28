@@ -125,8 +125,9 @@ nothing, and changing server takes back what the alerts posted.
 A background job checks them every 30 minutes while one is on, notifications are allowed and a server is chosen, and soon
 after they change or the server does (`Platforms/Android/Alerts/PriceAlertUpdates.cs`): its own JobScheduler jobs, with
 widgets placed or not. The check itself is shared and tested with the UI's (`src/Essence.UI/App/Alerts/AlertChecks.cs`).
-Nothing is told from 10 p.m. to 7 a.m. on the phone's clock: the first check from 7 tells what's still so, a price still
-down or a rise still going on. *Where you are* is the latest fix the app keeps (`LastLocation`), skipped once it's more
+Nothing is told in the quiet hours, on the phone's clock: 10 p.m. to 7 a.m. until changed in the panel, which can also
+turn them off (`essence.alerts-quiet`). The first check after them tells what's still so, a price still down or a rise
+still going on. *Where you are* is the latest fix the app keeps (`LastLocation`), skipped once it's more
 than a day old: it stays fresh only while the app is used, or with a widget placed that follows where you are
 ([above](#widgets-that-follow-where-you-are)). What the alerts told is kept per server (`essence.alert-state`), the
 alerts themselves for every server (`essence.alerts`), and changing server takes back what they posted.

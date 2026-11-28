@@ -1516,7 +1516,7 @@
     <value>Save</value>
   </data>
   <data name="AlertsWhen" xml:space="preserve">
-    <value>Checked about every 30 minutes when there’s a network, or less often when Android saves the battery. Nothing comes between 10 p.m. and 7 a.m.: what’s still true then comes at 7. A price alert tells once, then again only after the price went back above yours, at most every 12 hours.</value>
+    <value>Checked about every 30 minutes when there’s a network, or less often when Android saves the battery. A price alert tells once, then again only after the price went back above yours, at most every 12 hours.</value>
   </data>
   <data name="AlertPriceTitle" xml:space="preserve">
     <value>{0} at {1} near {2}</value>
@@ -1547,5 +1547,23 @@
   </data>
   <data name="AppAlertsBlocked" xml:space="preserve">
     <value>notifications not allowed</value>
+  </data>
+  <data name="AlertsQuiet" xml:space="preserve">
+    <value>Quiet hours</value>
+  </data>
+  <data name="AlertsQuietHold" xml:space="preserve">
+    <value>Hold alerts</value>
+  </data>
+  <data name="AlertsQuietHelp" xml:space="preserve">
+    <value>Nothing comes from {0} to {1}; at {1}, what’s still true comes.</value>
+  </data>
+  <data name="AlertsQuietNone" xml:space="preserve">
+    <value>Alerts come at any hour.</value>
+  </data>
+  <data name="AlertsQuietFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="AlertsQuietTo" xml:space="preserve">
+    <value>To</value>
   </data>
 </root>

@@ -425,13 +425,65 @@ public sealed class AlertChecksTests : IDisposable
     }
 
     [Fact]
-    public void Quiet_nights_are_from_10_pm_to_7_am()
+    public void Quiet_hours_are_from_10_pm_to_7_am_until_changed()
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
-        Assert.False(AlertChecks.IsQuiet(new DateTimeOffset(2026, 11, 9, 2, 59, 0, TimeSpan.Zero), zone));
-        Assert.True(AlertChecks.IsQuiet(new DateTimeOffset(2026, 11, 9, 3, 0, 0, TimeSpan.Zero), zone));
-        Assert.True(AlertChecks.IsQuiet(new DateTimeOffset(2026, 11, 9, 11, 59, 0, TimeSpan.Zero), zone));
-        Assert.False(AlertChecks.IsQuiet(new DateTimeOffset(2026, 11, 9, 12, 0, 0, TimeSpan.Zero), zone));
+        Assert.False(QuietHours.Default.Covers(new DateTimeOffset(2026, 11, 9, 2, 59, 0, TimeSpan.Zero), zone));
+        Assert.True(QuietHours.Default.Covers(new DateTimeOffset(2026, 11, 9, 3, 0, 0, TimeSpan.Zero), zone));
+        Assert.True(QuietHours.Default.Covers(new DateTimeOffset(2026, 11, 9, 11, 59, 0, TimeSpan.Zero), zone));
+        Assert.False(QuietHours.Default.Covers(new DateTimeOffset(2026, 11, 9, 12, 0, 0, TimeSpan.Zero), zone));
+    }
+
+    [Theory]
+    [InlineData("22:00", "07:00", "23:30", true)]
+    [InlineData("22:00", "07:00", "06:59", true)]
+    [InlineData("22:00", "07:00", "07:00", false)]
+    [InlineData("22:00", "07:00", "21:59", false)]
+    [InlineData("13:00", "14:30", "13:00", true)]
+    [InlineData("13:00", "14:30", "14:29", true)]
+    [InlineData("13:00", "14:30", "14:30", false)]
+    [InlineData("13:00", "14:30", "03:00", false)]
+    [InlineData("00:00", "06:00", "00:00", true)]
+    [InlineData("08:00", "08:00", "08:00", false)]
+    [InlineData("08:00", "08:00", "20:00", false)]
+    public void Quiet_hours_run_from_their_start_to_their_end_past_midnight_or_not(string from, string to, string at, bool quiet)
+    {
+        var hours = new QuietHours(true, TimeOnly.Parse(from, CultureInfo.InvariantCulture), TimeOnly.Parse(to, CultureInfo.InvariantCulture));
+
+        Assert.Equal(quiet, hours.Covers(TimeOnly.Parse(at, CultureInfo.InvariantCulture)));
+        Assert.False((hours with { On = false }).Covers(TimeOnly.Parse(at, CultureInfo.InvariantCulture)));
+    }
+
+    [Fact]
+    public async Task Quiet_hours_changed_hold_alerts_then_and_not_at_night()
+    {
+        await SaveHomeAsync();
+        await AddAsync(AlertKind.Price, Home, 160m);
+        AnswerBest(HomePoint, cheapest: 2, (2, "Costco", 158.9m, 2.1));
+        await _alerts.SaveQuietAsync(new QuietHours(true, new TimeOnly(13, 0), new TimeOnly(14, 0)));
+
+        // 1:20 p.m.: held, and not asked.
+        Assert.Empty(await CheckAsync());
+        Assert.Empty(_http.Requests);
+
+        // 2 p.m.: told.
+        _time.SetUtcNow(new DateTimeOffset(2026, 11, 8, 19, 0, 0, TimeSpan.Zero));
+        Assert.Single(await CheckAsync());
+    }
+
+    [Fact]
+    public async Task Without_quiet_hours_alerts_come_at_night()
+    {
+        await SaveHomeAsync();
+        await AddAsync(AlertKind.Price, Home, 160m);
+        await AddAsync(AlertKind.Rise, Home, 5m);
+        await _alerts.SaveQuietAsync(QuietHours.Default with { On = false });
+        // 11 p.m., a rise going on.
+        _time.SetUtcNow(new DateTimeOffset(2026, 11, 9, 4, 0, 0, TimeSpan.Zero));
+        AnswerBest(HomePoint, cheapest: 2, (2, "Costco", 158.9m, 2.1));
+        AnswerTrends(HomePoint, Jump(usual: false, riseCents: 10.6m, since: _time.GetUtcNow().AddMinutes(-15)));
+
+        Assert.Equal([AlertKind.Price, AlertKind.Rise], (await CheckAsync()).Select(n => n.Kind));
     }
 
     [Fact]

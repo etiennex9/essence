@@ -22,6 +22,10 @@
     width: 100%;
 }
 
+.quiet {
+    margin-top: 18px;
+}
+
 /* ---- The alerts: one row each, as Your places' ---- */
 
 .yours ul {
@@ -258,6 +262,11 @@
     font-weight: 500;
 }
 
+/* A label beside its input (the quiet hours' times): the input at the right, as My cars' numbers. */
+.field > label {
+    flex: 1;
+}
+
 .help {
     margin-top: 2px;
     font-size: 12px;
@@ -274,6 +283,11 @@ input {
     background: var(--ess-surface);
     color: var(--ess-text);
     font: 600 15px/1 var(--ess-font);
+}
+
+/* A quiet hour's start or end: the WebView's own time field. */
+input.time {
+    width: 132px;
 }
 
 .number {

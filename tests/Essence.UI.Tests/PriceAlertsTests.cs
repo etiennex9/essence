@@ -134,6 +134,34 @@ public class PriceAlertsTests
         Assert.Equal("160", PriceAlert.CentsText(160m, CultureInfo.GetCultureInfo(culture)));
     }
 
+    [Fact]
+    public async Task Quiet_hours_are_kept_to_the_minute_for_every_alert()
+    {
+        var alerts = new PriceAlerts(_preferences);
+        await alerts.LoadAsync();
+        Assert.Equal(QuietHours.Default, alerts.Quiet);
+        Assert.Equal(QuietHours.Default, await PriceAlerts.ReadQuietAsync(_preferences));
+
+        await alerts.SaveQuietAsync(new QuietHours(true, new TimeOnly(21, 30, 15), new TimeOnly(6, 45)));
+
+        var kept = new QuietHours(true, new TimeOnly(21, 30), new TimeOnly(6, 45));
+        Assert.Equal(kept, alerts.Quiet);
+        Assert.Equal(kept, await PriceAlerts.ReadQuietAsync(_preferences));
+        var again = new PriceAlerts(_preferences);
+        await again.LoadAsync();
+        Assert.Equal(kept, again.Quiet);
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("""{"on":true,"from":"25:00","to":"07:00"}""")]
+    public async Task Quiet_hours_that_cant_be_read_are_the_default_ones(string json)
+    {
+        await _preferences.SetAsync(PriceAlerts.QuietKey, json);
+
+        Assert.Equal(QuietHours.Default, await PriceAlerts.ReadQuietAsync(_preferences));
+    }
+
     [Theory]
     [InlineData("not json")]
     [InlineData("""[null,{"id":"","kind":"price","place":{},"fuel":"Régulier","cents":150},{"id":"b","kind":"price","place":null,"fuel":"Régulier","cents":150}]""")]
