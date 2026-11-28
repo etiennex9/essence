@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Essence.UI.Resources;
 using Essence.UI.Services;
+using Microsoft.Extensions.Localization;
 
 namespace Essence.UI.App.Widgets;
 
@@ -34,6 +36,21 @@ public sealed record WidgetPlaceRef(PlaceKind? Kind = null, string? PlaceId = nu
     /// map is Home's choice. Itself when it's where you are, or a place no longer saved.
     /// </summary>
     public WidgetPlaceRef Current(SavedPlaces places) => Find(places) is { } place ? For(place) : this;
+
+    /// <summary>
+    /// How it's named on a widget and in an alert: Home, Work, its own name, or "you" for where you are. A named place since
+    /// made Home or Work on the map (same id) is called that.
+    /// </summary>
+    public string NameIn(SavedPlaces places, IStringLocalizer<Strings> l)
+    {
+        var found = Find(places);
+        return IsYou ? l["WidgetYou"] : (found?.Kind ?? Kind) switch
+        {
+            PlaceKind.Home => l["Home"],
+            PlaceKind.Work => l["Work"],
+            _ => found is { Name: { Length: > 0 } name } ? name : l["WidgetPlace"],
+        };
+    }
 
     /// <summary>How MapPage's <c>to</c> parameter names it.</summary>
     [JsonIgnore]

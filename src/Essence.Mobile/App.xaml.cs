@@ -46,6 +46,8 @@ public partial class App : Application
             _ = _updates.CheckAsync();
             // The background job that downloads and installs updates, and the APK of the update just installed.
             Updates.AppUpdates.Schedule(Platform.AppContext, _updates.Enabled);
+            // The price alerts' checks, on their own: kept, started, or stopped with no alert on or notifications refused.
+            Alerts.PriceAlertUpdates.Schedule(Platform.AppContext);
             _ = Task.Run(_updater.CleanUp);
         };
         window.Stopped += (_, _) =>
@@ -63,6 +65,8 @@ public partial class App : Application
         {
             MapHost.Current?.OnAppResumed();
             _ = _updates.CheckAsync();
+            // Notifications may have been allowed, or refused, in Android's settings meanwhile.
+            Alerts.PriceAlertUpdates.Schedule(Platform.AppContext);
             _host.OnResumed();
         };
         // Back on the map's first page closes the activity, but not the process: the next launch makes a new window, and the

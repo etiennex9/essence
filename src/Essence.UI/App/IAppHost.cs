@@ -2,8 +2,8 @@ namespace Essence.UI.App;
 
 /// <summary>
 /// What a native host (the Android app) adds to the page: its own version name, the server it talks to, newer builds of the
-/// app, and whether its widgets follow where you are. The web app registers none, so components get it with
-/// <c>IServiceProvider.GetService</c> and show nothing when it's null.
+/// app, whether its widgets follow where you are, and the price alerts' notifications. The web app registers none, so
+/// components get it with <c>IServiceProvider.GetService</c> and show nothing when it's null.
 /// </summary>
 public interface IAppHost
 {
@@ -38,8 +38,8 @@ public interface IAppHost
     Task CheckForUpdateAsync();
 
     /// <summary>
-    /// Raised when <see cref="NewerRelease"/>, <see cref="UpdateInstall"/>, <see cref="UpdateCheck"/> or
-    /// <see cref="WidgetsFollow"/> may have changed, on any thread.
+    /// Raised when <see cref="NewerRelease"/>, <see cref="UpdateInstall"/>, <see cref="UpdateCheck"/>,
+    /// <see cref="WidgetsFollow"/> or <see cref="NotificationsAllowed"/> may have changed, on any thread.
     /// </summary>
     event Action? Changed;
 
@@ -51,6 +51,24 @@ public interface IAppHost
 
     /// <summary>Opens the host's screen for turning it on or off.</summary>
     Task OpenWidgetsFollowAsync();
+
+    /// <summary>
+    /// Whether the app may post notifications, which the price alerts need; null when the build can't check alerts (About and
+    /// <c>?view=alerts</c> show nothing then, <see cref="Alerts.PriceAlerts.Opens"/>).
+    /// </summary>
+    bool? NotificationsAllowed { get; }
+
+    /// <summary>
+    /// Asks Android to allow notifications, or opens its settings for them once it no longer asks. <see cref="Changed"/>
+    /// follows the answer.
+    /// </summary>
+    Task RequestNotificationsAsync();
+
+    /// <summary>
+    /// The page changed the alerts (<see cref="Alerts.PriceAlerts"/>): the host checks them soon, schedules their checks or
+    /// stops them when none is on, and takes back what a deleted or turned-off alert posted.
+    /// </summary>
+    void AlertsChanged();
 }
 
 /// <summary>Whether the home-screen widgets follow where you are, as About shows it.</summary>

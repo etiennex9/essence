@@ -5,8 +5,8 @@ using Essence.Mobile.Services;
 using AndroidLog = Android.Util.Log;
 using Manifest = Android.Manifest;
 
-// Keeps the update jobs, and the widgets' 30-minute refresh (WidgetUpdates), across restarts of the phone
-// (JobInfo.SetPersisted, which throws without it).
+// Keeps the update jobs, the widgets' 30-minute refresh (WidgetUpdates) and the price alerts' checks (PriceAlertUpdates)
+// across restarts of the phone (JobInfo.SetPersisted, which throws without it).
 [assembly: UsesPermission(Manifest.Permission.ReceiveBootCompleted)]
 
 namespace Essence.Mobile.Updates;

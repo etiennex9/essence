@@ -409,6 +409,25 @@ each simulated every 5 minutes with the rules below. The local DB covers only ab
   - Main README, Usage: add a sentence once usage-counting has merged.
   - `changelog/price-alerts.json`
 
+### Phase D as built
+- **An alert** (`PriceAlert`) is a kind, a place (`WidgetPlaceRef`: Home and Work by kind, another place by id, or where
+  you are), a fuel and cents, and on or off. The fuel is kept with the alert (the map's when it's set up): a price per
+  litre means nothing on another fuel, and the map's changes often.
+- **The check** (`AlertChecks`) groups the alerts on by place and fuel: each group asks `/stations/best` once (the car
+  driven, `ignoreHours`), and `/stations/trends` once when it has a rise alert, after a probe without the point. A price
+  alert compares its cents with the `cheapestId` station; a rise alert needs `Usual` false and the rise as the text rounds
+  it at least its cents, and the group's smallest threshold is the one told. What's remembered (`AlertState`, per
+  server): each price alert's `Told` and `ToldAt` under its `Condition` (kind, place, fuel, cents: a change starts it
+  afresh, as turning it off does), and each group's last rise. At night nothing is told: a price that didn't tell isn't
+  asked about (nothing it says would change anything), one that told is, to see it go back above; rises aren't asked
+  about at all.
+- **The host** (`IAppHost`): `NotificationsAllowed` (null where alerts can't be checked: the panel and About's line
+  hide), `RequestNotificationsAsync` (Android 13+ asks, twice at most, then its notification settings open) and
+  `AlertsChanged` (check soon, schedule or stop, take back a deleted or turned-off alert's notification).
+- **The panel** lists the alerts with a switch, Change and a bin (Undo), and opens a form in the row: kind, place, fuel
+  and the cents, typed in a text input (`inputmode="decimal"`): a number input's value goes empty while "158," is typed.
+  It asks the probe once, and hides "Unusual rise" on a server without trends.
+
 ## Verification
 - **Tests** (xUnit v3, `FakeTimeProvider`, no database). `dotnet test` must pass each phase, including the
   `StringsTests` and `AndroidStringsTests` parity checks.

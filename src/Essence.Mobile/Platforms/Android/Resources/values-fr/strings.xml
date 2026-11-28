@@ -11,4 +11,6 @@
     <string name="widget_follow_title">Suivre où je suis</string>
     <string name="widget_location_channel">Position des widgets</string>
     <string name="widget_location_finding">Recherche de votre position…</string>
+    <string name="alerts_price_channel">Alertes de prix</string>
+    <string name="alerts_rise_channel">Hausses inhabituelles</string>
 </resources>

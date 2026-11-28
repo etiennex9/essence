@@ -145,6 +145,10 @@
         <PlacesPanel Purpose="_placesPurpose" UserLocation="_userLocation" MapCenter="_viewport?.Center" OnClose="ClosePlacesAsync"
                      OnStartTrip="StartTripAsync" OnSaved="_ => ClosePlacesAsync()" OnPickOnMap="PickOnMapAsync" />
     }
+    else if (AlertsOpen)
+    {
+        <AlertsPanel Host="_appHost!" Fuel="@_fuel" OnClose="CloseListAsync" />
+    }
 
     @if (_pin is { } pin)
     {
@@ -153,7 +157,7 @@
                     OnEditingChanged="SetPinEditingAsync" OnMovePin="MovePinAsync" OnRevealPin="RevealPinAsync" />
     }
 
-    <AboutDialog @ref="_about" />
+    <AboutDialog @ref="_about" OnOpenAlerts="() => ShowListAsync(AlertsView)" />
 </div>
 
 @code {
@@ -169,6 +173,9 @@
 
     /// <summary>The address search and the saved places, pushed over Best near you. Nothing typed goes in the URL.</summary>
     private const string PlacesView = "places";
+
+    /// <summary>The price alerts, in the Android app only (<see cref="PriceAlerts.Opens"/>): opened from About, as another list.</summary>
+    private const string AlertsView = PriceAlerts.View;
 
     private const double OverviewZoom = 5.5;
     private const double UserZoom = 13;
@@ -318,7 +325,10 @@
     [SupplyParameterFromQuery(Name = "station")]
     public long? Station { get; set; }
 
-    /// <summary>The list open: <c>favorites</c>, <c>compare</c>, <c>best</c>, <c>trip</c>, <c>cars</c> or <c>places</c>.</summary>
+    /// <summary>
+    /// The list open: <c>favorites</c>, <c>compare</c>, <c>best</c>, <c>trip</c>, <c>cars</c>, <c>places</c> or, in the
+    /// Android app, <c>alerts</c>.
+    /// </summary>
     [SupplyParameterFromQuery(Name = "view")]
     public string? View { get; set; }
 
@@ -338,7 +348,10 @@
     [SupplyParameterFromQuery(Name = "pick")]
     public long? Pick { get; set; }
 
-    private bool ListOpen => View is FavoritesView or CompareView or BestView or TripView or CarsView or PlacesView;
+    private bool ListOpen => View is FavoritesView or CompareView or BestView or TripView or CarsView or PlacesView || AlertsOpen;
+
+    /// <summary>The price alerts are open: on the web, <c>?view=alerts</c> is a view the page doesn't know, and shows the map.</summary>
+    private bool AlertsOpen => View == AlertsView && PriceAlerts.Opens(_appHost);
 
     /// <summary>Best near you is open, maybe under My cars, the address search or a station's details.</summary>
     private bool BestOpen => View is BestView or PlacesView || (View == CarsView && !_carsOverTrip);

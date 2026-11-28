@@ -10,6 +10,8 @@ The Android app: a .NET MAUI Blazor Hybrid app that hosts `Essence.UI`, the same
   (`Essence-Android/<version name> (<version code>)`, see [API compatibility](../../README.md#api-compatibility)), and
   to the Essence server only, the installation's random id (`Essence-Install`, `Services/InstallId.cs`), by which the
   server counts installations per version ([Usage](../../README.md#usage));
+- price alerts: a notification when the price near a place comes down to yours, or when prices there start going up at
+  an unusual time ([below](#price-alerts));
 - updates from the GitHub releases of the repository that built it, which it downloads and installs itself
   ([below](#updates)).
 
@@ -102,6 +104,41 @@ and a server naming another API than the account's asks for the account to be li
 
 To check it against OpenStreetMap's development server, point a local api at it (`OSM_CLIENT_ID`, `OSM_AUTH_URL` and
 `OSM_API_URL` in `.env`) with an application registered there, run the app as below, and link from About.
+
+## Price alerts
+
+Up to 5 alerts, set up from **About → Price alerts → Change** (`?view=alerts`, in the app only: `PriceAlerts.Opens`),
+each for Home, Work, another saved place or where you are, and a fuel:
+
+- **A price**: the cheapest station near the place (the `cheapestId` of the question Best near you asks, with the car
+  being driven and the hours corrected on the device) at or below the user's price. It tells once, then again only after
+  the price went back above it, and at most every 12 hours.
+- **An unusual rise**: prices around the place going up (`/stations/trends`' `jump`) at a time they usually don't
+  (`usual` false), by at least the user's cents (5 by default), naming the cheapest of Best's stations not up yet. A rise
+  is told of once near a place. A server without trends is only asked whether it has them, without a point, as the trends
+  card does, and the panel doesn't offer rises then.
+
+A background job checks them every 30 minutes while one is on, notifications are allowed and a server is chosen, and soon
+after they change or the server does (`Platforms/Android/Alerts/PriceAlertUpdates.cs`): its own JobScheduler jobs, with
+widgets placed or not. The check itself is shared and tested with the UI's (`src/Essence.UI/App/Alerts/AlertChecks.cs`).
+Nothing is told from 10 p.m. to 7 a.m. on the phone's clock: the first check from 7 tells what's still so, a price still
+down or a rise still going on. *Where you are* is the latest fix the app keeps (`LastLocation`), skipped once it's more
+than a day old: it stays fresh only while the app is used, or with a widget placed that follows where you are
+([above](#widgets-that-follow-where-you-are)). What the alerts told is kept per server (`essence.alert-state`), the
+alerts themselves for every server (`essence.alerts`), and changing server takes back what they posted.
+
+They're best effort: the server pushes nothing, the phone asks, and Android runs the jobs later while the phone dozes;
+One UI may also put the app to sleep (the Follow screen links to its list of apps it never puts to sleep). Each alert has
+one notification (its id is the tag), on two channels, **Price alerts** and **Unusual rises**, which Android's settings
+turn off one at a time; the lock screen shows only *Price alert*, and a tap opens the station named. Android 13 and later
+ask for the permission to notify, which the panel asks for after saying what it's for; refused twice, it opens Android's
+notification settings for the app instead. Allowing notifications also lets ↻'s *Finding where you are…* notice show,
+which Android 13 and later hide for an app that may not notify; it rarely does, Android waiting 10 s before showing one.
+To run the 30-minute check now:
+
+```bash
+adb shell cmd jobscheduler run -f io.github.etiennex9.essence 1045701
+```
 
 ## Updates
 

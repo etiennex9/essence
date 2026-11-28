@@ -4,6 +4,7 @@
 @inject IJSRuntime JS
 @inject IStringLocalizer<Strings> L
 @inject IServiceProvider Services
+@inject PriceAlerts Alerts
 
 @* The app's version and what changed in each version, newest first; older months load as the list scrolls. A native
    modal dialog, always rendered and opened from JS (essenceDialog.js): Esc, Android's Back, a click outside and Close all
@@ -74,6 +75,13 @@
                             _ => "AppWidgetsFollowOff",
                         }]]
                         · <button type="button" class="link" @onclick="() => host.OpenWidgetsFollowAsync()">@L["ChangeServer"]</button>
+                    </p>
+                }
+                @if (host.NotificationsAllowed is { } allowed)
+                {
+                    <p class="alerts">
+                        @L["AppAlerts", L[!Alerts.Alerts.Any(a => a.On) ? "AppAlertsOff" : allowed ? "AppAlertsOn" : "AppAlertsBlocked"]]
+                        · <button type="button" class="link" @onclick="OpenAlertsAsync">@L["ChangeServer"]</button>
                     </p>
                 }
                 @* Opening About looks for a newer build (ShowAsync): the app installs it itself where it can
@@ -197,6 +205,10 @@
 
     private IAppHost? _host;
 
+    /// <summary>Price alerts' Change: MapPage opens them (<c>?view=alerts</c>), in the Android app only.</summary>
+    [Parameter]
+    public EventCallback OnOpenAlerts { get; set; }
+
     protected override void OnInitialized()
     {
         Navigation.LocationChanged += OnLocationChanged;
@@ -204,10 +216,20 @@
         if (_host is not null)
         {
             _host.Changed += OnHostChanged;
+            // For the price alerts' line: on or off.
+            Alerts.Changed += OnHostChanged;
+            _ = Alerts.LoadAsync();
         }
     }
 
     private void OnHostChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <summary>The alerts open as a list; the dialog closes first, as it would when the page's address changes.</summary>
+    private async Task OpenAlertsAsync()
+    {
+        await CloseAsync();
+        await OnOpenAlerts.InvokeAsync();
+    }
 
     /// <summary>The host's server screen opens over the page; the dialog closes first so it isn't left open behind it.</summary>
     private async Task ChangeServerAsync()
@@ -316,6 +338,7 @@
         if (_host is not null)
         {
             _host.Changed -= OnHostChanged;
+            Alerts.Changed -= OnHostChanged;
         }
 
         await DetachAsync();

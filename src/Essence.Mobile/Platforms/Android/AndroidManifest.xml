@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- The price alerts' notifications (Android 13+ asks for it): only asked for from Price alerts, after saying what
+         they're for (MobileAppHost.RequestNotificationsAsync). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- OpenStreetMap's sign-in opens in a Custom Tab (MAUI's WebAuthenticator, MauiOsmSignIn), which Android 11+ only lets
          the app find when it says so. -->
     <queries>
