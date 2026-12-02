@@ -18,7 +18,7 @@ namespace Essence.Mobile.Widgets;
 /// <summary>
 /// Follow where I am: the one place the app asks for "Allow all the time", after saying what it's for (Android 11+ wants it
 /// asked on its own, after the location itself, and opens its settings for it). Turning it on stores the choice
-/// (<see cref="WidgetLocation.FollowKey"/>); turning it off forgets it. Opened from About and from a widget's settings, so
+/// (<see cref="WidgetLocation.FollowKey"/>); turning it off forgets it. Opened from Settings and from a widget's settings, so
 /// not exported. Each visit reads the state again: the permission may have changed in Android's settings meanwhile.
 /// </summary>
 [Activity(

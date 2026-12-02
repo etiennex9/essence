@@ -22,7 +22,7 @@ namespace Essence.Mobile.Updates;
 /// and SHA-256 the release lists, and hands it to Android's PackageInstaller, which also checks it's signed with this app's
 /// key. In the background (<see cref="AppUpdateJob"/>, on Wi-Fi), only while none of the app's screens shows, since
 /// installing closes the app, and only where Android doesn't ask: from Android 12, once installing from Essence is allowed.
-/// Otherwise the APK waits for About's Install, where Android asks first if it must (the first time, to allow installing
+/// Otherwise the APK waits for Settings' Install, where Android asks first if it must (the first time, to allow installing
 /// from Essence). README → Versions.
 /// </summary>
 public sealed class AppUpdater
@@ -77,7 +77,7 @@ public sealed class AppUpdater
         };
     }
 
-    /// <summary>Null when there's nothing to install, or this build can't: About links to the release's page then.</summary>
+    /// <summary>Null when there's nothing to install, or this build can't: Settings links to the release's page then.</summary>
     public AppInstallState? State => Installs && _check.Pending is { ApkUrl: not null } ? _stage ?? Ready : null;
 
     /// <summary>Raised when <see cref="State"/> changes, on any thread.</summary>
@@ -86,7 +86,7 @@ public sealed class AppUpdater
     private static string Folder => Path.Combine(FileSystem.CacheDirectory, "updates");
 
     /// <summary>
-    /// About's Install: downloads on any network if it must, then installs, which closes the app. Says Installing at once,
+    /// Settings' Install: downloads on any network if it must, then installs, which closes the app. Says Installing at once,
     /// which also takes the button away: checking an APK already downloaded takes a few seconds, and a second tap would
     /// install it twice.
     /// </summary>
@@ -138,7 +138,7 @@ public sealed class AppUpdater
         }
     }
 
-    /// <summary>False when it failed: About then links to the release's page, or the job tries again.</summary>
+    /// <summary>False when it failed: Settings then links to the release's page, or the job tries again.</summary>
     private async Task<bool> RunAsync(bool interactive, CancellationToken cancellationToken)
     {
         if (State is null || _check.Pending is not { ApkUrl: { } url } release)

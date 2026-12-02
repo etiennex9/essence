@@ -5,7 +5,7 @@
 @inject EssenceApiClient Api
 @inject IStringLocalizer<Strings> L
 
-@* Price alerts, in the Android app only (?view=alerts, opened from About; PriceAlerts.Opens): what they do, Android's
+@* Price alerts, in the Android app only (?view=alerts, opened from Settings; PriceAlerts.Opens): what they do, Android's
    permission to notify while it's missing, then the alerts and the form for one. Each change is saved at once and told to
    the host (IAppHost.AlertsChanged), which checks the alerts in the background (AlertChecks). *@
 <Pane TitleId="ess-alerts-title" OnClose="OnClose" Expanded="true">
@@ -156,8 +156,8 @@
     public string Fuel { get; set; } = Fuels.Default;
 
     /// <summary>
-    /// The Close button or the sheet dragged away. The alerts took the open pane's place, as any list does (MapPage's
-    /// ShowListAsync): this goes back to the map, or to the list under the details About was opened over.
+    /// The Close button or the sheet dragged away. The alerts open over Settings as a history entry of their own (MapPage's
+    /// ShowOverSettings): this goes back to it.
     /// </summary>
     [Parameter]
     public EventCallback OnClose { get; set; }

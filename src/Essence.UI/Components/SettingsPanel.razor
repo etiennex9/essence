@@ -1,0 +1,590 @@
+@implements IAsyncDisposable
+@inject ReleaseNotes Notes
+@inject CarProfiles Cars
+@inject SavedPlaces Places
+@inject PriceAlerts Alerts
+@inject OsmAccount Osm
+@inject IJSRuntime JS
+@inject IStringLocalizer<Strings> L
+@inject IServiceProvider Services
+
+@* Settings (?view=settings&tab=…), from the gear in the map's corner. A newer version of the Android app shows above the
+   tabs, whichever is open. Features: My cars, the saved places and the price alerts, each opening its own pane over this
+   one (MapPage pushes it, so Back comes back here). App: the Android app's server and widgets, and the OpenStreetMap
+   account the hours corrections can go to; on the web, only that account, and no tab when the server has no OpenStreetMap
+   application. About: the version, and what changed in each, newest first; older months load as the list scrolls
+   (essenceSettings.js). *@
+<Pane TitleId="ess-settings-title" OnClose="OnClose">
+    <Header>
+        <div class="title">
+            <h2 id="ess-settings-title">@L["Settings"]</h2>
+        </div>
+    </Header>
+    <Subheader>
+        @* The app installs it itself where it can (IAppHost.UpdateInstall); else, and when that failed, the release's page. *@
+        @if (_host?.NewerRelease is { } newer)
+        {
+            <div class="update" role="status">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round"><path d="@Icons.Download" /></svg>
+                <div class="update-text">
+                    @switch (_host.UpdateInstall)
+                    {
+                        case { Stage: AppInstallStage.Ready }:
+                            <span>@L["AppUpdateAvailable", newer.Version]</span>
+                            <button type="button" class="update-action" @onclick="() => _host.InstallUpdateAsync()">@L["AppUpdateInstall"]</button>
+                            break;
+                        case { Stage: AppInstallStage.Downloading, Percent: { } percent }:
+                            <span>@L["AppUpdateDownloadingPercent", newer.Version, percent]</span>
+                            <span class="progress" aria-hidden="true"><span style="width: @(Math.Clamp(percent, 0, 100))%"></span></span>
+                            break;
+                        case { Stage: AppInstallStage.Downloading }:
+                            <span>@L["AppUpdateDownloading", newer.Version]</span>
+                            break;
+                        case { Stage: AppInstallStage.Installing }:
+                            <span>@L["AppUpdateInstalling", newer.Version]</span>
+                            break;
+                        case { Stage: AppInstallStage.Failed }:
+                            <span>@L["AppUpdateFailed", newer.Version]</span>
+                            <a class="update-action" href="@newer.Url" target="_blank" rel="noopener">@L["AppUpdateDownload"]</a>
+                            break;
+                        default:
+                            <span>@L["AppUpdateAvailable", newer.Version]</span>
+                            <a class="update-action" href="@newer.Url" target="_blank" rel="noopener">@L["AppUpdateDownload"]</a>
+                            break;
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="tabs" role="tablist" aria-label="@L["SettingsSections"]">
+            @foreach (var tab in VisibleTabs)
+            {
+                var selected = tab == Shown;
+                @* Keyed: App can appear before About once the server's OpenStreetMap application is known, and each button
+                   keeps its own element, so its @ref holds. *@
+                <button @key="tab" type="button" role="tab" id="@TabId(tab)" class="tab @(selected ? "is-on" : null)"
+                        aria-selected="@(selected ? "true" : "false")" aria-controls="ess-settings-panel" tabindex="@(selected ? 0 : -1)"
+                        @ref="_tabButtons[tab]" @onclick="() => SelectAsync(tab)" @onkeydown="e => OnTabKeyAsync(e, tab)">@TabLabel(tab)</button>
+            }
+        </div>
+    </Subheader>
+    <ChildContent>
+        <div role="tabpanel" id="ess-settings-panel" class="panel" aria-labelledby="@TabId(Shown)" @ref="_panel">
+            @if (Shown == FeaturesTab)
+            {
+                <h3 class="group-title" id="ess-settings-best">@L["BestNearYou"]</h3>
+                <div class="group" role="group" aria-labelledby="ess-settings-best">
+                    @Row(Icons.Car, L["MyCars"], CarsSummary, () => OnOpenCars.InvokeAsync())
+                    @Row(Icons.Place, L["SettingsSavedPlaces"], PlacesSummary, () => OnOpenPlaces.InvokeAsync())
+                </div>
+
+                @if (PriceAlerts.Opens(_host))
+                {
+                    <h3 class="group-title" id="ess-settings-notifications">@L["SettingsNotifications"]</h3>
+                    <div class="group" role="group" aria-labelledby="ess-settings-notifications">
+                        @Row(Icons.Bell, L["Alerts"], AlertsSummary, () => OnOpenAlerts.InvokeAsync())
+                    </div>
+                }
+            }
+            else if (Shown == AppTab)
+            {
+                <h3 class="group-title" id="ess-settings-connection">@L["SettingsConnection"]</h3>
+                <div class="group" role="group" aria-labelledby="ess-settings-connection">
+                    @if (_host is { } host)
+                    {
+                        @Row(Icons.Server, L["SettingsServer"], host.ServerName, host.ChangeServerAsync)
+                    }
+                    @if (Osm.IsAvailable)
+                    {
+                        @* Linked or not, and why to, in the row itself: it has its own Link and Unlink. *@
+                        <div class="row is-static">
+                            <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="@Icons.Globe" /></svg>
+                            <span class="text">
+                                <span class="label">OpenStreetMap</span>
+                                <OsmAccountLine Why="true" />
+                            </span>
+                        </div>
+                    }
+                </div>
+
+                @if (_host?.WidgetsFollow is { } follow)
+                {
+                    <h3 class="group-title" id="ess-settings-home-screen">@L["SettingsHomeScreen"]</h3>
+                    <div class="group" role="group" aria-labelledby="ess-settings-home-screen">
+                        @Row(Icons.Widgets, L["SettingsWidgets"], L[follow switch
+                        {
+                            WidgetFollowState.On => "AppWidgetsFollowOn",
+                            WidgetFollowState.Paused => "AppWidgetsFollowPaused",
+                            _ => "AppWidgetsFollowOff",
+                        }], _host.OpenWidgetsFollowAsync)
+                    </div>
+                }
+            }
+            else
+            {
+                @AboutTabContent()
+            }
+        </div>
+    </ChildContent>
+</Pane>
+
+@code {
+    public const string FeaturesTab = "features";
+    public const string AppTab = "app";
+    public const string AboutTab = "about";
+
+    private const string ModulePath = "./_content/Essence.UI/js/essenceSettings.js";
+
+    private readonly Dictionary<string, ElementReference> _tabButtons = [];
+    private ElementReference _panel;
+    private ElementReference _more;
+    private IAppHost? _host;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _changelog;
+    private DotNetObjectReference<SettingsPanel>? _self;
+
+    /// <summary>The tab asked for: <see cref="Tab"/> once it's set, and the one clicked meanwhile, before the URL says so.</summary>
+    private string? _tab;
+
+    /// <summary>The <see cref="Tab"/> last seen, so a render with the same one doesn't undo a click on its way to the URL.</summary>
+    private string? _tabParameter;
+
+    private bool _scrollToTop;
+    private string? _focusTab;
+    private bool _syncing;
+    private bool _resync;
+    private bool _disposed;
+
+    /// <summary><see cref="FeaturesTab"/> (and for anything else), <see cref="AppTab"/> or <see cref="AboutTab"/>: <c>?tab=</c>.</summary>
+    [Parameter]
+    public string? Tab { get; set; }
+
+    /// <summary>Another tab chosen: MapPage puts it in the URL, in the place of this one.</summary>
+    [Parameter]
+    public EventCallback<string> OnTabChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    [Parameter]
+    public EventCallback OnOpenCars { get; set; }
+
+    [Parameter]
+    public EventCallback OnOpenPlaces { get; set; }
+
+    /// <summary>The price alerts' row, in the Android app only (<see cref="PriceAlerts.Opens"/>).</summary>
+    [Parameter]
+    public EventCallback OnOpenAlerts { get; set; }
+
+    /// <summary>The App tab has something: the Android app's settings, or an OpenStreetMap account to link.</summary>
+    private bool HasAppTab => _host is not null || Osm.IsAvailable;
+
+    private IEnumerable<string> VisibleTabs => HasAppTab ? [FeaturesTab, AppTab, AboutTab] : [FeaturesTab, AboutTab];
+
+    /// <summary>
+    /// The tab shown: <see cref="FeaturesTab"/> for an unknown one, and for App until there's something in it (the server's
+    /// OpenStreetMap application is known once it answers).
+    /// </summary>
+    private string Shown => _tab switch
+    {
+        AboutTab => AboutTab,
+        AppTab when HasAppTab => AppTab,
+        _ => FeaturesTab,
+    };
+
+    private bool ShowMore => Notes.State == ReleaseState.Loaded && Notes.HasMore && (Notes.LoadingMonth || !Notes.MonthFailed);
+
+    private string CarsSummary =>
+        Cars.IsTypical
+            ? L["SettingsCarsTypical"]
+            : string.Join(", ", Cars.Cars.OrderBy(c => c.Id != Cars.Active.Id).Select(c => string.IsNullOrWhiteSpace(c.Name) ? (string)L["MyCar"] : c.Name));
+
+    private string PlacesSummary =>
+        Places.Places.Count == 0
+            ? L["SettingsPlacesNone"]
+            : string.Join(", ", Places.Places.Select(p => p.Kind switch
+            {
+                PlaceKind.Home => (string)L["Home"],
+                PlaceKind.Work => L["Work"],
+                _ => string.IsNullOrEmpty(p.Name) ? p.Address ?? "" : p.Name,
+            }));
+
+    private string AlertsSummary =>
+        Alerts.Alerts.Count == 0 ? L["SettingsAlertsNone"]
+        : !Alerts.Alerts.Any(a => a.On) ? L["AppAlertsOff"]
+        : _host?.NotificationsAllowed == false ? L["AppAlertsBlocked"]
+        : L["AppAlertsOn"];
+
+    protected override void OnInitialized()
+    {
+        (_tabParameter, _tab) = (Tab, Tab);
+        _host = Services.GetService<IAppHost>();
+        if (_host is not null)
+        {
+            _host.Changed += OnChanged;
+            Alerts.Changed += OnChanged;
+            _ = Alerts.LoadAsync();
+        }
+
+        Cars.Changed += OnChanged;
+        Places.Changed += OnChanged;
+        Osm.Changed += OnChanged;
+        _ = Cars.LoadAsync();
+        _ = Places.LoadAsync();
+        _ = Osm.LoadAsync();
+
+        // A release may have come out since the app last looked, up to 12 hours ago.
+        _ = _host?.CheckForUpdateAsync();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Read once (MapPage asked already): a failed read is tried again with Retry, not at each render.
+        await Notes.LoadReleaseAsync();
+        await LoadChangelogAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Tab == _tabParameter)
+        {
+            return;
+        }
+
+        // Back or Forward to another tab.
+        (_tabParameter, _tab, _scrollToTop) = (Tab, Tab, true);
+        await LoadChangelogAsync();
+    }
+
+    private static string TabId(string tab) => $"ess-settings-tab-{tab}";
+
+    private string TabLabel(string tab) => tab switch
+    {
+        AppTab => L["SettingsTabApp"],
+        AboutTab => L["SettingsTabAbout"],
+        _ => L["SettingsTabFeatures"],
+    };
+
+    private async Task SelectAsync(string tab, bool focus = false)
+    {
+        if (focus)
+        {
+            _focusTab = tab;
+        }
+
+        if (tab == Shown)
+        {
+            return;
+        }
+
+        _tab = tab;
+        _scrollToTop = true;
+        await OnTabChanged.InvokeAsync(tab);
+        await LoadChangelogAsync();
+    }
+
+    /// <summary>The arrow keys, Home and End move along the tabs, as a tab list's do.</summary>
+    private Task OnTabKeyAsync(KeyboardEventArgs e, string tab)
+    {
+        var tabs = VisibleTabs.ToList();
+        var at = tabs.IndexOf(tab);
+        var next = e.Key switch
+        {
+            "ArrowRight" => tabs[(at + 1) % tabs.Count],
+            "ArrowLeft" => tabs[(at + tabs.Count - 1) % tabs.Count],
+            "Home" => tabs[0],
+            "End" => tabs[^1],
+            _ => null,
+        };
+        return next is null ? Task.CompletedTask : SelectAsync(next, focus: true);
+    }
+
+    /// <summary>The About tab shows the newest month at once; the next ones load as the list scrolls.</summary>
+    private async Task LoadChangelogAsync()
+    {
+        if (Shown == AboutTab && Notes.State == ReleaseState.Loaded && Notes.Versions.Count == 0 && Notes.HasMore && !Notes.MonthFailed)
+        {
+            await LoadMore();
+        }
+    }
+
+    /// <summary>Called by essenceSettings.js as the Older versions button nears the view, and by the button itself.</summary>
+    [JSInvokable]
+    public async Task LoadMore()
+    {
+        // Already on its way, maybe from a Settings closed since: this one shows it once it's in. Rendering meanwhile
+        // doesn't ask again: the button is busy (essenceSettings.js).
+        if (Notes.LoadingMonth)
+        {
+            await Notes.LoadMoreAsync();
+            StateHasChanged();
+            return;
+        }
+
+        var load = Notes.LoadMoreAsync();
+        StateHasChanged();
+        await load;
+        StateHasChanged();
+    }
+
+    private async Task RetryAsync()
+    {
+        await Notes.LoadReleaseAsync();
+        StateHasChanged();
+        await LoadMore();
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // A render while the last one's calls are on their way: they're made again once those are done.
+        if (_syncing)
+        {
+            _resync = true;
+            return;
+        }
+
+        _syncing = true;
+        try
+        {
+            do
+            {
+                _resync = false;
+                await SyncAsync();
+            }
+            while (_resync && !_disposed);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is going away.
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+
+    /// <summary>The changelog's loader while About shows; the tab clicked scrolled to its top, and focused when a key chose it.</summary>
+    private async Task SyncAsync()
+    {
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
+        if (_disposed)
+        {
+            await DetachAsync();
+            return;
+        }
+
+        if (Shown == AboutTab)
+        {
+            if (_changelog is null)
+            {
+                _self ??= DotNetObjectReference.Create(this);
+                _changelog = await _module.InvokeAsync<IJSObjectReference>("attachChangelog", _more, _self);
+            }
+
+            await _changelog.InvokeVoidAsync("refresh");
+        }
+        else if (_changelog is not null)
+        {
+            var changelog = _changelog;
+            _changelog = null;
+            await changelog.InvokeVoidAsync("dispose");
+            await changelog.DisposeAsync();
+        }
+
+        if (_scrollToTop)
+        {
+            _scrollToTop = false;
+            await _module.InvokeVoidAsync("toTop", _panel);
+        }
+
+        if (_focusTab is { } focus && _tabButtons.TryGetValue(focus, out var button))
+        {
+            _focusTab = null;
+            await button.FocusAsync();
+        }
+
+        if (_disposed)
+        {
+            await DetachAsync();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        Cars.Changed -= OnChanged;
+        Places.Changed -= OnChanged;
+        Osm.Changed -= OnChanged;
+        if (_host is not null)
+        {
+            _host.Changed -= OnChanged;
+            Alerts.Changed -= OnChanged;
+        }
+
+        if (!_syncing)
+        {
+            await DetachAsync();
+        }
+    }
+
+    private async ValueTask DetachAsync()
+    {
+        try
+        {
+            if (_changelog is not null)
+            {
+                await _changelog.InvokeVoidAsync("dispose");
+                await _changelog.DisposeAsync();
+                _changelog = null;
+            }
+
+            if (_module is not null)
+            {
+                await _module.DisposeAsync();
+                _module = null;
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is going away; the pane goes with it.
+        }
+
+        _self?.Dispose();
+        _self = null;
+    }
+
+    /// <summary>A setting's row: what it is, what it's set to, and a tap opens where it's changed.</summary>
+    private RenderFragment Row(string icon, string label, string? value, Func<Task> open) =>
+        @<button type="button" class="row" @onclick="open">
+            <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="@icon" /></svg>
+            <span class="text">
+                <span class="label">@label</span>
+                @if (!string.IsNullOrEmpty(value))
+                {
+                    <span class="value">@value</span>
+                }
+            </span>
+            <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="@Icons.ChevronRight" /></svg>
+        </button>;
+
+    /// <summary>The version, whether there's a newer one (once one is found, it's above the tabs), and what changed.</summary>
+    private RenderFragment AboutTabContent() =>
+        @<text>
+            @if (Notes.State is ReleaseState.NotLoaded or ReleaseState.Loading)
+            {
+                <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+            }
+            else if (Notes.State == ReleaseState.Failed)
+            {
+                <p class="message">
+                    @L["ChangelogFailed"]
+                    <button type="button" class="link" @onclick="RetryAsync">@L["Retry"]</button>
+                </p>
+            }
+            else
+            {
+                <p class="version">
+                    @if (Notes.Release is { Version: { } current } release)
+                    {
+                        @* The Android app shows its own version name, which tells a day's releases apart; the web, the day. *@
+                        @L["VersionLabel", _host?.VersionName ?? ReleaseNotes.VersionName(current)]
+                        @if (release.Commit is { } commit)
+                        {
+                            <span class="commit">
+                                ·
+                                @if (ReleaseNotes.CommitLink(release) is { } commitUrl)
+                                {
+                                    <a href="@commitUrl" target="_blank" rel="noopener" title="@L["CommitOnGitHub"]">@commit</a>
+                                }
+                                else
+                                {
+                                    @commit
+                                }
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        @L["DevelopmentVersion"]
+                    }
+                </p>
+
+                @* Opening Settings looks for a newer build: while it hasn't found one, how that went. *@
+                @if (_host is { } host)
+                {
+                    <p class="app-update" aria-live="polite" hidden="@(host.NewerRelease is not null || host.UpdateCheck is null)">
+                        @if (host.NewerRelease is null)
+                        {
+                            @switch (host.UpdateCheck)
+                            {
+                                case AppUpdateCheckState.Checking:
+                                    @L["AppUpdateChecking"]
+                                    break;
+                                case AppUpdateCheckState.Checked:
+                                    @L["AppUpToDate"]
+                                    break;
+                                case AppUpdateCheckState.Failed:
+                                    @L["AppUpdateCheckFailed"]
+                                    <text> · </text><button type="button" class="link" @onclick="() => host.CheckForUpdateAsync()">@L["Retry"]</button>
+                                    break;
+                            }
+                        }
+                    </p>
+                }
+
+                <h3 class="group-title">@L["WhatsNew"]</h3>
+                @if (Notes.Release is { Unreleased.Count: > 0 } unreleased)
+                {
+                    <section class="changes">
+                        <h4>@L["NotReleasedYet"]</h4>
+                        <ul>
+                            @foreach (var change in unreleased.Unreleased)
+                            {
+                                <li>@ReleaseNotes.TextOf(change, CultureInfo.CurrentUICulture)</li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                @foreach (var version in Notes.Versions)
+                {
+                    <section class="changes" @key="version.Date">
+                        <h4>@ReleaseNotes.DateHeading(version.Date, L["ChangelogDateFormat"], L["ChangelogDateFormatFirstDay"], CultureInfo.CurrentUICulture)</h4>
+                        <ul>
+                            @foreach (var change in version.Changes)
+                            {
+                                <li>@ReleaseNotes.TextOf(change, CultureInfo.CurrentUICulture)</li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                @if (Notes.LoadingMonth && Notes.Versions.Count == 0)
+                {
+                    <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+                }
+                else if (Notes.MonthFailed && !Notes.LoadingMonth)
+                {
+                    <p class="message">
+                        @L["ChangelogFailed"]
+                        <button type="button" class="link" @onclick="LoadMore">@L["Retry"]</button>
+                    </p>
+                }
+                else if (!Notes.HasMore && Notes.Versions.Count == 0 && Notes.Release is not { Unreleased.Count: > 0 })
+                {
+                    <p class="message">@L["ChangelogEmpty"]</p>
+                }
+            }
+
+            @* Stays in the tab for the observer, and shown while a month loads so it keeps the keyboard's focus; hidden once no
+               month is left. Pressed for the user as it scrolls into view. *@
+            <button type="button" class="older" @ref="_more" hidden="@(!ShowMore)" aria-busy="@(Notes.LoadingMonth ? "true" : "false")"
+                    @onclick="LoadMore">@L["OlderVersions"]</button>
+        </text>;
+}

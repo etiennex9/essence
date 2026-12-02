@@ -53,7 +53,7 @@ internal static class WidgetLocator
     public static WidgetLocationAccess Access(Context context) =>
         WidgetLocation.AccessOf(HasLocation(context), HasBackground(context), IsFollowOn(), BuildInfo.Current.BackgroundLocation);
 
-    /// <summary>What About shows; null in a build that can't follow.</summary>
+    /// <summary>What Settings shows; null in a build that can't follow.</summary>
     public static WidgetFollowState? FollowState(Context context) =>
         BuildInfo.Current.BackgroundLocation ? WidgetLocation.FollowStateOf(IsFollowOn(), Access(context)) : null;
 

@@ -67,7 +67,7 @@ public static class WidgetLocation
     public static bool IsThere(LastFix start, GeoPoint destination) =>
         Geo.DistanceKm(start.Point, destination) * 1000 < Math.Max(ThereWithinMeters, start.AccuracyMeters);
 
-    /// <summary>What About shows: on, off, or paused when the permission went since.</summary>
+    /// <summary>What Settings shows: on, off, or paused when the permission went since.</summary>
     public static WidgetFollowState FollowStateOf(bool follow, WidgetLocationAccess access) =>
         !follow ? WidgetFollowState.Off
         : access == WidgetLocationAccess.AllTheTime ? WidgetFollowState.On

@@ -6,8 +6,8 @@ using Microsoft.Extensions.Localization;
 namespace Essence.Mobile;
 
 /// <summary>
-/// Asks which server to use: at first launch (prefilled with the build's default, README → Versions) and from About →
-/// Server → Change. The address is checked before anything is kept (<see cref="ServerAddress"/>).
+/// Asks which server to use: at first launch (prefilled with the build's default, README → Versions) and from Settings →
+/// App → Server. The address is checked before anything is kept (<see cref="ServerAddress"/>).
 /// </summary>
 public sealed class ServerPage : ContentPage
 {

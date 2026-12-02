@@ -100,6 +100,13 @@ const STAR_SVG = '<svg viewBox="0 0 24 24" width="9" height="9" aria-hidden="tru
 
 // The view saved by reload(), or null. Taken once, and only by the reload it was saved for, not by a later visit in the
 // same tab. Storage can be blocked (private windows, site data turned off): then there's nothing to take.
+// The state Blazor stored with this history entry (NavigationOptions.HistoryEntryState), which it doesn't read back after a
+// reload.
+export function historyEntryState() {
+    const state = history.state?.userState;
+    return typeof state === "string" ? state : null;
+}
+
 export function takeSavedView() {
     let saved;
     try {
@@ -138,6 +145,7 @@ export function takeSavedView() {
         tripPushed: view.tripPushed === true,
         carsOverTrip: view.carsOverTrip === true,
         placesPushed: view.placesPushed === true,
+        alertsPushed: view.alertsPushed === true,
         bestSelectedId: Number.isSafeInteger(view.bestSelectedId) ? view.bestSelectedId : null,
     };
 }
@@ -492,7 +500,7 @@ export function createMap(container, options, dotnet) {
     }
 
     function onKeyDown(e) {
-        // Esc in a modal dialog (About) closes that dialog only, not the pane behind it; in the address search with text
+        // Esc in a modal dialog (the hours editor) closes that dialog only, not the pane behind it; in the address search with text
         // typed, it clears the text (PlacesPanel), and the next one closes the pane; in a field that handles it itself
         // (renaming a place), it's that field's. An open menu or info bubble in the pane's header takes it first:
         // essencePopup.js stops it at the window, so it never gets here.

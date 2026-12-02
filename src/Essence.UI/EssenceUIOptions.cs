@@ -18,7 +18,7 @@ public sealed class EssenceUIOptions
 
     /// <summary>
     /// Where release.json and the changelog files are, e.g. the web app's <c>release/</c>. A host that registers its own
-    /// <see cref="Services.IReleaseNotesSource"/> first doesn't need it; with neither, the About dialog says it's a development
+    /// <see cref="Services.IReleaseNotesSource"/> first doesn't need it; with neither, Settings → About says it's a development
     /// version.
     /// </summary>
     public Uri? ReleaseNotesUrl { get; init; }

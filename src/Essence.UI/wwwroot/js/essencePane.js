@@ -14,7 +14,7 @@ const VELOCITY_WINDOW_MS = 100;
 const STUCK_RESET_MS = 1000;
 const REVEAL_MARGIN_PX = 8; // room left above an element scrolled up to
 
-// The slim sheet's height, set on the document for what stays above it: the map's zoom buttons and About.
+// The slim sheet's height, set on the document for what stays above it: the map's zoom buttons and Settings.
 const SLIM_VAR = "--ess-slim-sheet";
 
 // What a press on the header doesn't drag from: its controls, and a menu or bubble open in it (essencePopup.js), which

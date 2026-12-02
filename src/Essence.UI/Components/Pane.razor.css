@@ -101,7 +101,8 @@ header {
         padding-bottom: var(--ess-safe-bottom);
     }
 
-    .pane.is-slim .body {
+    .pane.is-slim .body,
+    .pane.is-slim .subheader {
         flex: none;
         height: 0;
         padding-top: 0;
@@ -110,7 +111,8 @@ header {
     }
 
     /* Measuring its sizes (essencePane.js) doesn't hide the body for that moment, which would lose a focus in it. */
-    .pane.is-slim:not(.is-measuring) .body {
+    .pane.is-slim:not(.is-measuring) .body,
+    .pane.is-slim:not(.is-measuring) .subheader {
         visibility: hidden;
     }
 
@@ -164,6 +166,11 @@ header ::deep .icon-button:hover {
 /* Icon buttons sit together: the gap is for the header's text. */
 header ::deep .icon-button + .icon-button {
     margin-left: -10px;
+}
+
+.subheader {
+    flex: none;
+    padding: 0 16px;
 }
 
 .body {

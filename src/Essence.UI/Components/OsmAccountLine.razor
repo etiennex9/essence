@@ -2,7 +2,7 @@
 @inject OsmAccount Osm
 @inject IStringLocalizer<Strings> L
 
-@* The OpenStreetMap account linked on this device, in the hours editor and About: "Linked as <name> · Unlink", the sign-in
+@* The OpenStreetMap account linked on this device, in the hours editor and Settings: "Linked as <name> · Unlink", the sign-in
    while it's open ("Finish signing in… · Cancel"), or "Link an OpenStreetMap account", with why and what went wrong last
    time. Nothing when the server has no OpenStreetMap application (OsmAccount.IsAvailable), not even its heading. *@
 @if (Osm.IsAvailable)
@@ -48,7 +48,7 @@
     [Parameter]
     public bool Why { get; set; }
 
-    /// <summary>Puts an "OpenStreetMap" heading above (About's, whose other headings look the same).</summary>
+    /// <summary>Puts an "OpenStreetMap" heading above (for a list whose other headings look the same).</summary>
     [Parameter]
     public bool Heading { get; set; }
 

@@ -20,7 +20,7 @@ The Android app: a .NET MAUI Blazor Hybrid app that hosts `Essence.UI`, the same
 The first launch asks for the server: a website's address, such as `<your domain>`, whose API the app finds under `api/`,
 or at that address itself for an API on its own, as in development. A release build fills in the one it was built with,
 if any ([ESSENCE_DEFAULT_SERVER](../../README.md#android-app-releases) secret), and accepts `https://` only. To change it later:
-**About → Server → Change**. Favorites and the comparison are kept per server, since a station's id is its row in that
+**Settings → App → Server**. Favorites and the comparison are kept per server, since a station's id is its row in that
 server's database; cars, places and the fuel are the driver's and follow along.
 
 ## How the widgets refresh
@@ -45,7 +45,7 @@ Best near you, and Best on the way from **Where I am**, rank from the device's l
   foreground service (`WidgetLocationService`). Android lets a service started by a tap on a widget use the location while
   the app is closed. From Android 12 its notice rarely shows (Android holds one back for 10 s, and a fix takes less);
   before, it shows for the few seconds a fix takes.
-- **Follow where I am** (About → *Widgets follow where you are* → Change, or a widget's settings → *Keep it up to date*):
+- **Follow where I am** (Settings → App → *Widgets follow where you are*, or a widget's settings → *Keep it up to date*):
   after saying what it's for, the app asks for *Allow all the time* on its own, as Android 11+ wants (it opens Android's
   settings). Then each 30-minute refresh takes a fix of its own (network, not GPS, within 5 s), and Android's passive
   location (fixes other apps already take) refreshes the widgets when the phone has moved 1 km or more, at most every
@@ -89,7 +89,7 @@ io.github.etiennex9.essence android.permission.ACCESS_BACKGROUND_LOCATION` switc
 
 Hours the user corrects in a station's details are kept with the favorites, per server (`essence.hours`), so the widgets
 go by them too and send them as `ignoreHours` ([README → Opening hours](../../README.md#opening-hours)). To send a
-correction to OpenStreetMap as well, the user links their own account (About, or the hours editor) with the server's
+correction to OpenStreetMap as well, the user links their own account (Settings → App, or the hours editor) with the server's
 OpenStreetMap application, which `/client-config` names ([README → Deploy → OpenStreetMap
 edits](../../README.md#openstreetmap-edits)): register `essence://osm-auth` among its redirect URIs. The sign-in opens in
 a Custom Tab (MAUI's `WebAuthenticator`, `Services/MauiOsm.cs`), and OpenStreetMap's answer comes back to
@@ -103,11 +103,11 @@ API other than its sign-in's own (the same host, or `www.` and `api.openstreetma
 and a server naming another API than the account's asks for the account to be linked again.
 
 To check it against OpenStreetMap's development server, point a local api at it (`OSM_CLIENT_ID`, `OSM_AUTH_URL` and
-`OSM_API_URL` in `.env`) with an application registered there, run the app as below, and link from About.
+`OSM_API_URL` in `.env`) with an application registered there, run the app as below, and link from Settings → App.
 
 ## Price alerts
 
-Up to 5 alerts, set up from **About → Price alerts → Change** (`?view=alerts`, in the app only: `PriceAlerts.Opens`),
+Up to 5 alerts, set up from **Settings → Features → Price alerts** (`?view=alerts`, in the app only: `PriceAlerts.Opens`),
 each for Home, Work, another saved place or where you are, and a fuel:
 
 - **A price**: the cheapest station near the place (the `cheapestId` of the question Best near you asks, with the car
@@ -149,9 +149,9 @@ adb shell cmd jobscheduler run -f io.github.etiennex9.essence 1045701
 
 A release build looks for a newer build in its repository's latest GitHub release ([README → Android app
 releases](../../README.md#android-app-releases)): when it starts, when it comes back, and from a background job, at most
-every 12 hours, and each time About opens, at most every minute (`Services/AppUpdateCheck.cs`). About says it's looking,
-then that the app is up to date, or that it couldn't look, with Retry. Once one is found, About says so, with a dot on its
-button, and the app installs it itself (`Platforms/Android/Updates`):
+every 12 hours, and each time Settings opens, at most every minute (`Services/AppUpdateCheck.cs`). Settings → About says it's looking,
+then that the app is up to date, or that it couldn't look, with Retry. Once one is found, Settings says so above its
+tabs, and its button becomes an *Update* pill, and the app installs it itself (`Platforms/Android/Updates`):
 
 - **In the background**, on Wi-Fi with the battery and storage not low: the job downloads the APK into the app's cache
   and checks it against the size and SHA-256 that GitHub lists for it. A minute after the app leaves the screen, or at
@@ -159,14 +159,14 @@ button, and the app installs it itself (`Platforms/Android/Updates`):
   installed app's key. From Android 12, Android installs it without asking, once the user has allowed installing apps
   from Essence. Never while one of the app's screens shows, since installing closes the app. The job is Android's
   JobScheduler's, as the widgets' refreshes are ([above](#how-the-widgets-refresh)).
-- **About → Install** downloads it on any network and installs it now. The first time, Android asks to allow installing
+- **Settings → Install** downloads it on any network and installs it now. The first time, Android asks to allow installing
   apps from Essence (*Install unknown apps*); before Android 12, it asks each time. Allowing it restarts the app, while
   Android carries on with the install: the app finds that install among its sessions, and says *Installing* rather than
   offering Install again, which would install it twice. The app closes to update, and the user opens it again.
 
 Google Play Protect may first ask to scan a build it hasn't seen (*App scan recommended*): the install waits for that
-answer, and About says *Installing* meanwhile. Where it can't (a download or an install that failed, or an APK the
-release doesn't list), About links to the release's page instead. A build that would have to ask in the background waits
+answer, and Settings says *Installing* meanwhile. Where it can't (a download or an install that failed, or an APK the
+release doesn't list), Settings links to the release's page instead. A build that would have to ask in the background waits
 for Install rather than trying again. Pull request builds don't check (version code 1). `-p:EssenceUpdateCheck=false`
 turns it all off and leaves the two permissions, `REQUEST_INSTALL_PACKAGES` and `UPDATE_PACKAGES_WITHOUT_USER_ACTION`,
 out of the manifest: a Google Play build would.
@@ -195,7 +195,7 @@ adb reverse tcp:8099 tcp:8099
 adb install -r essence-2.apk
 ```
 
-About offers version 0.0.3: Install takes it from there. To see it install in the background, build a version 4,
+Settings offers version 0.0.3: Install takes it from there. To see it install in the background, build a version 4,
 point `latest.json` at it, and make the app forget when it last checked: stop it, since it keeps its preferences in memory,
 then edit them (debug builds let `run-as` at their files):
 
@@ -280,14 +280,14 @@ The APK and the App Bundle land in `src/Essence.Mobile/bin/Release/net10.0-andro
 
 | Property | |
 |---|---|
-| `ApplicationDisplayVersion` | The version name: the day `notes` printed, with dots, and from that day's second release on, its number: `2026.11.07`, `2026.11.07.2`… About shows it when the version code is above 1. |
+| `ApplicationDisplayVersion` | The version name: the day `notes` printed, with dots, and from that day's second release on, its number: `2026.11.07`, `2026.11.07.2`… Settings → About shows it when the version code is above 1. |
 | `ApplicationVersion` | The version code: minutes since 2026-01-01 00:00 UTC (`$(( ($(date -u +%s) - $(date -u -d 2026-01-01T00:00:00Z +%s)) / 60 ))`). Android updates an app only to a higher one. |
 | `EssenceDefaultServer` | Fills in the first launch's server. Empty by default; `http://localhost:8080/` in Debug. |
 | `EssenceRepository` | `owner/name` on GitHub, whose latest release the update check reads. Empty: no check. |
 | `EssenceUpdateCheck` | `false` turns the [updates](#updates) off and leaves the permissions to install out of the manifest; a version code of 1 never checks either. |
 | `EssenceUpdateFeed` | Read instead of GitHub's latest release, to try the updates on a phone ([below](#try-the-updates-on-a-phone)). Empty by default. |
 | `EssenceBackgroundLocation` | `false` leaves *Allow all the time* out of the manifest, and Follow where I am out of the app (a Google Play build). `true` by default. |
-| `EssenceReleaseNotesDir` | The folder with `release.json` and `changelog-*.json` that About shows: `src/Essence.Mobile/release/` by default, ignored by git. Without them, About says *Development version*; with them and a version code of 1, it shows their day as the version. |
+| `EssenceReleaseNotesDir` | The folder with `release.json` and `changelog-*.json` that Settings → About shows: `src/Essence.Mobile/release/` by default, ignored by git. Without them, it says *Development version*; with them and a version code of 1, it shows their day as the version. |
 
 The `notes` command takes its version from the first day tag containing HEAD, so run `git fetch --tags --force` first.
 `adb install -r <the APK>` puts the build on a phone; over an installed release, Android accepts it only when it's signed

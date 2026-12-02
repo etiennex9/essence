@@ -80,9 +80,9 @@
     text-align: center;
 }
 
-/* The About button: smaller than the toolbar's, in the bottom-left corner, clear of a notch or the home indicator, and of a
-   bottom sheet shrunk to its header (--ess-slim-sheet, essencePane.js). */
-.tool.about {
+/* The Settings button: smaller than the toolbar's, in the bottom-left corner, clear of a notch or the home indicator, and of
+   a bottom sheet shrunk to its header (--ess-slim-sheet, essencePane.js). */
+.tool.settings {
     position: absolute;
     z-index: 10;
     left: max(12px, env(safe-area-inset-left));
@@ -91,17 +91,28 @@
     height: 36px;
 }
 
-/* A newer build of the Android app (IAppHost): About says where to get it. */
-.dot {
-    position: absolute;
-    top: -1px;
-    right: -1px;
-    width: 10px;
-    height: 10px;
-    box-sizing: border-box;
-    border-radius: 50%;
-    border: 2px solid var(--ess-surface);
+/* A newer build of the Android app (IAppHost): the gear grows into a pill that says so, until it's installed. */
+.tool.settings.has-update {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    padding: 0 14px 0 9px;
+    border-radius: 18px;
+    border-color: transparent;
     background: var(--ess-accent);
+    color: var(--ess-on-accent);
+    font: 600 14px var(--ess-font);
+    white-space: nowrap;
+}
+
+.tool.settings.has-update:hover {
+    color: var(--ess-on-accent);
+    box-shadow: var(--ess-shadow-lg);
+}
+
+.tool.settings.has-update:focus-visible {
+    outline-color: var(--ess-text);
 }
 
 /* Small phones: the fuel selector and three buttons share 336 px at 360 px wide. */
@@ -249,9 +260,9 @@
         flex-direction: column-reverse;
     }
 
-    /* Clear of the About button, and of the details panel and the map controls that move left of it (essence.css). */
+    /* Clear of the Settings button, and of the details panel and the map controls that move left of it (essence.css). */
     .page:has([data-ess-pane]) .status-slot {
-        left: calc(max(12px, env(safe-area-inset-left)) + 44px);
+        left: calc(max(12px, env(safe-area-inset-left)) + var(--ess-corner-button));
         right: 472px;
     }
 }

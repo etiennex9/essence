@@ -35,7 +35,7 @@ public sealed class BrowserOsmSignIn(IJSRuntime js, NavigationManager navigation
         }
     }
 
-    /// <summary>Loads the script before it's needed (the editor and About call it as they open).</summary>
+    /// <summary>Loads the script before it's needed (the editor and Settings call it as they open).</summary>
     public async Task PrepareAsync()
     {
         try
