@@ -38,7 +38,7 @@ internal static class Icons
     /// <summary>A road: a street, in the address search.</summary>
     public const string Street = "M5 21L9 3M19 21L15 3M12 4v2M12 10v3M12 17v3";
 
-    /// <summary>An i in a circle: About, and how Best near you is worked out.</summary>
+    /// <summary>An i in a circle: how Best near you is worked out.</summary>
     public const string Info = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 16.5v-5M12 7.75v.01";
 
     /// <summary>Two arrows going round: plan the trip again.</summary>
@@ -50,7 +50,33 @@ internal static class Icons
     /// <summary>A bin (Feather's, MIT): forget a saved place.</summary>
     public const string Trash = "M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6";
 
-    /// <summary>A gear (Feather's, MIT): manage the cars.</summary>
+    /// <summary>A car from the front: My cars, in Settings.</summary>
+    public const string Car =
+        "M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11M3 16v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1H4"
+        + "a1 1 0 0 1-1-1zM6.5 17v2M17.5 17v2M7 14h.01M17 14h.01";
+
+    /// <summary>A bell (Feather's, MIT): the price alerts, in Settings.</summary>
+    public const string Bell = "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0";
+
+    /// <summary>Two racked servers (Feather's, MIT): the Android app's server, in Settings.</summary>
+    public const string Server =
+        "M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4"
+        + "a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM6 6h.01M6 18h.01";
+
+    /// <summary>A globe (Feather's, MIT): the OpenStreetMap account, in Settings.</summary>
+    public const string Globe =
+        "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10"
+        + " 15.3 15.3 0 0 1 4-10z";
+
+    /// <summary>Four tiles (Feather's grid, MIT): the home-screen widgets, in Settings.</summary>
+    public const string Widgets = "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z";
+
+    /// <summary>An arrow down to a line: a newer version of the app to install.</summary>
+    public const string Download = "M12 3v12M7 10l5 5 5-5M5 21h14";
+
+    public const string ChevronRight = "M9 6l6 6-6 6";
+
+    /// <summary>A gear (Feather's, MIT): Settings, and managing the cars.</summary>
     public const string Settings =
         "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
         + "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 "

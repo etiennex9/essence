@@ -16,7 +16,7 @@
         });
     }
 
-    // The dialogs are always in the page (AboutDialog.razor); only their open attribute changes.
+    // The dialogs are always in the page (ClosingDialog.razor, HoursEditor.razor); only their open attribute changes.
     new MutationObserver(report).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["open"] });
 
     window.essenceHost = {

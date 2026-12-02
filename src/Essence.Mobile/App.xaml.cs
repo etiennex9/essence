@@ -20,7 +20,7 @@ public partial class App : Application
     private readonly IStringLocalizer<Strings> _l;
     private readonly MobileAppHost _host;
 
-    /// <param name="host">Taken here so it listens for a server's 426 from the start, before About asks for it.</param>
+    /// <param name="host">Taken here so it listens for a server's 426 from the start, before Settings asks for it.</param>
     public App(
         ServerSettings servers, NativeSessionStore session, DeepLinks links, AppUpdateCheck updates, Updates.AppUpdater updater,
         IStringLocalizer<Strings> l, MobileAppHost host)
@@ -75,7 +75,7 @@ public partial class App : Application
         return window;
     }
 
-    /// <summary>The server screen over the map, from About → Server → Change.</summary>
+    /// <summary>The server screen over the map, from Settings → App → Server.</summary>
     public async Task OpenServerPageAsync()
     {
         if (Windows.FirstOrDefault()?.Page is { } page && page.Navigation.ModalStack.Count == 0)

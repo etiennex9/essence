@@ -9,7 +9,7 @@ public interface IAppHost
 {
     /// <summary>
     /// The build's version name, as its release is titled: <c>2026.11.07</c>, or <c>2026.11.07.2</c> for that day's second
-    /// release (README → Versions). Null for a build CI didn't version, whose About shows the release notes' day.
+    /// release (README → Versions). Null for a build CI didn't version, whose Settings shows the release notes' day.
     /// </summary>
     string? VersionName { get; }
 
@@ -20,7 +20,7 @@ public interface IAppHost
     AppRelease? NewerRelease { get; }
 
     /// <summary>
-    /// How far the host is with installing <see cref="NewerRelease"/> itself; null when it can't, and About links to the
+    /// How far the host is with installing <see cref="NewerRelease"/> itself; null when it can't, and Settings links to the
     /// release's page instead.
     /// </summary>
     AppInstallState? UpdateInstall { get; }
@@ -29,12 +29,12 @@ public interface IAppHost
     Task InstallUpdateAsync();
 
     /// <summary>
-    /// Where looking for a newer build is, which About shows while it hasn't found one; null when the build doesn't look,
+    /// Where looking for a newer build is, which Settings shows while it hasn't found one; null when the build doesn't look,
     /// or hasn't yet.
     /// </summary>
     AppUpdateCheckState? UpdateCheck { get; }
 
-    /// <summary>Looks for a newer build now, as About opens, unless it just did. Never throws.</summary>
+    /// <summary>Looks for a newer build now, as Settings opens, unless it just did. Never throws.</summary>
     Task CheckForUpdateAsync();
 
     /// <summary>
@@ -46,14 +46,14 @@ public interface IAppHost
     /// <summary>Opens the host's screen for choosing another server.</summary>
     Task ChangeServerAsync();
 
-    /// <summary>Whether the widgets follow where you are; null when the build can't (About shows nothing then).</summary>
+    /// <summary>Whether the widgets follow where you are; null when the build can't (Settings shows nothing then).</summary>
     WidgetFollowState? WidgetsFollow { get; }
 
     /// <summary>Opens the host's screen for turning it on or off.</summary>
     Task OpenWidgetsFollowAsync();
 
     /// <summary>
-    /// Whether the app may post notifications, which the price alerts need; null when the build can't check alerts (About and
+    /// Whether the app may post notifications, which the price alerts need; null when the build can't check alerts (Settings and
     /// <c>?view=alerts</c> show nothing then, <see cref="Alerts.PriceAlerts.Opens"/>).
     /// </summary>
     bool? NotificationsAllowed { get; }
@@ -71,7 +71,7 @@ public interface IAppHost
     void AlertsChanged();
 }
 
-/// <summary>Whether the home-screen widgets follow where you are, as About shows it.</summary>
+/// <summary>Whether the home-screen widgets follow where you are, as Settings shows it.</summary>
 public enum WidgetFollowState
 {
     Off,
@@ -82,19 +82,19 @@ public enum WidgetFollowState
     Paused,
 }
 
-/// <summary>Where looking for a newer build is, as About shows it.</summary>
+/// <summary>Where looking for a newer build is, as Settings shows it.</summary>
 public enum AppUpdateCheckState
 {
     Checking,
 
-    /// <summary>The releases answered: About shows the newer build they have, or that the app is up to date.</summary>
+    /// <summary>The releases answered: Settings shows the newer build they have, or that the app is up to date.</summary>
     Checked,
 
-    /// <summary>Offline, or the releases didn't answer: About offers to try again.</summary>
+    /// <summary>Offline, or the releases didn't answer: Settings offers to try again.</summary>
     Failed,
 }
 
-/// <summary>Where installing a newer build is, as About shows it.</summary>
+/// <summary>Where installing a newer build is, as Settings shows it.</summary>
 public enum AppInstallStage
 {
     /// <summary>Found, and installs itself in the background, or now with Install.</summary>
@@ -105,7 +105,7 @@ public enum AppInstallStage
     /// <summary>Handed to Android, which closes the app to install it.</summary>
     Installing,
 
-    /// <summary>Couldn't be downloaded or installed: About links to the release's page.</summary>
+    /// <summary>Couldn't be downloaded or installed: Settings links to the release's page.</summary>
     Failed,
 }
 

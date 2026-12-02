@@ -1,0 +1,281 @@
+/* A newer version of the Android app, above the tabs whichever is open. */
+.update {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--ess-selected);
+    color: var(--ess-accent);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.update svg {
+    flex: none;
+    margin-top: 1px;
+}
+
+.update-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 12px;
+    row-gap: 6px;
+}
+
+.update-text > span:first-child {
+    flex: 1 1 12em;
+}
+
+.update-action {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: 600 14px var(--ess-font);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.update-action:hover {
+    text-decoration: underline;
+}
+
+.progress {
+    flex: 1 0 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ess-border);
+    overflow: hidden;
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: currentColor;
+    transition: width 200ms linear;
+}
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 0.5px solid var(--ess-border);
+}
+
+.tab {
+    position: relative;
+    padding: 8px 10px 9px;
+    border: 0;
+    background: none;
+    color: var(--ess-text-muted);
+    font: 500 14px var(--ess-font);
+    cursor: pointer;
+}
+
+.tab:hover {
+    color: var(--ess-text);
+}
+
+.tab.is-on {
+    color: var(--ess-accent);
+}
+
+.tab.is-on::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -0.5px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+}
+
+.tab:focus-visible {
+    outline: 2px solid var(--ess-accent);
+    outline-offset: -2px;
+    border-radius: 8px;
+}
+
+/* Above Pane's own h3 rule. */
+.panel .group-title {
+    margin: 18px 0 8px;
+}
+
+.panel .group-title:first-child {
+    margin-top: 14px;
+}
+
+/* A box of settings, one per row; each row opens where it's changed. */
+.group {
+    border: 0.5px solid var(--ess-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 8px 10px 8px 12px;
+    border: 0;
+    background: none;
+    color: var(--ess-text);
+    font: 15px var(--ess-font);
+    text-align: left;
+}
+
+button.row {
+    cursor: pointer;
+}
+
+button.row:hover {
+    background: var(--ess-hover);
+}
+
+.row + .row {
+    border-top: 0.5px solid var(--ess-border);
+}
+
+/* Inside the row: the group's rounded corners clip what's outside it. Above Pane's own rule. */
+.group .row:focus-visible {
+    outline-offset: -2px;
+    border-radius: 10px;
+}
+
+.icon {
+    flex: none;
+    color: var(--ess-text-muted);
+}
+
+.row.is-static .icon {
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
+.text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.label {
+    font-weight: 500;
+}
+
+.value {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    color: var(--ess-text-muted);
+}
+
+.chevron {
+    flex: none;
+    color: var(--ess-text-muted);
+}
+
+/* The OpenStreetMap account's own lines (OsmAccountLine), set as a row's. */
+.row ::deep .account,
+.row ::deep .why,
+.row ::deep .problem {
+    margin: 0;
+    font-size: 13px;
+}
+
+.row ::deep .why {
+    margin-top: 2px;
+}
+
+.row ::deep .link {
+    min-height: 28px;
+    font-size: 14px;
+}
+
+/* About */
+.version {
+    margin: 14px 0 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.commit {
+    color: var(--ess-text-muted);
+}
+
+.commit a {
+    color: inherit;
+    text-decoration-color: var(--ess-border-strong);
+    text-underline-offset: 2px;
+}
+
+.commit a:hover {
+    color: var(--ess-accent);
+    text-decoration-color: currentColor;
+}
+
+.app-update {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--ess-text-muted);
+}
+
+.changes {
+    margin-top: 12px;
+}
+
+h4 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+
+li {
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+li + li {
+    margin-top: 4px;
+}
+
+.older {
+    display: block;
+    margin: 16px auto 0;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ess-accent);
+    font: 500 14px var(--ess-font);
+    cursor: pointer;
+}
+
+.older:hover {
+    background: var(--ess-hover);
+}
+
+.older[aria-busy="true"] {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+.older[hidden] {
+    display: none;
+}

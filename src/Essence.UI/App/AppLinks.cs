@@ -22,7 +22,8 @@ public static class AppLinks
     public const string OsmAuthCallback = $"{Scheme}://{OsmAuthHost}";
 
     /// <summary>The query parameters the map page reads (MapPage.razor).</summary>
-    private static readonly HashSet<string> Parameters = new(StringComparer.Ordinal) { "view", "station", "to", "from", "pick" };
+    private static readonly HashSet<string> Parameters =
+        new(StringComparer.Ordinal) { "view", "station", "to", "from", "pick", "tab", "over" };
 
     /// <summary>
     /// The page's URL relative to the app's, from a widget's <c>essence://open/…</c>; null for anything else, OpenStreetMap's

@@ -53,7 +53,7 @@ defaults:
 
 jobs:
   # An APK to try the pull request on a phone, from the run's artifacts: signed with a debug key, with no server filled in,
-  # no release notes (About says Development version) and no update check. A release can't update it, nor it a release:
+  # no release notes (Settings → About says Development version) and no update check. A release can't update it, nor it a release:
   # their keys differ, so uninstall one to install the other.
   pull-request:
     if: github.event_name == 'pull_request'
@@ -143,7 +143,7 @@ jobs:
           build=$(bash .github/scripts/select-android.sh --labels "$range")
           echo "build=$build" >> "$GITHUB_OUTPUT"
 
-  # Builds the app with the release's version name and code, and the changelog About shows, from the same notes command as
+  # Builds the app with the release's version name and code, and the changelog Settings → About shows, from the same notes command as
   # the web image. Signed with the upload key when the ANDROID_KEYSTORE_BASE64 secret is set; without it (a fork), with a
   # debug key, kept as the run's artifact and not released.
   build:

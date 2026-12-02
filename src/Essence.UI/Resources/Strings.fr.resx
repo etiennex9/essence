@@ -183,9 +183,6 @@
   <data name="RemoveFromComparison" xml:space="preserve">
     <value>Retirer {0} de la comparaison</value>
   </data>
-  <data name="About" xml:space="preserve">
-    <value>À propos d’Essence</value>
-  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>Version {0}</value>
   </data>
@@ -828,15 +825,6 @@
   <data name="BestFromDroppedPin" xml:space="preserve">
     <value>Classées à partir de l’épingle.</value>
   </data>
-  <data name="AboutAppUpdate" xml:space="preserve">
-    <value>À propos · une version plus récente de l’application est disponible</value>
-  </data>
-  <data name="AppServer" xml:space="preserve">
-    <value>Serveur : {0}</value>
-  </data>
-  <data name="ChangeServer" xml:space="preserve">
-    <value>Changer</value>
-  </data>
   <data name="AppUpdateAvailable" xml:space="preserve">
     <value>La version {0} de l’application est disponible</value>
   </data>
@@ -1062,17 +1050,14 @@
   <data name="WidgetFollowSamsungOpen" xml:space="preserve">
     <value>Applications jamais mises en veille</value>
   </data>
-  <data name="AppWidgetsFollow" xml:space="preserve">
-    <value>Widgets qui suivent votre position : {0}</value>
-  </data>
   <data name="AppWidgetsFollowOn" xml:space="preserve">
-    <value>activés</value>
+    <value>Activés</value>
   </data>
   <data name="AppWidgetsFollowOff" xml:space="preserve">
-    <value>désactivés</value>
+    <value>Désactivés</value>
   </data>
   <data name="AppWidgetsFollowPaused" xml:space="preserve">
-    <value>en pause</value>
+    <value>En pause</value>
   </data>
   <data name="ServerErrorTooOld" xml:space="preserve">
     <value>Ce serveur demande une version plus récente de l’application.</value>
@@ -1536,17 +1521,14 @@
   <data name="AlertPublic" xml:space="preserve">
     <value>Alerte de prix</value>
   </data>
-  <data name="AppAlerts" xml:space="preserve">
-    <value>Alertes de prix : {0}</value>
-  </data>
   <data name="AppAlertsOn" xml:space="preserve">
-    <value>activées</value>
+    <value>Activées</value>
   </data>
   <data name="AppAlertsOff" xml:space="preserve">
-    <value>désactivées</value>
+    <value>Désactivées</value>
   </data>
   <data name="AppAlertsBlocked" xml:space="preserve">
-    <value>notifications non autorisées</value>
+    <value>Notifications non autorisées</value>
   </data>
   <data name="AlertsQuiet" xml:space="preserve">
     <value>Heures de silence</value>
@@ -1565,5 +1547,53 @@
   </data>
   <data name="AlertsQuietTo" xml:space="preserve">
     <value>À</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="SettingsAppUpdate" xml:space="preserve">
+    <value>Mise à jour : une version plus récente de l’application est disponible, dans les paramètres</value>
+  </data>
+  <data name="SettingsUpdate" xml:space="preserve">
+    <value>Mise à jour</value>
+  </data>
+  <data name="SettingsSections" xml:space="preserve">
+    <value>Sections des paramètres</value>
+  </data>
+  <data name="SettingsTabFeatures" xml:space="preserve">
+    <value>Fonctions</value>
+  </data>
+  <data name="SettingsTabApp" xml:space="preserve">
+    <value>Application</value>
+  </data>
+  <data name="SettingsTabAbout" xml:space="preserve">
+    <value>À propos</value>
+  </data>
+  <data name="SettingsSavedPlaces" xml:space="preserve">
+    <value>Lieux enregistrés</value>
+  </data>
+  <data name="SettingsCarsTypical" xml:space="preserve">
+    <value>Une voiture type, jusqu’à ce que vous configuriez la vôtre</value>
+  </data>
+  <data name="SettingsPlacesNone" xml:space="preserve">
+    <value>Enregistrez Maison, Travail et les lieux où vous allez</value>
+  </data>
+  <data name="SettingsAlertsNone" xml:space="preserve">
+    <value>Soyez averti quand les prix changent près d’un lieu</value>
+  </data>
+  <data name="SettingsNotifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="SettingsConnection" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="SettingsServer" xml:space="preserve">
+    <value>Serveur</value>
+  </data>
+  <data name="SettingsHomeScreen" xml:space="preserve">
+    <value>Écran d’accueil</value>
+  </data>
+  <data name="SettingsWidgets" xml:space="preserve">
+    <value>Widgets qui suivent votre position</value>
   </data>
 </root>

@@ -183,9 +183,6 @@
   <data name="RemoveFromComparison" xml:space="preserve">
     <value>Remove {0} from the comparison</value>
   </data>
-  <data name="About" xml:space="preserve">
-    <value>About Essence</value>
-  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>Version {0}</value>
   </data>
@@ -828,15 +825,6 @@
   <data name="BestFromDroppedPin" xml:space="preserve">
     <value>Ranked from the dropped pin.</value>
   </data>
-  <data name="AboutAppUpdate" xml:space="preserve">
-    <value>About · a newer version of the app is available</value>
-  </data>
-  <data name="AppServer" xml:space="preserve">
-    <value>Server: {0}</value>
-  </data>
-  <data name="ChangeServer" xml:space="preserve">
-    <value>Change</value>
-  </data>
   <data name="AppUpdateAvailable" xml:space="preserve">
     <value>Version {0} of the app is available</value>
   </data>
@@ -1062,17 +1050,14 @@
   <data name="WidgetFollowSamsungOpen" xml:space="preserve">
     <value>Never sleeping apps</value>
   </data>
-  <data name="AppWidgetsFollow" xml:space="preserve">
-    <value>Widgets follow where you are: {0}</value>
-  </data>
   <data name="AppWidgetsFollowOn" xml:space="preserve">
-    <value>on</value>
+    <value>On</value>
   </data>
   <data name="AppWidgetsFollowOff" xml:space="preserve">
-    <value>off</value>
+    <value>Off</value>
   </data>
   <data name="AppWidgetsFollowPaused" xml:space="preserve">
-    <value>paused</value>
+    <value>Paused</value>
   </data>
   <data name="ServerErrorTooOld" xml:space="preserve">
     <value>This server needs a newer version of the app.</value>
@@ -1536,17 +1521,14 @@
   <data name="AlertPublic" xml:space="preserve">
     <value>Price alert</value>
   </data>
-  <data name="AppAlerts" xml:space="preserve">
-    <value>Price alerts: {0}</value>
-  </data>
   <data name="AppAlertsOn" xml:space="preserve">
-    <value>on</value>
+    <value>On</value>
   </data>
   <data name="AppAlertsOff" xml:space="preserve">
-    <value>off</value>
+    <value>Off</value>
   </data>
   <data name="AppAlertsBlocked" xml:space="preserve">
-    <value>notifications not allowed</value>
+    <value>Notifications not allowed</value>
   </data>
   <data name="AlertsQuiet" xml:space="preserve">
     <value>Quiet hours</value>
@@ -1565,5 +1547,53 @@
   </data>
   <data name="AlertsQuietTo" xml:space="preserve">
     <value>To</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsAppUpdate" xml:space="preserve">
+    <value>Update: a newer version of the app is available, in Settings</value>
+  </data>
+  <data name="SettingsUpdate" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="SettingsSections" xml:space="preserve">
+    <value>Settings sections</value>
+  </data>
+  <data name="SettingsTabFeatures" xml:space="preserve">
+    <value>Features</value>
+  </data>
+  <data name="SettingsTabApp" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="SettingsTabAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="SettingsSavedPlaces" xml:space="preserve">
+    <value>Saved places</value>
+  </data>
+  <data name="SettingsCarsTypical" xml:space="preserve">
+    <value>A typical car, until you set up yours</value>
+  </data>
+  <data name="SettingsPlacesNone" xml:space="preserve">
+    <value>Save Home, Work and the places you go to</value>
+  </data>
+  <data name="SettingsAlertsNone" xml:space="preserve">
+    <value>Be told when prices near a place change</value>
+  </data>
+  <data name="SettingsNotifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="SettingsConnection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="SettingsServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="SettingsHomeScreen" xml:space="preserve">
+    <value>Home screen</value>
+  </data>
+  <data name="SettingsWidgets" xml:space="preserve">
+    <value>Widgets follow where you are</value>
   </data>
 </root>

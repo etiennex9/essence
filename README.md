@@ -333,7 +333,7 @@ purpose isn't rejected for matching fewer stations.
   then shows so (in amber, and Go asks first), as a closed station the server couldn't leave out does. Saving or undoing a
   correction asks Best again (in the background) and plans an open trip again. **Use the station's hours** forgets it.
 - **Sending the correction to OpenStreetMap.** With the deployment's OpenStreetMap application set (`Osm:ClientId`, see
-  [OpenStreetMap edits](#openstreetmap-edits)), the editor and About offer to link the user's **own** OpenStreetMap
+  [OpenStreetMap edits](#openstreetmap-edits)), the editor and Settings offer to link the user's **own** OpenStreetMap
   account: OpenStreetMap's rules want edits from the person who makes them, so there's no shared account. The link is
   OAuth 2 with PKCE, from the app itself (a window of its own on the web, a browser tab on Android), and the token stays
   on the device (localStorage on the web, Android's secure storage, left out of its backups): the Essence server never
@@ -770,7 +770,7 @@ proves itself with PKCE), so only its client id is configured, and the token eac
 3. Untick **Confidential application?** (a public client), and tick only **Modify the map** (`write_api`) and **Read user
    preferences** (`read_prefs`, which says who's linked). Register.
 4. Copy its **Client ID** into the api's `Osm__ClientId` ([deploy/truenas.yaml](deploy/truenas.yaml), or `OSM_CLIENT_ID`
-   in `.env` for Compose) and restart the api. `/api/client-config` then names it, and the editor and About offer to link
+   in `.env` for Compose) and restart the api. `/api/client-config` then names it, and the editor and Settings offer to link
    an account.
 
 **To test** without touching the real map, do the same on OpenStreetMap's development server,
@@ -905,9 +905,9 @@ In Compose, set `ESSENCE_USAGE_PASSWORD` in `.env` to count, and read the tables
 ## Versions
 
 The app's version is a date: the day the newest change it was built from landed on `main`, counted in Québec time
-(America/Toronto), e.g. `2026-10-19`. Everything that lands on one day is one version. The button in the map's
-bottom-left corner shows the version and, under *What's new*, each version's changes, newest first; older months load as
-the list scrolls. The Android app shows its own version name there instead, which numbers a day's second release and
+(America/Toronto), e.g. `2026-10-19`. Everything that lands on one day is one version. The gear in the map's
+bottom-left corner opens Settings, whose *About* tab shows the version and, under *What's new*, each version's changes,
+newest first; older months load as the list scrolls. The Android app shows its own version name there instead, which numbers a day's second release and
 the next ones ([Android app releases](#android-app-releases)).
 
 **Adding an entry.** A change that users would notice adds a file to [changelog/](changelog/), named freely, with an
@@ -967,7 +967,7 @@ The web image's leg then runs `tools/Essence.Release notes`: the version is the 
 and each entry is dated by the first day tag whose tree has its file, so rewriting `main`'s history doesn't move old
 entries. It writes `release.json` (version, commit, months) and one `changelog-<month>.json` per month, which nginx serves
 under `/release/`. On `main`, the build fails rather than ship a web image without a version. A pull request's build has
-none: the dialog says *Development version* and lists the pull request's new entries as not released yet. A local Docker
+none: Settings → About says *Development version* and lists the pull request's new entries as not released yet. A local Docker
 build has no release notes at all (the same *Development version*, with nothing listed), and a local `notes` run takes the
 version of the first day tag containing HEAD, if there's one.
 
@@ -979,7 +979,7 @@ sight for a minute, or as it's brought back from that (within 2 seconds), and on
 release, so a tab that lost its network isn't reloaded into an error page. The reload reopens on the same map view, fuel
 and panels. A build without release notes, or without a commit, never checks.
 
-To try the dialog with real notes while working on the web app (the folder is ignored by git and Docker):
+To try Settings → About with real notes while working on the web app (the folder is ignored by git and Docker):
 
 ```bash
 git fetch --tags --force
@@ -1023,7 +1023,7 @@ all but the last. Pushes straight to `main`,
 which the ruleset blocks anyway, have no pull request to be labelled. Pull requests still get their APK to try: it checks
 that the shared code still builds for the app.
 
-**What.** It runs `tools/Essence.Release notes` as the web image does, so About shows the same changelog. Each build is a
+**What.** It runs `tools/Essence.Release notes` as the web image does, so Settings → About shows the same changelog. Each build is a
 release of its own, marked latest, with the APK `essence-<version code>.apk`, tagged `android-<version name>` at the
 commit it was built from, and titled *Essence for Android* with the version name. The workflow pushes that tag with the
 deploy key ([Versions](#versions)) and never moves it, nor replaces a release's APK; the `v*` tags stay the `tag` job's.
@@ -1036,12 +1036,12 @@ artifact, for 30 days.
 **Version name and code.** The name is the release's day with dots, and from that day's second release on, its number:
 `2026.11.07`, then `2026.11.07.2`, `2026.11.07.3`… The workflow counts the day's `android-` tags, so a number whose
 release failed halfway is skipped. The code is the minutes from 2026-01-01 00:00 UTC to the build, e.g. `449482`: it grows
-with every build, which Android requires to update an app, and the release notes call it the build. About in the app
+with every build, which Android requires to update an app, and the release notes call it the build. Settings → About in the app
 shows the version name. The app's update check reads the latest release and compares its APK's number with its own; the
-app then downloads that APK and installs it itself, on Wi-Fi while it isn't on screen, or right away from About → Install
-([src/Essence.Mobile](src/Essence.Mobile/README.md#updates)). Where it can't, About links to the release's page. Pull requests that touch the app
+app then downloads that APK and installs it itself, on Wi-Fi while it isn't on screen, or right away from Settings → Install
+([src/Essence.Mobile](src/Essence.Mobile/README.md#updates)). Where it can't, Settings links to the release's page. Pull requests that touch the app
 get an APK in the run's artifacts, kept 7 days: version `0.0.0` (1), signed with a debug key, no server filled in,
-*Development version* in About, no update check. Android won't install it over a release, or a release over it, since
+*Development version* in Settings → About, no update check. Android won't install it over a release, or a release over it, since
 their keys differ: uninstall first.
 
 **Setting it up**, once:

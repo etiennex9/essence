@@ -619,10 +619,19 @@ body {
     }
 }
 
-/* The About button (MapPage) has the bottom-left corner: an expanded attribution wraps before reaching it. The corner
-   itself takes no clicks, only its controls do. */
+/* The Settings button (MapPage) has the bottom-left corner: an expanded attribution wraps before reaching it, and so does
+   the status beside a pane. While it's the wider Update pill, they keep clear of that (French's "Mise à jour" is the
+   longest). The corner itself takes no clicks, only its controls do. */
+:root {
+    --ess-corner-button: 44px;
+}
+
+body:has(.tool.settings.has-update) {
+    --ess-corner-button: 136px;
+}
+
 .maplibregl-ctrl-bottom-right {
-    left: calc(max(12px, env(safe-area-inset-left)) + 44px);
+    left: calc(max(12px, env(safe-area-inset-left)) + var(--ess-corner-button));
 }
 
 /* Phones: above a bottom sheet shrunk to its header (essencePane.js sets --ess-slim-sheet to its height), under any other.

@@ -6,7 +6,7 @@
 @* The warning a Go link gives when its station closes soon after the driver gets there, or is closed then (GoLink): "Costco
    closes at 9:30 p.m. You'd get there around 9:22 p.m.", then Cancel or Go anyway. Go anyway is the real link, opened by
    the browser as any link (so a popup blocker lets it through, and Android hands it to Google Maps), and it closes the
-   dialog behind it. A native modal dialog opened from JS (essenceDialog.js, as About's): Esc, Android's Back and a click
+   dialog behind it. A native modal dialog opened from JS (essenceDialog.js, as the hours editor's): Esc, Android's Back and a click
    outside close it too. *@
 <dialog class="closing" @ref="_dialog" aria-labelledby="@_titleId" aria-describedby="@_textId" closedby="any" @onclose="OnClosed">
     <h2 id="@_titleId">@Title</h2>

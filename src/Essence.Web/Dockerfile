@@ -17,7 +17,7 @@ RUN dotnet publish src/Essence.Web/Essence.Web.csproj --configuration Release --
 
 # The release notes (release.json, changelog-<month>.json), written from git history by tools/Essence.Release. The publish
 # workflow passes them as the build context "release", which replaces this empty stage; a local build has none, so the
-# app's About dialog says it's a development version.
+# app's Settings → About says it's a development version.
 FROM scratch AS release
 
 # A static site: nginx serves the published wwwroot, running as the image's non-root user.

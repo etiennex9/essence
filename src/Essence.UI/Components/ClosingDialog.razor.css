@@ -1,4 +1,4 @@
-/* Centered over a dimmed map, at most 360 px wide, like About. Closed, it's the browser's display: none. */
+/* Centered over a dimmed map, at most 360 px wide. Closed, it's the browser's display: none. */
 .closing {
     box-sizing: border-box;
     width: min(360px, calc(100vw - 32px));

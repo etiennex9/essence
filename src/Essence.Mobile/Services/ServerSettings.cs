@@ -11,7 +11,7 @@ namespace Essence.Mobile.Services;
 public sealed record SavedServer(Uri Root, Uri Api);
 
 /// <summary>
-/// The server the app talks to, chosen at first launch and changeable from About. Each BlazorWebView gets an API client for
+/// The server the app talks to, chosen at first launch and changeable from Settings. Each BlazorWebView gets an API client for
 /// the server current when it starts; changing server starts a new one (App.ShowMapAsync).
 /// </summary>
 public sealed class ServerSettings

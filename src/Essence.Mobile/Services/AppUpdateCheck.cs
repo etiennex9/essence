@@ -20,7 +20,7 @@ public sealed record GitHubAsset(
 
 /// <summary>
 /// The newest build found, kept so the offer survives a restart between checks. What an older build kept has no APK:
-/// About links to the release's page until the next check.
+/// Settings links to the release's page until the next check.
 /// </summary>
 /// <param name="Url">The release's page.</param>
 /// <param name="ApkUrl">Its <c>essence-{versionCode}.apk</c>, which <see cref="Updates.AppUpdater"/> downloads.</param>
@@ -32,15 +32,15 @@ public sealed record KnownRelease(
 /// Looks for a newer build of the app among the GitHub releases of the repository it was built from (README → Versions): the
 /// latest release's APK is <c>essence-{versionCode}.apk</c>, a higher number than this build's is newer, and its tag gives
 /// the version name shown (<see cref="AppRelease.VersionOfTag"/>). Checked at start, when the app comes back and from the
-/// background job (<see cref="Updates.AppUpdateJob"/>), at most every <see cref="Interval"/>, and each time About opens, at
-/// most every <see cref="AskedInterval"/>; found, it shows in About (IAppHost.NewerRelease), and
+/// background job (<see cref="Updates.AppUpdateJob"/>), at most every <see cref="Interval"/>, and each time Settings opens, at
+/// most every <see cref="AskedInterval"/>; found, it shows in Settings and on its button (IAppHost.NewerRelease), and
 /// <see cref="Updates.AppUpdater"/> installs it.
 /// </summary>
 public sealed class AppUpdateCheck(BuildInfo build, ServerSettings servers, TimeProvider time)
 {
     public static readonly TimeSpan Interval = TimeSpan.FromHours(12);
 
-    /// <summary>About asks again as it opens; GitHub answers 60 times an hour without a token.</summary>
+    /// <summary>Settings asks again as it opens; GitHub answers 60 times an hour without a token.</summary>
     public static readonly TimeSpan AskedInterval = TimeSpan.FromMinutes(1);
 
     private const string KnownKey = "essence.app-update";
@@ -60,7 +60,7 @@ public sealed class AppUpdateCheck(BuildInfo build, ServerSettings servers, Time
     /// <summary>Raised when <see cref="Newer"/> changes, on any thread.</summary>
     public event Action? Changed;
 
-    /// <summary>Where the last check of this run is, as About shows it; null until one asks GitHub.</summary>
+    /// <summary>Where the last check of this run is, as Settings shows it; null until one asks GitHub.</summary>
     public AppUpdateCheckState? State { get; private set; }
 
     /// <summary>
@@ -72,7 +72,7 @@ public sealed class AppUpdateCheck(BuildInfo build, ServerSettings servers, Time
     public bool Enabled => build.UpdateCheck && !string.IsNullOrEmpty(build.Repository) && _running > 1;
 
     /// <summary>
-    /// Shows what an earlier check found, then checks again if it's time, or if <paramref name="asked"/> (About opened) and
+    /// Shows what an earlier check found, then checks again if it's time, or if <paramref name="asked"/> (Settings opened) and
     /// the last check is older than <see cref="AskedInterval"/>. Never throws.
     /// </summary>
     public async Task CheckAsync(bool asked = false)

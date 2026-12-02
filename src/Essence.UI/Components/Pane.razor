@@ -18,6 +18,11 @@
         </button>
     </header>
 
+    @if (Subheader is not null)
+    {
+        <div class="subheader">@Subheader</div>
+    }
+
     <div class="body" id="@BodyId">
         @ChildContent
     </div>
@@ -43,6 +48,10 @@
     /// <summary>Icon buttons before Close.</summary>
     [Parameter]
     public RenderFragment? Actions { get; set; }
+
+    /// <summary>Under the header, kept in view while the body scrolls (Settings' update and tabs); hidden with the body when slim.</summary>
+    [Parameter]
+    public RenderFragment? Subheader { get; set; }
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
