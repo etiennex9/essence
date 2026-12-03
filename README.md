@@ -1,7 +1,211 @@
 # Essence
 
-Continuously ingests Québec fuel prices published by the Régie de l'énergie into PostgreSQL, serves them through a
-read-only HTTP API, and shows them on a map of nearby stations.
+**English** · [Français](README.fr.md)
+
+Essence tells you where to fill up in Québec for less, once the drive there is counted. Every gas station in Québec has
+to publish its prices with the Régie de l'énergie, which puts them all in one file every 5 minutes (nearly 2,500
+stations). Essence reads it, shows the prices of regular, super and diesel on a map, in any browser and in an Android
+app, and picks the station that's really worth the drive, near you or on the way. There's no account, no ads and no
+tracking: Essence runs on a server of your own, or on one someone runs for you.
+
+<p align="center">
+  <img src="docs/images/best-desktop.webp" width="900"
+       alt="Best near you in Trois-Rivières: the Ultramar 4.5 km away at 145.9 ¢/L saves $4.05 on 40 litres over the closest station, a Petro-Canada at 158.7 ¢/L">
+</p>
+<p align="center"><sub>Trois-Rivières on Wednesday, 2 December 2026, at 6:50 p.m.: the Ultramar 4.5 km away saves
+$4.05 on a 40 L fill-up compared with the closest station, after the 9 km there and back.</sub></p>
+
+## What it does
+
+- **Best near you.** One tap ranks the stations around you by what the fill-up really costs: the price, plus the fuel
+  burned getting there and back. It shows its pick, the closest and the cheapest side by side, a few others worth it,
+  and what you save in dollars.
+- **Best on the way.** Give it a destination (an address, Home, Work, or a spot on the map) and it ranks the stations
+  along the route by what the fill-up costs, detour included, against the cheapest one right on your way. On a long
+  trip, type the range your dashboard shows and it says where to stop. *Go via* hands the stop to Google Maps.
+- **Prices around here.** The lowest and median price near you, against yesterday and last week, the last 24 hours, and
+  when prices usually go up and when they're lowest there. Stations that are *usually cheap* are tagged, and during a
+  rise, those *not up yet*.
+- **Every station.** Its prices and when they changed, their history over 7, 30 or 90 days, and its opening hours, from
+  the brands and OpenStreetMap: when its brand publishes them, a station that will be closed when you get there isn't
+  suggested. Wrong hours can be corrected on the device, and sent to OpenStreetMap.
+- **Favorites and comparison.** Star the stations you use; compare up to 8 on one chart.
+- **Your car, your places.** How much you buy at a stop, your consumption, a Costco membership, the longest detour
+  you'll take; Home, Work and your other places, one tap away.
+- **The Android app.** All of the above, plus three home-screen widgets and price alerts, and it updates itself.
+- **In English and French**, as your browser or phone is set.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/best-phone.webp" width="250" alt="Best near you on a phone, in Gatineau: the Shell at 135.3 ¢/L saves $2.18 over the closest station"></td>
+    <td align="center"><img src="docs/images/details-phone.webp" width="250" alt="A station's details: its prices, its hours and its price history over 30 days"></td>
+    <td align="center"><img src="docs/images/compare-phone.webp" width="250" alt="Four Montréal stations compared over a week"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Best near you on a phone</sub></td>
+    <td align="center"><sub>A station's prices, hours and history</sub></td>
+    <td align="center"><sub>Four stations compared over a week</sub></td>
+  </tr>
+</table>
+
+## How much can it save?
+
+Real prices, read on Wednesday, 2 December 2026, at 6:50 p.m. (regular gasoline, *Régulier*), for the app's typical
+car: 40 litres bought at a stop, 8.5 L/100 km. Prices change every few minutes; the figures below and the web
+screenshots come from the same moment ([savings.json](docs/screenshots/savings.json)).
+
+### How the saving is counted
+
+What matters is what the whole fill-up costs: the litres you buy, plus the fuel you burn driving there and back, all at
+that station's price. Essence compares that with the closest station, the one you'd stop at anyway. A farther station is
+picked only if it saves at least $0.25 and its round trip takes at most 10 minutes more (the longest detour you set; 10
+minutes unless you change it); one that takes longer is still listed, marked *over 10 min*. Stations whose brand says
+they'll be closed when you get there are left out.
+
+In Trois-Rivières, the closest station, a Petro-Canada 200 m away, charged 158.7 ¢/L: $63.55 for 40 L with the short
+drive there and back. An Ultramar 4.5 km away charged 145.9 ¢/L. That's 12.8 ¢ less, worth $5.12 on 40 L, less about
+$1.07 for the extra driving, 9 km there and back: $59.50 in all, **$4.05 saved**.
+
+### Near you
+
+| Starting from | The closest station | Essence's pick | Saves |
+|---|---|---|--:|
+| Trois-Rivières | Petro-Canada, 158.7 ¢, 0.2 km | Ultramar, 145.9 ¢, 4.5 km | **$4.05** |
+| Gatineau | Esso, 141.9 ¢, 1.0 km | Shell, 135.3 ¢, 2.8 km | **$2.18** |
+| Longueuil | Petro-Canada, 156.9 ¢, 1.5 km | Super Gaz, 151.9 ¢, 3.3 km | **$1.55** |
+| Sherbrooke | Petro-Canada, 158.9 ¢, 1.4 km | Ultramar, 154.9 ¢, 1.9 km | **$1.51** |
+| Montréal (downtown) | Esso, 158.9 ¢, 1.8 km | Petro-Canada, 157.9 ¢, 2.0 km | **$0.35** |
+| Laval | Ultramar, 149.9 ¢, 1.9 km | the closest is the best value | — |
+| Québec City | Esso, 158.9 ¢, 0.7 km | the closest is the best value | — |
+| Saguenay | Ultramar, 143.9 ¢, 0.3 km | the closest is the best value | — |
+
+<sub>From each city's centre. Where the closest station is already the best value, Essence says so rather than send you
+further.</sub>
+
+### Why not just the cheapest?
+
+Because the drive costs too. In Laval, the cheapest station around, a Shell in Bois-des-Filion at 146.9 ¢, was 3 ¢
+cheaper than the closest one, an Ultramar at 149.9 ¢ 1.9 km away. But it was 10.9 km away: once the fuel to get there
+and back is counted, the fill-up would have cost $61.46 there against $60.44 at the closest, $1.02 *more*. Essence
+shows it, as *Cheapest*, and says the closest is as good as it gets.
+
+<p align="center"><img src="docs/images/cheapest-not-worth-it.webp" width="560"
+     alt="Best near you in Laval: the closest station is the best value; the cheapest, 10.9 km away, costs more once the drive is counted"></p>
+
+From downtown Montréal, the cheapest station was 10 ¢ below the closest one, but 11 km away across the city: it would
+have saved $1.53, for a round trip more than 10 minutes longer. Essence lists it, and doesn't pick it.
+
+### On the way
+
+On a trip, the saving is counted against the cheapest station right on your way, with no detour.
+
+- **Montréal → Sherbrooke** (148 km): stopping at the Petro-Canada in Ange-Gardien, at km 59 (146.9 ¢, a 2-minute
+  detour), instead of the Petro-Canada in Magog right on the way at km 126 (154.9 ¢), **saves $3.17**, detour included.
+  Filling up in Brossard, in the trip's first 10 km, would have cost $3.10 more.
+- **Montréal → Québec City** (254 km): the best stop is right on the way, at the Shell in Sainte-Hélène-de-Bagot at
+  km 77 (144.9 ¢). Filling up in Longueuil, in the trip's first 10 km, would have cost $2.76 more.
+
+<p align="center"><img src="docs/images/trip-desktop.webp" width="900"
+     alt="Best on the way from Montréal to Sherbrooke: the route, the stations along it, and the stop that saves $3.17"></p>
+
+### Same region, very different prices
+
+The same litre of gas, on the same evening, in the same region (Costco aside, as it sells to members only):
+
+| Region | Stations | Lowest | Median | Highest | Lowest vs median, on 40 L |
+|---|--:|--:|--:|--:|--:|
+| Montréal | 223 | 146.9 ¢ | 157.9 ¢ | 178.9 ¢ | $4.40 |
+| Laval | 70 | 146.9 ¢ | 149.9 ¢ | 165.9 ¢ | $1.20 |
+| Capitale-Nationale | 212 | 149.9 ¢ | 158.9 ¢ | 201.4 ¢ | $3.60 |
+| Outaouais | 95 | 135.3 ¢ | 141.9 ¢ | 165.9 ¢ | $2.64 |
+| Estrie | 176 | 143.9 ¢ | 158.9 ¢ | 166.9 ¢ | $6.00 |
+| Mauricie | 119 | 145.9 ¢ | 155.9 ¢ | 192.4 ¢ | $4.00 |
+
+The cheaper stations aren't always next door, though: the 14 within 3 km of downtown Montréal were all at 157.9 or
+158.9 ¢. The cheaper ones were a few kilometres out, where the drive starts to count, which is what Best near you
+weighs.
+
+<p align="center"><img src="docs/images/map-montreal.webp" width="900"
+     alt="The map around downtown Montréal, each station with its price"></p>
+<p align="center"><sub>The <i>C</i> at 149.9 ¢ is a Costco, for members only: Best near you leaves it out unless your car
+says you're a member.</sub></p>
+
+### When to fill up
+
+Prices around Montréal usually go up around midnight, and are lowest in the evening. That evening, the median there
+was 157.9 ¢ and the lowest 148.9 ¢ (9 ¢ less, $3.60 on 40 L); in the 24 hours before, the lowest price was 143.9 ¢, the
+night before, until the midnight rise. Best near you shows this for wherever you are:
+
+<p align="center"><img src="docs/images/trends-card.webp" width="560"
+     alt="Prices around here in Montréal: the lowest and median now, against yesterday and last week, the last 24 hours, and when prices usually go up"></p>
+
+### What it could add up to (an estimate)
+
+Filling up once a week, 52 times a year: at the median of the eight savings above ($0.93, counting the cities where
+the closest station was already the best), about **$48 a year**; at Trois-Rivières' $4.05, about **$211 a year**. The
+real figure depends on where you'd have stopped otherwise, on your car and on the day: it's an illustration, not a
+promise. On a trip, or when you time a fill-up for the evening, the difference can be larger.
+
+## Your privacy
+
+- **No accounts.** Your cars, places, favorites and hours corrections stay on your device (and in your phone's own
+  backup, if it's on).
+- **No tracking.** There are no analytics or ads in the apps. Your position goes to the Essence server you use, to rank
+  the stations, and isn't kept; its web server leaves the requests that carry a location, a destination or what you
+  typed out of its logs (an HTTPS proxy in front of it should be set not to log them either).
+- **Elsewhere**, the map's tiles come from OpenFreeMap, which sees the area you look at; *Go* opens Google Maps; the
+  Android app checks GitHub for its updates.
+- If its owner turns it on, the server counts the apps' users each day: an Android installation by a random id, a
+  browser by a hash that changes every day; never a name, a position or an address. See [Usage](docs/usage.md).
+- An OpenStreetMap account, if you link one to send hours corrections, is yours: its key stays on your device.
+
+## Get it
+
+There's no public Essence: you run a server, or use one someone runs for you. Anyone with its address uses the map in
+any browser, iPhone included, or the Android app.
+
+### Run your own server
+
+Essence runs with Docker. With [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker on a
+server), from a copy of this repository:
+
+```bash
+cp .env.example .env    # then edit the passwords
+docker compose --profile trip up -d --build
+```
+
+The map is then at <http://localhost:8081>. On their first start, the routing and the address search build their data
+from OpenStreetMap: about 3 GB of downloads, some minutes, and about 6 GB of memory and 10 GB of disk while they build;
+meanwhile, distances are estimated. Prices show within minutes; the price history, the usual rises and *Usually cheap*
+fill in over the first days and weeks. From a phone, the map and the app need the server at an `https://` address:
+[Run it](docs/run-it.md) has the details, and [Deploy](docs/deployment.md) how to run it on a NAS behind HTTPS.
+
+### The Android app
+
+For Android 8 or later. Download the APK from the repository's [Releases](https://github.com/etiennex9/essence/releases)
+page and install it (Android asks to allow installing from your browser). On first launch, it asks which Essence server
+to use, at an `https://` address (it suggests the one the release was built for); it then works like the web app, and
+installs its own updates.
+
+Its three widgets show the best station near a place, your favorite stations, and the best stop on a route you often
+take; price alerts tell you when the cheapest station near a place reaches your price, or when prices there start going
+up at an unusual time.
+
+<p align="center"><img src="docs/images/widgets.webp" width="420"
+     alt="The three home-screen widgets: Best near a place, Favorite stations and Best on the way"></p>
+<p align="center"><img src="docs/images/alerts-phone.webp" width="300" alt="The price alerts in the app's settings"></p>
+
+## Where the data comes from
+
+- **Prices and stations**: the [Régie de l'énergie](https://regieessencequebec.ca/), every 5 minutes.
+- **Opening hours**: the brands' own station locators, and [OpenStreetMap](https://www.openstreetmap.org/) (© its
+  contributors, under the [ODbL](https://www.openstreetmap.org/copyright)).
+- **Map**: [OpenFreeMap](https://openfreemap.org/) with [OpenMapTiles](https://openmaptiles.org/), map data ©
+  [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), drawn with MapLibre.
+- **Routes and distances**: [OSRM](https://project-osrm.org/) on Québec's roads from OpenStreetMap (Geofabrik's extract).
+- **Address search**: [Photon](https://photon.komoot.io/), on OpenStreetMap's places.
+
+Essence isn't affiliated with the Régie or with any brand.
 
 ## Documentation
 
@@ -31,3 +235,7 @@ that points to *README → Versions* (or another section) means the page of that
 - <a id="versions"></a><a id="android-app-releases"></a>**[Versions](docs/versions.md)**: date versions, changelog
   entries, release tags, and [Android app releases](docs/versions.md#android-app-releases).
 - <a id="configuration"></a>**[Configuration](docs/configuration.md)**: the settings and their defaults.
+
+The web app and the Android app have their own pages ([src/Essence.Web](src/Essence.Web/README.md),
+[src/Essence.Mobile](src/Essence.Mobile/README.md)), and the design plans are in [docs/plans](docs/plans). All of it:
+[docs](docs/README.md).
