@@ -4,7 +4,7 @@
 > owner. Phases 1 to 3 are built (see "Phase 1 as built", "Phase 2 as built" and "Phase 3 as built" for where they
 > differ from the steps), with the owner's review of the pane after them ("Owner's review: choosing a station"); phase 4
 > isn't. Work in phase order: each phase ships on its own and is usable without the next.
-> To resume: tell Claude *"Implement docs/PLAN-best-station.md, phase N"*.
+> To resume: tell Claude *"Implement docs/plans/PLAN-best-station.md, phase N"*.
 
 ## Context
 Today the map shows prices and lets you open a station, star it or compare it. This adds a recommendation: **which station

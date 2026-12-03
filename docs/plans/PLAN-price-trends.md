@@ -6,7 +6,7 @@ with new measurements.
 
 > **Status (2026-11-28):** phases A, B and C are built (see "Phase A as built", "Phase B as built" and "Phase C as
 > built"); D isn't. Work in phase order: each phase ships on its own. To resume: tell Claude *"Implement
-> docs/PLAN-price-trends.md, phase D"*.
+> docs/plans/PLAN-price-trends.md, phase D"*.
 
 ## Context
 The owner wants to see price trends, not just "the lowest in the area in the last 24 h". Some of the ten ideas discussed
@@ -80,7 +80,7 @@ each simulated every 5 minutes with the rules below. The local DB covers only ab
   - Merge order: phase A and phase D touch files usage-counting also edits (`Program.cs`, the READMEs, Mobile
     services). Rebase on main after usage-counting merges.
 - Four PRs, in order, each shipping on its own.
-- Phase A commits `docs/PLAN-price-trends.md` with these decisions and constants, the way `docs/PLAN-best-station.md`
+- Phase A commits `docs/plans/PLAN-price-trends.md` with these decisions and constants, the way `docs/plans/PLAN-best-station.md`
   does.
 - **The contracts are settled in phase A.** After A merges they can only grow, with nullable trailing parameters
   documented "null from an older API". Draft B's view logic against them before A merges.

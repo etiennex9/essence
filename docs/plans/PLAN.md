@@ -1,13 +1,13 @@
 # Plan: Essence, a Québec fuel-price ingester + API (.NET 10, PostgreSQL, Docker)
 
-> **Handoff status (2026-10-12):** planning is finished and every decision below was confirmed by the owner (Etienne Scott) through Q&A.
+> **Handoff status (2026-10-12):** planning is finished and every decision below was confirmed by the owner through Q&A.
 > No code is written yet. The repo has `git init` on branch `main`, with no commits and no remote.
 > **To resume on another machine:** install the prerequisites (bottom of this file), clone or copy the repo, put the sample file at
 > `tests/Essence.Ingest.Tests/Fixtures/stations.sample.geojson` (it's plain JSON despite the original `.gz` name),
-> place this plan in the repo (suggested: `docs/PLAN.md`), then tell Claude: *"Implement docs/PLAN.md"*, starting at "Build order" step 1.
+> place this plan in the repo (suggested: `docs/plans/PLAN.md`), then tell Claude: *"Implement docs/plans/PLAN.md"*, starting at "Build order" step 1.
 
 ## Context
-The repo `C:\dev\essence` is empty (branch `main`). The Régie de l'énergie publishes `https://regieessencequebec.ca/stations.geojson.gz`:
+The repo is empty (branch `main`). The Régie de l'énergie publishes `https://regieessencequebec.ca/stations.geojson.gz`:
 a GeoJSON list of about 2,460 Québec fuel stations, each with its current prices, overwritten every 5 minutes at the same URL.
 Goal: continuously ingest it into PostgreSQL, keeping the station list and a full price-change history,
 and expose it through a read API that a future web app will use. Everything runs with docker-compose.
@@ -17,7 +17,7 @@ and expose it through a read API that a future web app will use. Everything runs
   `Point [lon,lat]` with `Name, brand, Status, Address, PostalCode, Region, Prices[{GasType, Price:"199.4¢"|null, IsAvailable}]`.
   GasType ∈ Régulier/Super/Diesel, 2–3 per station. **No station ID**. Address+PostalCode is unique; Name is not.
   Oddities: "Hub Régie" at 0,0; 1 empty Name; 22 empty brands; brand "Aucun" ×19. `excel_url` names a dated xlsx copy that stays
-  online about an hour; it is used to backfill missed versions (added later, see the README's "Backfill").
+  online about an hour; it is used to backfill missed versions (added later, see "Backfill" in docs/ingestion.md).
 - **Endpoint**: Azure Blob behind Azure Front Door, `max-age=60`, always `Content-Encoding: gzip` (~127 KB → ~2 MB).
   ETag/Last-Modified are supported (304 responses). A query string doesn't bypass the cache.
 - **Timing (30-min watch)**: generated at **:00:01, :05:01, … UTC**. It shows up through the CDN **43–92 s** later.

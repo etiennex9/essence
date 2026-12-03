@@ -7,9 +7,9 @@ The Android app: a .NET MAUI Blazor Hybrid app that hosts `Essence.UI`, the same
 - three home-screen widgets: Best near where you are (or a place you choose), your favorite stations' prices, and Best on
   a route you drive often, which can follow where you are ([below](#widgets-that-follow-where-you-are));
 - API calls through .NET's `HttpClient`, so no CORS entry is needed, each saying which build asks
-  (`Essence-Android/<version name> (<version code>)`, see [API compatibility](../../README.md#api-compatibility)), and
+  (`Essence-Android/<version name> (<version code>)`, see [API compatibility](../../docs/api.md#api-compatibility)), and
   to the Essence server only, the installation's random id (`Essence-Install`, `Services/InstallId.cs`), by which the
-  server counts installations per version ([Usage](../../README.md#usage));
+  server counts installations per version ([Usage](../../docs/usage.md));
 - price alerts: a notification when the price near a place comes down to yours, or when prices there start going up at
   an unusual time ([below](#price-alerts));
 - updates from the GitHub releases of the repository that built it, which it downloads and installs itself
@@ -19,7 +19,7 @@ The Android app: a .NET MAUI Blazor Hybrid app that hosts `Essence.UI`, the same
 
 The first launch asks for the server: a website's address, such as `<your domain>`, whose API the app finds under `api/`,
 or at that address itself for an API on its own, as in development. A release build fills in the one it was built with,
-if any ([ESSENCE_DEFAULT_SERVER](../../README.md#android-app-releases) secret), and accepts `https://` only. To change it later:
+if any ([ESSENCE_DEFAULT_SERVER](../../docs/versions.md#android-app-releases) secret), and accepts `https://` only. To change it later:
 **Settings → App → Server**. Favorites and the comparison are kept per server, since a station's id is its row in that
 server's database; cars, places and the fuel are the driver's and follow along.
 
@@ -88,10 +88,10 @@ io.github.etiennex9.essence android.permission.ACCESS_BACKGROUND_LOCATION` switc
 ## Corrected hours and OpenStreetMap
 
 Hours the user corrects in a station's details are kept with the favorites, per server (`essence.hours`), so the widgets
-go by them too and send them as `ignoreHours` ([README → Opening hours](../../README.md#opening-hours)). To send a
+go by them too and send them as `ignoreHours` ([Opening hours](../../docs/opening-hours.md#corrections-on-the-device)). To send a
 correction to OpenStreetMap as well, the user links their own account (Settings → App, or the hours editor) with the server's
-OpenStreetMap application, which `/client-config` names ([README → Deploy → OpenStreetMap
-edits](../../README.md#openstreetmap-edits)): register `essence://osm-auth` among its redirect URIs. The sign-in opens in
+OpenStreetMap application, which `/client-config` names ([OpenStreetMap
+edits](../../docs/openstreetmap-edits.md)): register `essence://osm-auth` among its redirect URIs. The sign-in opens in
 a Custom Tab (MAUI's `WebAuthenticator`, `Services/MauiOsm.cs`), and OpenStreetMap's answer comes back to
 `essence://osm-auth`, which only `OsmAuthCallbackActivity` takes: the widgets' links (`essence://open/…`) go to
 `MainActivity` by name, and `DeepLinks` never reads the sign-in's. The token is kept in MAUI's `SecureStorage` (Android's
@@ -147,8 +147,8 @@ adb shell cmd jobscheduler run -f io.github.etiennex9.essence 1045701
 
 ## Updates
 
-A release build looks for a newer build in its repository's latest GitHub release ([README → Android app
-releases](../../README.md#android-app-releases)): when it starts, when it comes back, and from a background job, at most
+A release build looks for a newer build in its repository's latest GitHub release ([Android app
+releases](../../docs/versions.md#android-app-releases)): when it starts, when it comes back, and from a background job, at most
 every 12 hours, and each time Settings opens, at most every minute (`Services/AppUpdateCheck.cs`). Settings → About says it's looking,
 then that the app is up to date, or that it couldn't look, with Retry. Once one is found, Settings says so above its
 tabs, and its button becomes an *Update* pill, and the app installs it itself (`Platforms/Android/Updates`):
@@ -224,7 +224,7 @@ which then needs the Android SDK and a JDK 17 (Android Studio brings both; the b
 `JAVA_HOME`, or `-p:AndroidSdkDirectory=` and `-p:JavaSdkDirectory=`). The workflow installs the SDK's parts the project
 needs with `-t:InstallAndroidDependencies` ([android.yml](../../.github/workflows/android.yml)), which works locally too.
 
-Run the back end in Docker ([Run it](../../README.md#run-it)), connect the phone with USB or wireless debugging (`adb devices`
+Run the back end in Docker ([Run it](../../docs/run-it.md)), connect the phone with USB or wireless debugging (`adb devices`
 lists it), forward the API's port to it, and build and start the app:
 
 ```bash
@@ -253,7 +253,7 @@ Pull requests that touch it, `Essence.UI` or `Essence.Contracts` get an APK in t
 
 ## A signed release, locally
 
-The Android workflow makes the releases ([README → Versions → Android app releases](../../README.md#android-app-releases)).
+The Android workflow makes the releases ([Android app releases](../../docs/versions.md#android-app-releases)).
 To build one by hand, with the release's notes and the upload key:
 
 ```bash
