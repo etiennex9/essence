@@ -2,7 +2,7 @@
 # Publish run that succeeded on main (for a push, or started by hand), the app is built if its inputs changed since the
 # latest release, other than through pull requests labelled "web only" (.github/scripts/select-android.sh); started by hand
 # on main, it's always built. Then it's released on GitHub: a signed APK on a release of its own, tagged
-# android-<version name>, where installed apps look for it (README → Versions → Android app releases).
+# android-<version name>, where installed apps look for it (docs/versions.md → Android app releases).
 name: Android
 
 on:
@@ -215,10 +215,10 @@ jobs:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          [ -n "$ANDROID_KEYSTORE_PASSWORD" ] || { echo "::error::ANDROID_KEYSTORE_BASE64 is set but ANDROID_KEYSTORE_PASSWORD isn't (README → Versions)."; exit 1; }
+          [ -n "$ANDROID_KEYSTORE_PASSWORD" ] || { echo "::error::ANDROID_KEYSTORE_BASE64 is set but ANDROID_KEYSTORE_PASSWORD isn't (docs/versions.md → Android app releases)."; exit 1; }
           base64 --decode --ignore-garbage <<<"$KEYSTORE" > "$RUNNER_TEMP/essence-upload.jks"
       - if: env.HAS_KEY != 'true'
-        run: echo "::notice::No ANDROID_KEYSTORE_BASE64 secret, so the APK is signed with a debug key and kept as this run's artifact, not released (README → Versions)."
+        run: echo "::notice::No ANDROID_KEYSTORE_BASE64 secret, so the APK is signed with a debug key and kept as this run's artifact, not released (docs/versions.md → Android app releases)."
       # The password goes by environment variable (env:NAME), not on the command line. The server is the
       # ESSENCE_DEFAULT_SERVER secret, not in the source, so that a fork's app doesn't start on this one's server (without it,
       # the first launch's server screen is empty), and a secret so that the public log masks it. Quoted, the semicolon in
@@ -307,7 +307,7 @@ jobs:
 
   # Puts the APK on a GitHub Release of its own, marked latest, which the app's update check reads: its tag is
   # android-<version name>, at the commit it was built from. A day built twice has two releases. The tag is pushed with
-  # the deploy key in the RELEASE_DEPLOY_KEY secret, as Publish's tag job pushes the day tags (README → Versions), since
+  # the deploy key in the RELEASE_DEPLOY_KEY secret, as Publish's tag job pushes the day tags (docs/versions.md), since
   # GitHub refuses the workflow's own token a tag at some commits that changed a workflow file; without the key, or when
   # that push fails, with the token. It never moves a tag or replaces an APK. Run again after it failed halfway, it
   # finishes the release, unless a newer build was released meanwhile: to recover, prefer Actions → Android → Run

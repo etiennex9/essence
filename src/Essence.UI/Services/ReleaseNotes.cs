@@ -4,7 +4,7 @@ using Essence.Contracts;
 namespace Essence.UI.Services;
 
 /// <summary>
-/// Where the release notes come from: release.json and the changelog-{month}.json files it lists (README → Versions).
+/// Where the release notes come from: release.json and the changelog-{month}.json files it lists (docs/versions.md).
 /// <see cref="ApiError.NotFound"/> means the build has none: a development version.
 /// </summary>
 public interface IReleaseNotesSource

@@ -40,7 +40,7 @@ public static class StationEndpoints
     internal const string IgnoreHoursDescription =
         "Ids of stations whose hours the device corrected, separated by commas (at most 50): never left out for their hours.";
 
-    /// <summary>Where every answer puts a station (README → Position corrections).</summary>
+    /// <summary>Where every answer puts a station (docs/position-corrections.md).</summary>
     internal const string PositionDescription =
         "A station's `latitude` and `longitude` are where it is: the Régie's point, or a reviewed correction's when the Régie's "
         + "is known to be off (`/stations/positions`); distances are from there.";

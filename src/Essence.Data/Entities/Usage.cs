@@ -3,7 +3,7 @@ namespace Essence.Data.Entities;
 /// <summary>
 /// An Android installation that called the API on a day (<c>usage_android</c>), with the build it ran: one row per day,
 /// installation and version code, written by the API (its <c>essence_usage</c> role) and read by the usage dashboard
-/// (README → Usage). An installation that updated during the day has a row for each build.
+/// (docs/usage.md). An installation that updated during the day has a row for each build.
 /// </summary>
 public sealed class AndroidUsage
 {

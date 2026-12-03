@@ -5,8 +5,8 @@ namespace Essence.Migrator;
 
 /// <summary>
 /// Creates (or updates the password of) the application roles and grants them their privileges: the ingest's writer, the
-/// API's reader, and with a password for it, the API's usage role, which writes the usage counts and nothing else (README →
-/// Usage). Runs after migrations so that "ALL TABLES" includes every table. Idempotent.
+/// API's reader, and with a password for it, the API's usage role, which writes the usage counts and nothing else
+/// (docs/usage.md). Runs after migrations so that "ALL TABLES" includes every table. Idempotent.
 /// </summary>
 internal static class RoleProvisioner
 {

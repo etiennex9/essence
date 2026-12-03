@@ -29,12 +29,12 @@ public sealed record KnownRelease(
     long VersionCode, string Version, string Url, string? ApkUrl = null, long? ApkSize = null, string? ApkSha256 = null);
 
 /// <summary>
-/// Looks for a newer build of the app among the GitHub releases of the repository it was built from (README → Versions): the
-/// latest release's APK is <c>essence-{versionCode}.apk</c>, a higher number than this build's is newer, and its tag gives
-/// the version name shown (<see cref="AppRelease.VersionOfTag"/>). Checked at start, when the app comes back and from the
-/// background job (<see cref="Updates.AppUpdateJob"/>), at most every <see cref="Interval"/>, and each time Settings opens, at
-/// most every <see cref="AskedInterval"/>; found, it shows in Settings and on its button (IAppHost.NewerRelease), and
-/// <see cref="Updates.AppUpdater"/> installs it.
+/// Looks for a newer build of the app among the GitHub releases of the repository it was built from (docs/versions.md →
+/// Android app releases): the latest release's APK is <c>essence-{versionCode}.apk</c>, a higher number than this build's
+/// is newer, and its tag gives the version name shown (<see cref="AppRelease.VersionOfTag"/>). Checked at start, when the
+/// app comes back and from the background job (<see cref="Updates.AppUpdateJob"/>), at most every <see cref="Interval"/>,
+/// and each time Settings opens, at most every <see cref="AskedInterval"/>; found, it shows in Settings and on its button
+/// (IAppHost.NewerRelease), and <see cref="Updates.AppUpdater"/> installs it.
 /// </summary>
 public sealed class AppUpdateCheck(BuildInfo build, ServerSettings servers, TimeProvider time)
 {

@@ -17,7 +17,7 @@ public sealed record AreaPattern(
     int Weeks,
     StationSet Followers);
 
-/// <summary>Finds an area's usual daily and weekly moves from its history (docs/PLAN-price-trends.md).</summary>
+/// <summary>Finds an area's usual daily and weekly moves from its history (docs/plans/PLAN-price-trends.md).</summary>
 public static class PricePattern
 {
     /// <summary>

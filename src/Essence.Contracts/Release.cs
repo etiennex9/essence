@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Essence.Contracts;
 
 // The release notes the web app serves under release/: written at build time by tools/Essence.Release from git history,
-// read by Essence.UI's Settings (its About tab). README → Versions has the whole picture.
+// read by Essence.UI's Settings (its About tab). docs/versions.md has the whole picture.
 
 /// <summary>release.json: the version the app was built at and the months its changelog spans.</summary>
 /// <param name="Version">

@@ -39,7 +39,7 @@ public sealed record ServerProbe(Uri? ApiBase, ServerProbeError Error);
 
 /// <summary>
 /// The server address the Android app asks for at first launch. People type a website's address (<c>example.com</c>); the
-/// app talks to its API, under <c>api/</c> (README → Deploy), or straight to an API's own root in development.
+/// app talks to its API, under <c>api/</c> (docs/deployment.md), or straight to an API's own root in development.
 /// </summary>
 public static class ServerAddress
 {

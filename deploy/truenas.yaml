@@ -8,19 +8,19 @@
 #       start in a folder that inherits NFSv4 ACLs (the Apps preset).
 #     - data: owned by 1654:1654 (ingest), which creates the archive and hours subfolders in it. NFSv4 ACLs are fine here.
 #       To add an hours source without a new image, put its plugin spec (a .json file) in its hours-plugins folder and
-#       restart the app (README → Opening hours; src/Essence.Ingest/Hours/Plugins/README.md).
+#       restart the app (docs/opening-hours.md; src/Essence.Ingest/Hours/Plugins/README.md).
 #   - 30180, if that port is taken. Point the reverse proxy for <your domain> at http://<NAS address>:30180:
 #     it serves the map and, under /api/, the API.
-# And create the essence-db network once, which a Grafana app joins to read the usage counts (README → Usage): in System
+# And create the essence-db network once, which a Grafana app joins to read the usage counts (docs/usage.md): in System
 # → Shell, `sudo docker network create essence-db`. The app doesn't start without it; to do without, remove postgres's
 # networks and the networks at the end.
 #
 # The images come from the GitHub Container Registry, published by .github/workflows/publish.yml on every push to main.
 # TrueNAS offers Update once a day when one changed. To roll out each push within about 10 minutes instead, run
-# deploy/truenas-autodeploy.py from a cron job (README → Deploy).
+# deploy/truenas-autodeploy.py from a cron job (docs/deployment.md).
 #
 # To be alerted when the feed or an hours source keeps failing, point an Uptime Kuma monitor (TrueNAS's apps catalog) at
-# http://<NAS address>:30180/api/health/sources (README → Deploy → Alerts).
+# http://<NAS address>:30180/api/health/sources (docs/alerts.md).
 #
 # Routing and the address search keep their data in the named volumes at the end, which Docker creates (in the apps
 # pool's ix-apps dataset) and which they fill themselves: rebuildable caches, deleted with the app.
@@ -47,7 +47,7 @@ services:
       retries: 20
     networks:
       default:
-      # Shared with a Grafana app (README → Usage), which reads the database there as essence-postgres:5432. Neither app
+      # Shared with a Grafana app (docs/usage.md), which reads the database there as essence-postgres:5432. Neither app
       # owns it, so either stops without taking it away from the other; no port is published.
       essence-db:
         aliases: [essence-postgres]
@@ -63,7 +63,7 @@ services:
       ConnectionStrings__Admin: Host=postgres;Database=essence;Username=essence_admin;Password=CHANGE_ME_ADMIN_PASSWORD;GSS Encryption Mode=Disable
       Roles__WriterPassword: CHANGE_ME_WRITER_PASSWORD
       Roles__ReaderPassword: CHANGE_ME_READER_PASSWORD
-      # The api's role for the usage counts (README → Usage), which writes them and nothing else. Empty: none.
+      # The api's role for the usage counts (docs/usage.md), which writes them and nothing else. Empty: none.
       Roles__UsagePassword: CHANGE_ME_USAGE_PASSWORD
     depends_on:
       postgres:
@@ -77,8 +77,8 @@ services:
       TZ: UTC
       ConnectionStrings__Essence: Host=postgres;Database=essence;Username=essence_writer;Password=CHANGE_ME_WRITER_PASSWORD;GSS Encryption Mode=Disable
       Archive__Path: /data/archive
-      # The address search below, where the daily check of the stations' positions looks up their addresses (README →
-      # Position corrections); the stations it lists are at http://<NAS address>:30180/api/stations/positions.
+      # The address search below, where the daily check of the stations' positions looks up their addresses
+      # (docs/position-corrections.md); the stations it lists are at http://<NAS address>:30180/api/stations/positions.
       Positions__GeocodingUrl: http://geocoding:2322/
     volumes:
       - type: bind
@@ -99,10 +99,10 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       TZ: UTC
       ConnectionStrings__Essence: Host=postgres;Database=essence;Username=essence_reader;Password=CHANGE_ME_READER_PASSWORD;GSS Encryption Mode=Disable
-      # Who uses the apps (README → Usage): installations per version, and web visitors per day. Empty: nothing is counted.
+      # Who uses the apps (docs/usage.md): installations per version, and web visitors per day. Empty: nothing is counted.
       ConnectionStrings__Usage: Host=postgres;Database=essence;Username=essence_usage;Password=CHANGE_ME_USAGE_PASSWORD;GSS Encryption Mode=Disable
-      # Optional: the client id of the OpenStreetMap OAuth 2 application registered for <your domain> (README → Deploy →
-      # OpenStreetMap edits), so users can send their hours corrections to OpenStreetMap with their own account. Empty:
+      # Optional: the client id of the OpenStreetMap OAuth 2 application registered for <your domain>
+      # (docs/openstreetmap-edits.md), so users can send their hours corrections to OpenStreetMap with their own account. Empty:
       # the apps don't offer it.
       Osm__ClientId: ""
     depends_on:

@@ -7,7 +7,7 @@ namespace Essence.UI.App;
 
 /// <summary>
 /// Release notes bundled with the app: the release.json and changelog-{month}.json files that
-/// <c>tools/Essence.Release -- notes</c> writes (README → Versions). A build without them is a development version.
+/// <c>tools/Essence.Release -- notes</c> writes (docs/versions.md). A build without them is a development version.
 /// </summary>
 /// <param name="open">Opens a bundled file by name, or gives null when there's none.</param>
 public sealed class FileReleaseNotesSource(Func<string, CancellationToken, Task<Stream?>> open) : IReleaseNotesSource

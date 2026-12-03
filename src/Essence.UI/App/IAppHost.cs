@@ -9,7 +9,8 @@ public interface IAppHost
 {
     /// <summary>
     /// The build's version name, as its release is titled: <c>2026.11.07</c>, or <c>2026.11.07.2</c> for that day's second
-    /// release (README → Versions). Null for a build CI didn't version, whose Settings shows the release notes' day.
+    /// release (docs/versions.md → Android app releases). Null for a build CI didn't version, whose Settings shows the
+    /// release notes' day.
     /// </summary>
     string? VersionName { get; }
 

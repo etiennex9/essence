@@ -12,7 +12,7 @@ public static class PositionEndpoints
         group.MapGet("/positions", Positions)
             .WithSummary("Stations the Régie's feed puts in the wrong place: the corrections, and the stations to review")
             .WithDescription(
-                "`corrections` lists each reviewed correction of `curated-positions.json` (README → Position corrections): the "
+                "`corrections` lists each reviewed correction of `curated-positions.json` (docs/position-corrections.md): the "
                 + "station (`stationId`, `name`, `address`; null when no station has its `naturalKey` any more), where the Régie "
                 + "puts it now (`feed`), where the correction puts it (`corrected`), how far apart (`distanceM`), and its `state`: "
                 + "`applied` (every answer gives the corrected point), `expired` (the Régie's point moved more than 50 m since the "

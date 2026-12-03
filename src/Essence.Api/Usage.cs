@@ -33,7 +33,7 @@ public interface IUsageStore
 }
 
 /// <summary>
-/// Counts who uses the apps, from the requests the API gets (README → Usage): each Android installation by the id it sends
+/// Counts who uses the apps, from the requests the API gets (docs/usage.md): each Android installation by the id it sends
 /// (<c>Essence-Install</c>) and the build its User-Agent names, each browser on the web app by a hash of its address and
 /// User-Agent that changes every day. No location, no address and no path is kept, and nothing is counted for a request
 /// that isn't the apps'.

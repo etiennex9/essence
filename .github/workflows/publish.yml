@@ -1,7 +1,7 @@
 # Tests, then builds the images whose inputs changed (see .github/scripts/select-images.sh). Outside pull requests, pushes
 # them to ghcr.io/<owner>/essence-<app>, tagged sha-<commit>; on main, then moves latest to all of them together. On main,
 # it first dates the push with the day tags (vYYYY-MM-DD), and the web image carries the version and changelog they give
-# (README → Versions).
+# (docs/versions.md).
 name: Publish
 
 on:
@@ -65,7 +65,7 @@ jobs:
   # time main moved, whatever the commits' own dates or when this run started. Every run re-derives the log's last 100
   # moves, so one that was replaced while it waited is made up for by the next. The tags are this job's: don't create or
   # move them by hand, and a tag ruleset on v* would have to let GitHub Actions bypass it. Same condition as promote's.
-  # They're pushed with the deploy key in the RELEASE_DEPLOY_KEY secret (README → Versions): GitHub refuses this job's own
+  # They're pushed with the deploy key in the RELEASE_DEPLOY_KEY secret (docs/versions.md): GitHub refuses this job's own
   # token a tag at some commits that changed a workflow. Without the secret, or when that push fails, the token is used.
   # A tag pushed with the key starts no run: this workflow runs for pushes to main, not tags.
   tag:

@@ -25,7 +25,7 @@
   ],
   "uid": "essence-usage",
   "title": "Essence usage",
-  "description": "Who uses the Android app and the web app, from the API's usage counts (README → Usage). Days are Québec's.",
+  "description": "Who uses the Android app and the web app, from the API's usage counts (docs/usage.md). Days are Québec's.",
   "tags": [
     "essence"
   ],

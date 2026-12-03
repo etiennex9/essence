@@ -18,12 +18,14 @@
     <ApplicationTitle>Essence</ApplicationTitle>
     <!-- Permanent once the app is installed anywhere (and on Google Play): no domain in it. -->
     <ApplicationId>io.github.etiennex9.essence</ApplicationId>
-    <!-- CI sets both: the name from the day tag and the day's release number, the code from the time (README → Versions). -->
+    <!-- CI sets both: the name from the day tag and the day's release number, the code from the time (docs/versions.md →
+         Android app releases). -->
     <ApplicationDisplayVersion>0.0.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
   </PropertyGroup>
 
-  <!-- What CI passes in (README → Versions): none of it is in the source, so a fork starts with an empty server. -->
+  <!-- What CI passes in (docs/versions.md → Android app releases): none of it is in the source, so a fork starts with an
+       empty server. -->
   <PropertyGroup>
     <!-- Prefills the first launch's server screen. A debug build points at the local API through adb reverse. -->
     <EssenceDefaultServer Condition="'$(EssenceDefaultServer)' == '' and '$(Configuration)' == 'Debug'">http://localhost:8080/</EssenceDefaultServer>

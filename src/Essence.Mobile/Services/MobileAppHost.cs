@@ -34,7 +34,8 @@ public sealed class MobileAppHost : IAppHost
         _updater.Changed += OnChanged;
     }
 
-    // CI's builds have a version code above 1 (README → Versions); a local or pull request build has 1, and version 0.0.0.
+    // CI's builds have a version code above 1 (docs/versions.md → Android app releases); a local or pull request build has
+    // 1, and version 0.0.0.
     public string? VersionName { get; } =
         long.TryParse(AppInfo.Current.BuildString, NumberStyles.Integer, CultureInfo.InvariantCulture, out var code) && code > 1
             ? AppInfo.Current.VersionString

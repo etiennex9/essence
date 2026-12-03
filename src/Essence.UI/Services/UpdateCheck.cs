@@ -3,7 +3,7 @@ using Essence.Contracts;
 namespace Essence.UI.Services;
 
 /// <summary>
-/// Notices when a release other than the one this tab runs is deployed, by reading release.json again (README → Versions).
+/// Notices when a release other than the one this tab runs is deployed, by reading release.json again (docs/versions.md).
 /// While the page is in use, it only says so (<see cref="Available"/>, for the user to reload). It asks for the reload
 /// itself (<see cref="ReloadDue"/>) while the page is away, out of sight for <see cref="AwayAfter"/> or more, or just as it
 /// comes back from being away, and only right after a read that found the other release: one known from earlier may have

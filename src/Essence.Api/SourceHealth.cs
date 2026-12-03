@@ -31,8 +31,8 @@ public sealed record SourceHealthSettings(TimeSpan MaxImportAge, TimeSpan HoursS
 public sealed record FeedRuns(DateTimeOffset? LastSuccessAt, DateTimeOffset? LastAttemptAt, int FailuresSinceSuccess, string? LastError);
 
 /// <summary>
-/// <c>/health/sources</c>: whether each source the ingest reads is doing fine, for a monitor that alerts on a 503 (README →
-/// Alerts). The app decides when something's wrong, the monitor only sends it.
+/// <c>/health/sources</c>: whether each source the ingest reads is doing fine, for a monitor that alerts on a 503
+/// (docs/alerts.md). The app decides when something's wrong, the monitor only sends it.
 /// <list type="bullet">
 /// <item>The Régie's feed (<c>feed</c>) fails when its last successful import is older than <c>Health:MaxImportAgeMinutes</c>
 /// (15, about 3 of its versions in a row): <see cref="IngestHealthCheck"/>'s own rule.</item>
