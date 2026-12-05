@@ -20,19 +20,26 @@ internal static class WidgetViews
     private const int Rows = 5;
 
     /// <summary>
-    /// A station's row in widget_essence.xml: 3 dp above and below its two lines of text (15 and 13 sp, 37.5 dp together at
-    /// the default font size, measured), and 2 dp to spare. The text grows with the phone's font size: a launcher whose
-    /// cells are short (3 high is 190 dp on a Samsung with Microsoft Launcher) cut the second favorite when this was a
-    /// fixed 50.
+    /// A station's row in widget_essence.xml: its two lines of text (14 and 12 sp, 35 dp together at the default font size)
+    /// and 1 dp to spare. The rows share the height left (layout_weight), so the slack spreads between them rather than
+    /// under the last. The text grows with the phone's font size.
     /// </summary>
-    private static int RowDp(float fontScale) => (int)Math.Ceiling(6 + (37.5 * fontScale) + 2);
+    private static int RowDp(float fontScale) => (int)Math.Ceiling((35 * fontScale) + 1);
 
     /// <summary>
-    /// Around the rows: the widget's 12 dp padding, the header (20 dp of text at the default size) and 4 dp under it, the
-    /// footer (↻ is 36 dp; its two lines of 12 sp outgrow it at a large font size), and 4 dp to spare.
+    /// Around the rows: the widget's 5 dp padding above and below, the header (18 dp of text at the default size) and 2 dp
+    /// under it, and the footer: ↻ is 24 dp, and "Updated" outgrows it on two lines (11 sp, 15 dp each) when it has notes
+    /// about the location, or at a large font size. Sized so a widget two cells high (104 dp on a Pixel) fits one station, three
+    /// (164 dp) three, and a Samsung's (137 and 190 dp) two and three.
     /// </summary>
-    private static int ChromeDp(float fontScale) =>
-        (int)Math.Ceiling(24 + (20 * fontScale) + 4 + Math.Max(36, 32 * fontScale) + 4);
+    private static int ChromeDp(float fontScale, int footerLines = 1) =>
+        (int)Math.Ceiling(10 + (18 * fontScale) + 2 + Math.Max(24, 15 * fontScale * footerLines));
+
+    /// <summary>
+    /// Below this, layout/widget_compact.xml (the header and one station, no "Updated" line): a Pixel's one cell (104 dp) fits
+    /// the full layout at the default text size, not at 130 %.
+    /// </summary>
+    private static int FullMinDp(float fontScale, int footerLines) => ChromeDp(fontScale, footerLines) + RowDp(fontScale);
 
     /// <summary>The narrowest the widgets get (widget_*_info.xml's minResizeWidth).</summary>
     private const int MinWidthDp = 180;
@@ -50,21 +57,17 @@ internal static class WidgetViews
     /// <param name="options">The widget's size as the launcher last gave it (AppWidgetManager.GetAppWidgetOptions).</param>
     public static RemoteViews Build(Context context, WidgetKind kind, WidgetView view, bool locate, Bundle? options)
     {
-        if (view.Lines.Count <= 1)
-        {
-            return Build(context, kind, view, locate, rows: view.Lines.Count);
-        }
-
         var fontScale = context.Resources?.Configuration?.FontScale ?? 1f;
+        var footerLines = FooterLines(view);
 
-        // Android 12+: one layout per number of rows, and the launcher shows the largest that fits, as the widget is resized.
+        // Android 12+: one layout per size, and the launcher shows the largest that fits, as the widget is resized: the
+        // compact one (one cell high) whatever the height, then the full one with one row, two rows…
         if (OperatingSystem.IsAndroidVersionAtLeast(31))
         {
-            var sizes = new Dictionary<SizeF, RemoteViews>();
-            for (var rows = 1; rows <= view.Lines.Count; rows++)
+            var sizes = new Dictionary<SizeF, RemoteViews> { [new SizeF(MinWidthDp, 1)] = Compact(context, kind, view, locate) };
+            for (var rows = 1; rows <= Math.Max(1, view.Lines.Count); rows++)
             {
-                // One row whatever the height: the smallest layout is the one shown when none fits.
-                sizes[new SizeF(MinWidthDp, rows == 1 ? 1 : HeightFor(rows, fontScale))] = Build(context, kind, view, locate, rows);
+                sizes[new SizeF(MinWidthDp, HeightFor(rows, fontScale, footerLines))] = Build(context, kind, view, locate, rows);
             }
 
             return new RemoteViews(sizes);
@@ -72,14 +75,54 @@ internal static class WidgetViews
 
         // Before, the height the launcher gave, built again when it changes (EssenceWidget.OnAppWidgetOptionsChanged).
         var height = options?.GetInt(AppWidgetManager.OptionAppwidgetMaxHeight) ?? 0;
-        return Build(context, kind, view, locate, RowsThatFit(height, view.Lines.Count, fontScale));
+        return height > 0 && height < FullMinDp(fontScale, footerLines)
+            ? Compact(context, kind, view, locate)
+            : Build(context, kind, view, locate, RowsThatFit(height, view.Lines.Count, fontScale, footerLines));
+    }
+
+    /// <summary>
+    /// layout/widget_compact.xml, for a widget too short for the full layout: the header with ↻ in it, and the first station
+    /// (the cheapest favorite) or the message; no "Updated" line.
+    /// </summary>
+    private static RemoteViews Compact(Context context, WidgetKind kind, WidgetView view, bool locate)
+    {
+        var views = new RemoteViews(context.PackageName, Resource.Layout.widget_compact);
+        views.SetTextViewText(Resource.Id.title, view.Title);
+        views.SetTextViewText(Resource.Id.fuel, view.Fuel);
+        views.SetOnClickPendingIntent(Resource.Id.widget_root, Open(context, view.Tap));
+        views.SetOnClickPendingIntent(Resource.Id.refresh, locate ? Locate(context, kind) : Refresh(context, kind));
+        if (view.Lines.Count > 0)
+        {
+            SetRow(context, views, RowIds[0], view.Lines[0]);
+        }
+
+        views.SetViewVisibility(Resource.Id.message, view.Message is null ? ViewStates.Gone : ViewStates.Visible);
+        views.SetTextViewText(Resource.Id.message, view.Message ?? "");
+        return views;
+    }
+
+    private static void SetRow(Context context, RemoteViews views, (int Row, int Logo, int Monogram, int Name, int Detail, int Price) ids, WidgetLine line)
+    {
+        views.SetViewVisibility(ids.Row, ViewStates.Visible);
+        views.SetInt(ids.Logo, "setColorFilter", Color.ParseColor(line.Brand.Background).ToArgb());
+        views.SetTextViewText(ids.Monogram, line.Brand.Monogram);
+        views.SetTextColor(ids.Monogram, Color.ParseColor(line.Brand.Foreground));
+        views.SetTextViewText(ids.Name, line.Name);
+        views.SetTextViewText(ids.Detail, line.Detail);
+        views.SetTextViewText(ids.Price, line.Price);
+        views.SetContentDescription(ids.Row, $"{line.Name}, {line.Price}, {line.Detail}");
+        views.SetOnClickPendingIntent(ids.Row, Open(context, line.Tap));
     }
 
     /// <summary>How many rows fit whole in <paramref name="heightDp"/>: at least one, all of them when the height isn't known.</summary>
-    public static int RowsThatFit(int heightDp, int lines, float fontScale = 1f) =>
-        heightDp <= 0 ? lines : Math.Clamp((heightDp - ChromeDp(fontScale)) / RowDp(fontScale), 1, lines);
+    public static int RowsThatFit(int heightDp, int lines, float fontScale = 1f, int footerLines = 1) =>
+        heightDp <= 0 ? lines : Math.Clamp((heightDp - ChromeDp(fontScale, footerLines)) / RowDp(fontScale), 1, lines);
 
-    private static int HeightFor(int rows, float fontScale) => ChromeDp(fontScale) + (rows * RowDp(fontScale));
+    private static int HeightFor(int rows, float fontScale, int footerLines) =>
+        ChromeDp(fontScale, footerLines) + (rows * RowDp(fontScale));
+
+    /// <summary>"Updated 8:10 a.m." fits one line; with notes about the location ("· located at 7:55 · approximate"), two.</summary>
+    private static int FooterLines(WidgetView view) => view.Updated.Contains(" · ", StringComparison.Ordinal) ? 2 : 1;
 
     private static RemoteViews Build(Context context, WidgetKind kind, WidgetView view, bool locate, int rows)
     {
@@ -99,16 +142,7 @@ internal static class WidgetViews
                 continue;
             }
 
-            var line = view.Lines[i];
-            views.SetViewVisibility(ids.Row, ViewStates.Visible);
-            views.SetInt(ids.Logo, "setColorFilter", Color.ParseColor(line.Brand.Background).ToArgb());
-            views.SetTextViewText(ids.Monogram, line.Brand.Monogram);
-            views.SetTextColor(ids.Monogram, Color.ParseColor(line.Brand.Foreground));
-            views.SetTextViewText(ids.Name, line.Name);
-            views.SetTextViewText(ids.Detail, line.Detail);
-            views.SetTextViewText(ids.Price, line.Price);
-            views.SetContentDescription(ids.Row, $"{line.Name}, {line.Price}, {line.Detail}");
-            views.SetOnClickPendingIntent(ids.Row, Open(context, line.Tap));
+            SetRow(context, views, ids, view.Lines[i]);
         }
 
         views.SetViewVisibility(Resource.Id.message, view.Message is null ? ViewStates.Gone : ViewStates.Visible);
