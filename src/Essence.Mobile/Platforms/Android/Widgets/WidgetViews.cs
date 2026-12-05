@@ -19,11 +19,20 @@ internal static class WidgetViews
 {
     private const int Rows = 5;
 
-    /// <summary>A station's row in widget_essence.xml: its two lines of text and 6 dp above and below.</summary>
-    private const int RowDp = 50;
+    /// <summary>
+    /// A station's row in widget_essence.xml: 3 dp above and below its two lines of text (15 and 13 sp, 37.5 dp together at
+    /// the default font size, measured), and 2 dp to spare. The text grows with the phone's font size: a launcher whose
+    /// cells are short (3 high is 190 dp on a Samsung with Microsoft Launcher) cut the second favorite when this was a
+    /// fixed 50.
+    /// </summary>
+    private static int RowDp(float fontScale) => (int)Math.Ceiling(6 + (37.5 * fontScale) + 2);
 
-    /// <summary>Around the rows: the widget's padding, the header and the footer with ↻.</summary>
-    private const int ChromeDp = 84;
+    /// <summary>
+    /// Around the rows: the widget's 12 dp padding, the header (20 dp of text at the default size) and 4 dp under it, the
+    /// footer (↻ is 36 dp; its two lines of 12 sp outgrow it at a large font size), and 4 dp to spare.
+    /// </summary>
+    private static int ChromeDp(float fontScale) =>
+        (int)Math.Ceiling(24 + (20 * fontScale) + 4 + Math.Max(36, 32 * fontScale) + 4);
 
     /// <summary>The narrowest the widgets get (widget_*_info.xml's minResizeWidth).</summary>
     private const int MinWidthDp = 180;
@@ -46,6 +55,8 @@ internal static class WidgetViews
             return Build(context, kind, view, locate, rows: view.Lines.Count);
         }
 
+        var fontScale = context.Resources?.Configuration?.FontScale ?? 1f;
+
         // Android 12+: one layout per number of rows, and the launcher shows the largest that fits, as the widget is resized.
         if (OperatingSystem.IsAndroidVersionAtLeast(31))
         {
@@ -53,21 +64,22 @@ internal static class WidgetViews
             for (var rows = 1; rows <= view.Lines.Count; rows++)
             {
                 // One row whatever the height: the smallest layout is the one shown when none fits.
-                sizes[new SizeF(MinWidthDp, rows == 1 ? 1 : HeightFor(rows))] = Build(context, kind, view, locate, rows);
+                sizes[new SizeF(MinWidthDp, rows == 1 ? 1 : HeightFor(rows, fontScale))] = Build(context, kind, view, locate, rows);
             }
 
             return new RemoteViews(sizes);
         }
 
         // Before, the height the launcher gave, built again when it changes (EssenceWidget.OnAppWidgetOptionsChanged).
-        return Build(context, kind, view, locate, RowsThatFit(options?.GetInt(AppWidgetManager.OptionAppwidgetMaxHeight) ?? 0, view.Lines.Count));
+        var height = options?.GetInt(AppWidgetManager.OptionAppwidgetMaxHeight) ?? 0;
+        return Build(context, kind, view, locate, RowsThatFit(height, view.Lines.Count, fontScale));
     }
 
     /// <summary>How many rows fit whole in <paramref name="heightDp"/>: at least one, all of them when the height isn't known.</summary>
-    public static int RowsThatFit(int heightDp, int lines) =>
-        heightDp <= 0 ? lines : Math.Clamp((heightDp - ChromeDp) / RowDp, 1, lines);
+    public static int RowsThatFit(int heightDp, int lines, float fontScale = 1f) =>
+        heightDp <= 0 ? lines : Math.Clamp((heightDp - ChromeDp(fontScale)) / RowDp(fontScale), 1, lines);
 
-    private static int HeightFor(int rows) => ChromeDp + (rows * RowDp);
+    private static int HeightFor(int rows, float fontScale) => ChromeDp(fontScale) + (rows * RowDp(fontScale));
 
     private static RemoteViews Build(Context context, WidgetKind kind, WidgetView view, bool locate, int rows)
     {

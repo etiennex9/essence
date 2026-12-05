@@ -897,8 +897,12 @@
   <data name="AppTooOldLater" xml:space="preserve">
     <value>Plus tard</value>
   </data>
+  <data name="WidgetSaves" xml:space="preserve">
+    <value>{0} de moins</value>
+    <comment>A widget's saving, after the distance or detour ("4.5 km · Saves $4.05"): short enough for a widget's line.</comment>
+  </data>
   <data name="WidgetBestNear" xml:space="preserve">
-    <value>Meilleur choix près de {0}</value>
+    <value>Près de {0}</value>
   </data>
   <data name="WidgetRoute" xml:space="preserve">
     <value>{0} → {1}</value>
