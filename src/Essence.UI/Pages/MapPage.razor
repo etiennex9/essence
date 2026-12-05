@@ -117,7 +117,7 @@
     @if (Station is { } stationId)
     {
         <StationDetails @ref="_details" StationId="stationId" Fuel="@_fuel" UserLocation="_userLocation" DataAsOf="_dataAsOf" OnClose="CloseDetailsAsync"
-                        OnLoaded="OnStationLoadedAsync" EtaMinutes="EtaFromBest(stationId)" />
+                        OnLoaded="OnStationLoadedAsync" EtaMinutes="EtaFromBest(stationId)" RoadKm="RoadKmFromBest(stationId)" />
     }
     else if (View == FavoritesView)
     {
@@ -1768,6 +1768,16 @@
         View == BestView && Best.Shown is { } shown && shown.Id == id ? shown.EtaMin
         : View == TripView && Trips.Shown is { } stop && stop.Id == id ? stop.ToMin
         : null;
+
+    /// <summary>
+    /// How far by road Best near you said the station it shows on top is, when it ranks from where you are and had the roads;
+    /// null otherwise (a trip's distances are along the route, a pin's or the map centre's from there).
+    /// </summary>
+    private double? RoadKmFromBest(long id) =>
+        View == BestView && Best.Shown is { } shown && shown.Id == id && Best.Result?.ByRoad == true
+            && Best.Origin is { IsChosen: false }
+            ? shown.DistanceKm
+            : null;
 
     /// <summary>
     /// The details of the station Best near you or the trip shows on top: they open over the pane like a list's, but the map

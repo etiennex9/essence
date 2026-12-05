@@ -24,8 +24,11 @@ public sealed class WidgetFeeds(
     WidgetLocationAccess access = WidgetLocationAccess.WhileInUse,
     bool locationOn = true)
 {
-    /// <summary>The favorites widget's rows: more wouldn't fit a home screen.</summary>
-    public const int MaxFavorites = 5;
+    /// <summary>
+    /// The favorites the widget lists, cheapest first: on Android 12+ those that don't fit scroll; before, the first five that
+    /// fit show. More would be a lot of requests at each refresh.
+    /// </summary>
+    public const int MaxFavorites = 20;
 
     /// <summary>The favorites asked about at once.</summary>
     private const int Parallel = 4;
@@ -48,7 +51,7 @@ public sealed class WidgetFeeds(
     public async Task<WidgetView> BestNearAsync(WidgetPlaceRef origin, CancellationToken cancellationToken)
     {
         var (fuel, car, places) = await LoadAsync();
-        var title = origin.IsYou ? l["BestNearYou"] : l["WidgetBestNear", PlaceName(origin, places)];
+        var title = l["WidgetBestNear", origin.IsYou ? l["WidgetYou"] : PlaceName(origin, places)];
         const string tap = "/?view=best";
         if (await StartOfAsync(origin, places) is not { } start)
         {
@@ -69,9 +72,10 @@ public sealed class WidgetFeeds(
         var culture = CultureInfo.CurrentCulture;
         var saving = pick.Id == best.ReferenceId || pick.SavesDollars <= 0
             ? l["Closest"].Value
-            : l["Saves", Formatting.Money(pick.SavesDollars, culture)].Value;
+            : l["WidgetSaves", Formatting.Money(pick.SavesDollars, culture)].Value;
         var distance = l[best.ByRoad ? "DistanceByRoad" : "DistanceApprox", Formatting.Km(pick.DistanceKm, culture)];
-        var detail = WithHours($"{distance} · {saving}", ArrivalNote(Hours.HoursOf(pick.Id, pick.Hours), pick.Latitude, pick.Longitude, pick.EtaMin));
+        // The saving first: on a narrow widget the line's end is what's cut, and the amount is what matters.
+        var detail = WithHours(pick.Id == best.ReferenceId || pick.SavesDollars <= 0 ? $"{distance} · {saving}" : $"{saving} · {distance}", ArrivalNote(Hours.HoursOf(pick.Id, pick.Hours), pick.Latitude, pick.Longitude, pick.EtaMin));
         return View(title, fuel, [Line(pick.Id, pick.Brand, detail, pick.PriceCents, $"/?station={pick.Id}")], tap, start.Fix);
     }
 
@@ -88,8 +92,8 @@ public sealed class WidgetFeeds(
             return Problem(title, fuel, WidgetProblem.NoFavorites, tap);
         }
 
-        // The first ones starred, as many as could show if all have a price: asking for all of them would be a lot of requests.
-        var asked = favorites.Favorites.Take(MaxFavorites * 4).ToList();
+        // The first ones starred: asking for all of them would be a lot of requests.
+        var asked = favorites.Favorites.Take(MaxFavorites).ToList();
         var details = new ApiResult<StationDetail>[asked.Count];
         using var gate = new SemaphoreSlim(Parallel);
         await Task.WhenAll(asked.Select(async (station, i) =>
@@ -226,7 +230,7 @@ public sealed class WidgetFeeds(
             : l["DetourMinutesShort", Math.Round(pick.DetourMin)].Value;
         var detail = pick.Id == plan.ReferenceId || pick.SavesDollars <= 0
             ? where
-            : $"{where} · {l["Saves", Formatting.Money(pick.SavesDollars, culture)]}";
+            : $"{l["WidgetSaves", Formatting.Money(pick.SavesDollars, culture)]} · {where}";
         detail = WithHours(detail, ArrivalNote(Hours.HoursOf(pick.Id, pick.Hours), pick.Latitude, pick.Longitude, pick.ToMin));
         var line = TripLink(from, to, places, pick.Id);
         return View(title, fuel, [Line(pick.Id, pick.Brand, detail, pick.PriceCents, line)], line, start.Fix);

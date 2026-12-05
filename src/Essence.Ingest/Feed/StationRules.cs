@@ -26,6 +26,16 @@ internal static class StationRules
 {
     private const string NoBrand = "Aucun";
 
+    /// <summary>
+    /// The address as it shows: the Régie leaves a space before the town's comma ("251 Samson , Laval"), and only the town
+    /// when there's no street (", Kangiqsujuaq").
+    /// </summary>
+    public static string TidyAddress(string address)
+    {
+        var parts = address.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        return string.Join(", ", parts);
+    }
+
     /// <summary>Cleans up a station, or returns null (with a warning) when it can't be identified.</summary>
     public static FeedStation? Apply(RawStation raw, List<string> warnings)
     {
@@ -37,6 +47,7 @@ internal static class StationRules
             return null;
         }
 
+        // The key keeps the address as the Régie writes it: stations are known by it, and tidying it would make them new.
         var naturalKey = StationKey.Create(address, postalCode);
         var (latitude, longitude) = ValidCoordinates(raw.Latitude, raw.Longitude);
         var prices = new List<FeedPrice>(raw.Prices.Count);
@@ -72,7 +83,7 @@ internal static class StationRules
             NullIfEmpty(StationKey.CollapseWhitespace(raw.Name)),
             NormalizeBrand(raw.Brand),
             raw.Status is null ? null : StationKey.CollapseWhitespace(raw.Status),
-            address,
+            TidyAddress(address),
             postalCode,
             StationKey.CollapseWhitespace(raw.Region),
             latitude,

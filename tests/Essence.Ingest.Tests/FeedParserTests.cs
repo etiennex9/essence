@@ -153,6 +153,22 @@ public sealed class FeedParserTests
         Assert.NotEqual(key, StationKey.Create("230 av. Murdoch, Rouyn-Noranda", "J9X 1E8"));
     }
 
+    [Theory]
+    [InlineData("251 Samson , Laval", "251 Samson, Laval")]
+    [InlineData(", Kangiqsujuaq", "Kangiqsujuaq")]
+    [InlineData("3180 D'Oka, R.R. 4 , Sainte-Marthe-sur-le-Lac", "3180 D'Oka, R.R. 4, Sainte-Marthe-sur-le-Lac")]
+    public void Addresses_are_tidied_but_keep_their_key(string feed, string shown)
+    {
+        var json = TestFeeds.RawStation(
+            $$"""{ "Name": "A", "Status": "S", "Address": "{{feed}}", "PostalCode": "H0H 0H0", "Region": "R", "Prices": [] }""",
+            "[-73.5, 45.5]");
+
+        var station = Assert.Single(FeedParser.Parse(json).Stations);
+
+        Assert.Equal(shown, station.Address);
+        Assert.Equal(StationKey.Create(feed, "H0H 0H0"), station.NaturalKey);
+    }
+
     [Fact]
     public void Fold_removes_accents_and_lowercases()
     {

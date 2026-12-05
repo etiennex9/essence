@@ -63,7 +63,7 @@ public sealed class WidgetFeedsTests : IDisposable
         Assert.Equal("Best near Home", view.Title);
         Assert.Equal("Super", view.Fuel);
         var line = Assert.Single(view.Lines);
-        Assert.Equal(("Shell", "2.0 km · Saves $3.10", "166.9", "/?station=2"), (line.Name, line.Detail, line.Price, line.Tap));
+        Assert.Equal(("Shell", "Saves $3.10 · 2.0 km", "166.9", "/?station=2"), (line.Name, line.Detail, line.Price, line.Tap));
         Assert.Equal($"Updated {Formatting.TimeOfDay(_time.GetUtcNow(), _time.LocalTimeZone, CultureInfo.CurrentCulture)}", view.Updated);
     }
 
@@ -238,11 +238,11 @@ public sealed class WidgetFeedsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(20, 15, 8, "2.0 km · Saves $3.10 · Closes 9:30 p.m.")]
-    [InlineData(21, 25, 10, "2.0 km · Saves $3.10 · Closes 9:30 p.m.")]
-    [InlineData(21, 45, 8, "2.0 km · Saves $3.10 · Closed · opens 6:00 a.m.")]
-    [InlineData(15, 0, 8, "2.0 km · Saves $3.10")]
-    [InlineData(5, 50, 20, "2.0 km · Saves $3.10")]
+    [InlineData(20, 15, 8, "Saves $3.10 · 2.0 km · Closes 9:30 p.m.")]
+    [InlineData(21, 25, 10, "Saves $3.10 · 2.0 km · Closes 9:30 p.m.")]
+    [InlineData(21, 45, 8, "Saves $3.10 · 2.0 km · Closed · opens 6:00 a.m.")]
+    [InlineData(15, 0, 8, "Saves $3.10 · 2.0 km")]
+    [InlineData(5, 50, 20, "Saves $3.10 · 2.0 km")]
     public async Task Best_near_a_place_says_when_its_pick_closes_or_that_it_s_closed_when_you_get_there(
         int hour, int minute, double etaMinutes, string detail)
     {
@@ -258,10 +258,10 @@ public sealed class WidgetFeedsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("en-CA", 19, 30, 130, "No detour · Saves $1.26 · Closes 9:30 p.m.")]
-    [InlineData("fr-CA", 19, 30, 130, "Sans détour · Économie de 1,26 $ · Ferme à 21 h 30")]
-    [InlineData("en-CA", 5, 0, 90, "No detour · Saves $1.26")]
-    [InlineData("en-CA", 5, 0, 30, "No detour · Saves $1.26 · Closed · opens 6:00 a.m.")]
+    [InlineData("en-CA", 19, 30, 130, "Saves $1.26 · No detour · Closes 9:30 p.m.")]
+    [InlineData("fr-CA", 19, 30, 130, "1,26 $ de moins · Sans détour · Ferme à 21 h 30")]
+    [InlineData("en-CA", 5, 0, 90, "Saves $1.26 · No detour")]
+    [InlineData("en-CA", 5, 0, 30, "Saves $1.26 · No detour · Closed · opens 6:00 a.m.")]
     public async Task Best_on_a_frequent_route_counts_the_time_to_the_station(
         string culture, int hour, int minute, double toMinutes, string detail)
     {
@@ -310,8 +310,8 @@ public sealed class WidgetFeedsTests : IDisposable
         var best = await _feeds.BestNearAsync(new WidgetPlaceRef(PlaceKind.Home), TestContext.Current.CancellationToken);
         var trip = await _feeds.TripAsync(new WidgetPlaceRef(PlaceKind.Home), new WidgetPlaceRef(PlaceKind.Work), TestContext.Current.CancellationToken);
 
-        Assert.Equal("2.0 km · Saves $3.10 · Closes 9:30 p.m.", Plain(Assert.Single(best.Lines).Detail));
-        Assert.Equal("No detour · Saves $1.26 · Closes 9:30 p.m.", Plain(Assert.Single(trip.Lines).Detail));
+        Assert.Equal("Saves $3.10 · 2.0 km · Closes 9:30 p.m.", Plain(Assert.Single(best.Lines).Detail));
+        Assert.Equal("Saves $1.26 · No detour · Closes 9:30 p.m.", Plain(Assert.Single(trip.Lines).Detail));
     }
 
     [Fact]
@@ -359,10 +359,10 @@ public sealed class WidgetFeedsTests : IDisposable
     }
 
     [Fact]
-    public async Task At_most_five_favorites_show()
+    public async Task At_most_twenty_favorites_are_asked_about_and_listed()
     {
         var favorites = new FavoriteStations(_preferences);
-        for (var id = 1; id <= 8; id++)
+        for (var id = 1; id <= 25; id++)
         {
             await favorites.AddAsync(TestStations.Station(id));
             Answer($"/stations/{id}", Station(id, "165.0"));
@@ -370,7 +370,8 @@ public sealed class WidgetFeedsTests : IDisposable
 
         var view = await _feeds.FavoritesAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal([1L, 2L, 3L, 4L, 5L], view.Lines.Select(l => l.StationId));
+        Assert.Equal(Enumerable.Range(1, WidgetFeeds.MaxFavorites).Select(i => (long)i), view.Lines.Select(l => l.StationId));
+        Assert.Equal(WidgetFeeds.MaxFavorites, _http.Requests.Count);
     }
 
     [Fact]
@@ -416,7 +417,7 @@ public sealed class WidgetFeedsTests : IDisposable
         Assert.Equal("Home → Work", view.Title);
         var line = Assert.Single(view.Lines);
         // The tap opens this very trip: from Home, to Work, with this station on top, wherever the user is.
-        Assert.Equal(("Petro-Canada", "+4 min · Saves $1.26", "159.9", "/?to=work&from=home&pick=3"), (line.Name, line.Detail, line.Price, line.Tap));
+        Assert.Equal(("Petro-Canada", "Saves $1.26 · +4 min", "159.9", "/?to=work&from=home&pick=3"), (line.Name, line.Detail, line.Price, line.Tap));
         Assert.DoesNotContain("rangeKm", Assert.Single(_http.Requests).RequestUri!.Query);
     }
 
