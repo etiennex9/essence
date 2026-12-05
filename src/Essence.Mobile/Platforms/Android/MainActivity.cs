@@ -17,10 +17,14 @@ public class MainActivity : MauiAppCompatActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        // Back in another language than the WebView started in: the app restarts, before building the page.
+        WebViewLanguage.RestartIfChanged(this);
+
         var services = IPlatformApplication.Current!.Services;
         // No saved state: the app starts afresh, as a new browser tab, so what the last one kept (an open trip) is gone. With
-        // saved state, Android is restoring the app it stopped in the background, and the page picks up where it was.
-        if (savedInstanceState is null)
+        // saved state, Android is restoring the app it stopped in the background, and the page picks up where it was; so it
+        // does after the restart for a new language.
+        if (savedInstanceState is null && Intent?.GetBooleanExtra(WebViewLanguage.RestartedExtra, false) != true)
         {
             services.GetRequiredService<NativeSessionStore>().Clear();
         }
