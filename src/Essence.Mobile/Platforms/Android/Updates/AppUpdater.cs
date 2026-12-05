@@ -85,6 +85,8 @@ public sealed class AppUpdater
 
     private static string Folder => Path.Combine(FileSystem.CacheDirectory, "updates");
 
+    private static string ApkPath(long versionCode) => Path.Combine(Folder, $"essence-{versionCode.ToString(CultureInfo.InvariantCulture)}.apk");
+
     /// <summary>
     /// Settings' Install: downloads on any network if it must, then installs, which closes the app. Says Installing at once,
     /// which also takes the button away: checking an APK already downloaded takes a few seconds, and a second tap would
@@ -110,6 +112,14 @@ public sealed class AppUpdater
     /// install failed, which is worth another try soon.
     /// </summary>
     public Task<bool> RunInBackgroundAsync(CancellationToken cancellationToken) => RunAsync(interactive: false, cancellationToken);
+
+    /// <summary>
+    /// Whether <see cref="RunInBackgroundAsync"/> has something to do with the update found: download it, or install it
+    /// without asking. One that would have to ask waits for Install, downloaded.
+    /// </summary>
+    public bool HasBackgroundWork(Context context) =>
+        State is { Stage: AppInstallStage.Ready } && _check.Pending is { } release
+        && (CanInstallQuietly(context, release.VersionCode) || !File.Exists(ApkPath(release.VersionCode)));
 
     /// <summary>Deletes the APKs of builds no newer than this one (installed since), and downloads left halfway.</summary>
     public void CleanUp()
@@ -189,7 +199,7 @@ public sealed class AppUpdater
     private async Task<string> DownloadAsync(KnownRelease release, string url, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Folder);
-        var path = Path.Combine(Folder, $"essence-{release.VersionCode.ToString(CultureInfo.InvariantCulture)}.apk");
+        var path = ApkPath(release.VersionCode);
         if (File.Exists(path) && await MatchesAsync(path, release, cancellationToken))
         {
             return path;
@@ -392,7 +402,14 @@ public sealed class AppUpdater
                 break;
 
             case PackageInstallStatus.FailureAborted:
-                // Cancel, or Back, on Android's question.
+                // Cancel, or Back, on Android's question, or Play Protect's Don't install on one it hasn't seen: not asked
+                // again every hour from the background, but at Install.
+                if (!interactive)
+                {
+                    AndroidLog.Info(LogTag, $"Build {versionCode} not installed: declined");
+                    Preferences.Default.Set(NeedsTapKey, versionCode);
+                }
+
                 Set(null);
                 break;
 
@@ -452,7 +469,7 @@ public sealed class AppUpdater
     {
         try
         {
-            File.Delete(Path.Combine(Folder, $"essence-{versionCode.ToString(CultureInfo.InvariantCulture)}.apk"));
+            File.Delete(ApkPath(versionCode));
         }
         catch (IOException)
         {

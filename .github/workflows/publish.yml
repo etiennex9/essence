@@ -132,6 +132,8 @@ jobs:
         with:
           context: .
           build-contexts: ${{ matrix.app == 'web' && format('release={0}/release', runner.temp) || '' }}
+          # The API offers the Android app's releases of the repository it's built from (src/Essence.Api/AndroidReleases.cs).
+          build-args: ${{ matrix.app == 'api' && format('ESSENCE_REPOSITORY={0}', github.repository) || '' }}
           file: src/${{ matrix.project }}/Dockerfile
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}

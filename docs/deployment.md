@@ -16,7 +16,11 @@ its Dockerfile: the projects it copies (its own and those it references) and the
 workflow, its script or `.dockerignore`, builds all six. The web image is also built along with any other, and when a
 changelog entry changed: it carries the release's version and changelog ([Versions](versions.md)). Pull requests build the
 images they affect, without pushing. The Android app has a workflow of its own, which runs after this one
-([Android app releases](versions.md#android-app-releases)).
+([Android app releases](versions.md#android-app-releases)). The api image is built knowing its repository
+(`ESSENCE_REPOSITORY`), whose Android releases it then reads from GitHub every 5 minutes for the installed apps
+([Updates through the server](../src/Essence.Mobile/README.md#updates-through-the-server)); `AndroidUpdates__Repository`
+overrides it (empty turns it off), and `AndroidUpdates__HoldMinutes` (10) is how long a release is out before the apps are
+offered it.
 
 [deploy/truenas.yaml](../deploy/truenas.yaml) runs those images on TrueNAS (Apps → Discover Apps → ⋮ → Install via YAML).
 Only the web container publishes a port; a reverse proxy in front of it serves the whole app, API included, at one HTTPS address.

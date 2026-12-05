@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Essence.Contracts;
 
 public sealed record PagedList<T>(IReadOnlyList<T> Items, int Page, int PageSize, int Total);
@@ -490,6 +492,30 @@ public sealed record IngestSourceHealth(
 /// <param name="OsmAuthUrl">Where that application signs in and gets its token: <c>https://www.openstreetmap.org</c>, or OpenStreetMap's development server.</param>
 /// <param name="OsmApiUrl">Where edits go: <c>https://api.openstreetmap.org</c>, or the development server's.</param>
 public sealed record ClientConfig(string? OsmClientId, string OsmAuthUrl, string OsmApiUrl);
+
+/// <summary>
+/// The Android app's release this server offers (<c>/app-updates/android</c>): one of GitHub's releases, in GitHub's own
+/// names, with only what the app reads, so that the app reads it as it reads GitHub's <c>releases/latest</c>.
+/// </summary>
+/// <param name="TagName"><c>android-2026.12.05</c>: the version name, after <c>android-</c>.</param>
+/// <param name="HtmlUrl">The release's page.</param>
+/// <param name="PublishedAt">When it was published on GitHub.</param>
+/// <param name="Assets">Its APK alone, <c>essence-{version code}.apk</c>.</param>
+public sealed record AndroidRelease(
+    [property: JsonPropertyName("tag_name")] string TagName,
+    [property: JsonPropertyName("html_url")] string HtmlUrl,
+    [property: JsonPropertyName("published_at")] DateTimeOffset PublishedAt,
+    [property: JsonPropertyName("assets")] IReadOnlyList<AndroidReleaseAsset> Assets);
+
+/// <summary>A release's APK, as GitHub lists it.</summary>
+/// <param name="BrowserDownloadUrl">Where it's downloaded from: GitHub's, never this server.</param>
+/// <param name="Size">In bytes.</param>
+/// <param name="Digest">GitHub's <c>sha256:&lt;hex&gt;</c> of the file; null for a file uploaded before GitHub gave them.</param>
+public sealed record AndroidReleaseAsset(
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("browser_download_url")] string BrowserDownloadUrl,
+    [property: JsonPropertyName("size")] long Size,
+    [property: JsonPropertyName("digest")] string? Digest);
 
 /// <summary>
 /// Where the Régie's feed puts stations in the wrong place (<c>/stations/positions</c>): the reviewed corrections and what
