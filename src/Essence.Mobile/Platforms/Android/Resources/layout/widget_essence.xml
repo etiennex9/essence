@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Every Essence widget (Widgets/WidgetViews.cs): a header, up to five stations (one for Best near and Best on the way), or a
-     message, and when it was updated with a refresh button. Five fixed rows: RemoteViews can't add views. -->
+     message, and when it was updated with a refresh button. Five fixed rows: RemoteViews can't add views; when the favorites
+     don't all fit, a list of them scrolls in their place. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -409,6 +410,21 @@
             android:textSize="14sp"
             android:text="…" />
     </LinearLayout>
+
+    <!-- In place of the rows when the favorites don't all fit (Android 12+): the same rows (widget_row.xml), scrolling. The
+         edges fade, so a row cut by the footer reads as more to scroll to. -->
+    <ListView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="2dp"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbarStyle="outsideOverlay"
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="16dp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="match_parent"

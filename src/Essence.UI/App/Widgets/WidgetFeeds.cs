@@ -24,8 +24,11 @@ public sealed class WidgetFeeds(
     WidgetLocationAccess access = WidgetLocationAccess.WhileInUse,
     bool locationOn = true)
 {
-    /// <summary>The favorites widget's rows: more wouldn't fit a home screen.</summary>
-    public const int MaxFavorites = 5;
+    /// <summary>
+    /// The favorites the widget lists, cheapest first: on Android 12+ those that don't fit scroll; before, the first five that
+    /// fit show. More would be a lot of requests at each refresh.
+    /// </summary>
+    public const int MaxFavorites = 20;
 
     /// <summary>The favorites asked about at once.</summary>
     private const int Parallel = 4;
@@ -89,8 +92,8 @@ public sealed class WidgetFeeds(
             return Problem(title, fuel, WidgetProblem.NoFavorites, tap);
         }
 
-        // The first ones starred, as many as could show if all have a price: asking for all of them would be a lot of requests.
-        var asked = favorites.Favorites.Take(MaxFavorites * 4).ToList();
+        // The first ones starred: asking for all of them would be a lot of requests.
+        var asked = favorites.Favorites.Take(MaxFavorites).ToList();
         var details = new ApiResult<StationDetail>[asked.Count];
         using var gate = new SemaphoreSlim(Parallel);
         await Task.WhenAll(asked.Select(async (station, i) =>

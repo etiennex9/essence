@@ -359,10 +359,10 @@ public sealed class WidgetFeedsTests : IDisposable
     }
 
     [Fact]
-    public async Task At_most_five_favorites_show()
+    public async Task At_most_twenty_favorites_are_asked_about_and_listed()
     {
         var favorites = new FavoriteStations(_preferences);
-        for (var id = 1; id <= 8; id++)
+        for (var id = 1; id <= 25; id++)
         {
             await favorites.AddAsync(TestStations.Station(id));
             Answer($"/stations/{id}", Station(id, "165.0"));
@@ -370,7 +370,8 @@ public sealed class WidgetFeedsTests : IDisposable
 
         var view = await _feeds.FavoritesAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal([1L, 2L, 3L, 4L, 5L], view.Lines.Select(l => l.StationId));
+        Assert.Equal(Enumerable.Range(1, WidgetFeeds.MaxFavorites).Select(i => (long)i), view.Lines.Select(l => l.StationId));
+        Assert.Equal(WidgetFeeds.MaxFavorites, _http.Requests.Count);
     }
 
     [Fact]

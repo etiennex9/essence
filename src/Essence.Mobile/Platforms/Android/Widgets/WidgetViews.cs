@@ -5,6 +5,7 @@ using Android.OS;
 using SizeF = Android.Util.SizeF;
 using Android.Views;
 using Android.Widget;
+using System.Runtime.Versioning;
 using Essence.Mobile.Services;
 using Essence.UI.App.Widgets;
 using Color = Android.Graphics.Color;
@@ -12,8 +13,9 @@ using Color = Android.Graphics.Color;
 namespace Essence.Mobile.Widgets;
 
 /// <summary>
-/// A widget's views (layout/widget_essence.xml) from what <see cref="WidgetFeeds"/> answered, with only the stations that fit
-/// whole in the widget's height: a smaller widget leaves out the last ones (the dearest favorites) rather than cut one.
+/// A widget's views (layout/widget_essence.xml) from what <see cref="WidgetFeeds"/> answered: its fixed rows when all the
+/// stations fit whole in the widget's height; on Android 12+, a smaller widget lists them all, scrolling, in the rows' place
+/// (before, it leaves out the last ones, the dearest favorites, rather than cut one).
 /// </summary>
 internal static class WidgetViews
 {
@@ -44,6 +46,10 @@ internal static class WidgetViews
     /// <summary>The narrowest the widgets get (widget_*_info.xml's minResizeWidth).</summary>
     private const int MinWidthDp = 180;
 
+    /// <summary>layout/widget_row.xml, a station in the scrolling list.</summary>
+    private static readonly (int Row, int Logo, int Monogram, int Name, int Detail, int Price) ListRowIds =
+        (Resource.Id.row, Resource.Id.row_logo, Resource.Id.row_monogram, Resource.Id.row_name, Resource.Id.row_detail, Resource.Id.row_price);
+
     private static readonly (int Row, int Logo, int Monogram, int Name, int Detail, int Price)[] RowIds =
     [
         (Resource.Id.row0, Resource.Id.row0_logo, Resource.Id.row0_monogram, Resource.Id.row0_name, Resource.Id.row0_detail, Resource.Id.row0_price),
@@ -61,13 +67,20 @@ internal static class WidgetViews
         var footerLines = FooterLines(view);
 
         // Android 12+: one layout per size, and the launcher shows the largest that fits, as the widget is resized: the
-        // compact one (one cell high) whatever the height, then the full one with one row, two rows…
+        // compact one whatever the height; from one row's height, the stations scrolling when they're more than one; and from
+        // the height where all the rows fit whole, the fixed rows (more stations than rows scroll at any height).
         if (OperatingSystem.IsAndroidVersionAtLeast(31))
         {
+            var lines = view.Lines.Count;
             var sizes = new Dictionary<SizeF, RemoteViews> { [new SizeF(MinWidthDp, 1)] = Compact(context, kind, view, locate) };
-            for (var rows = 1; rows <= Math.Max(1, view.Lines.Count); rows++)
+            if (lines > 1)
             {
-                sizes[new SizeF(MinWidthDp, HeightFor(rows, fontScale, footerLines))] = Build(context, kind, view, locate, rows);
+                sizes[new SizeF(MinWidthDp, HeightFor(1, fontScale, footerLines))] = Scrolling(context, kind, view, locate);
+            }
+
+            if (lines <= Rows)
+            {
+                sizes[new SizeF(MinWidthDp, HeightFor(Math.Max(1, lines), fontScale, footerLines))] = Build(context, kind, view, locate, Rows);
             }
 
             return new RemoteViews(sizes);
@@ -93,7 +106,8 @@ internal static class WidgetViews
         views.SetOnClickPendingIntent(Resource.Id.refresh, locate ? Locate(context, kind) : Refresh(context, kind));
         if (view.Lines.Count > 0)
         {
-            SetRow(context, views, RowIds[0], view.Lines[0]);
+            SetRow(views, RowIds[0], view.Lines[0]);
+            views.SetOnClickPendingIntent(RowIds[0].Row, Open(context, view.Lines[0].Tap));
         }
 
         views.SetViewVisibility(Resource.Id.message, view.Message is null ? ViewStates.Gone : ViewStates.Visible);
@@ -101,7 +115,31 @@ internal static class WidgetViews
         return views;
     }
 
-    private static void SetRow(Context context, RemoteViews views, (int Row, int Logo, int Monogram, int Name, int Detail, int Price) ids, WidgetLine line)
+    /// <summary>
+    /// The fixed layout with a list in place of its rows: every station, scrolling, each row opening its own (a fill-in for
+    /// <see cref="OpenTemplate"/>: a list's rows can't each have their own pending intent).
+    /// </summary>
+    [SupportedOSPlatform("android31.0")]
+    private static RemoteViews Scrolling(Context context, WidgetKind kind, WidgetView view, bool locate)
+    {
+        var views = Build(context, kind, view, locate, rows: 0);
+        views.SetViewVisibility(Resource.Id.rows, ViewStates.Gone);
+        views.SetViewVisibility(Resource.Id.list, ViewStates.Visible);
+        var items = new RemoteViews.RemoteCollectionItems.Builder().SetHasStableIds(true).SetViewTypeCount(1);
+        foreach (var line in view.Lines)
+        {
+            var item = new RemoteViews(context.PackageName, Resource.Layout.widget_row);
+            SetRow(item, ListRowIds, line);
+            item.SetOnClickFillInIntent(Resource.Id.row, new Intent().SetData(Link(line.Tap)));
+            items.AddItem(line.StationId, item);
+        }
+
+        views.SetRemoteAdapter(Resource.Id.list, items.Build());
+        views.SetPendingIntentTemplate(Resource.Id.list, OpenTemplate(context, kind));
+        return views;
+    }
+
+    private static void SetRow(RemoteViews views, (int Row, int Logo, int Monogram, int Name, int Detail, int Price) ids, WidgetLine line)
     {
         views.SetViewVisibility(ids.Row, ViewStates.Visible);
         views.SetInt(ids.Logo, "setColorFilter", Color.ParseColor(line.Brand.Background).ToArgb());
@@ -111,7 +149,6 @@ internal static class WidgetViews
         views.SetTextViewText(ids.Detail, line.Detail);
         views.SetTextViewText(ids.Price, line.Price);
         views.SetContentDescription(ids.Row, $"{line.Name}, {line.Price}, {line.Detail}");
-        views.SetOnClickPendingIntent(ids.Row, Open(context, line.Tap));
     }
 
     /// <summary>How many rows fit whole in <paramref name="heightDp"/>: at least one, all of them when the height isn't known.</summary>
@@ -133,6 +170,11 @@ internal static class WidgetViews
         views.SetOnClickPendingIntent(Resource.Id.widget_root, Open(context, view.Tap));
         views.SetOnClickPendingIntent(Resource.Id.refresh, locate ? Locate(context, kind) : Refresh(context, kind));
 
+        // Said even though they're the layout's own: as a widget is resized, the launcher applies these views to the ones the
+        // scrolling list's left (same layout), and the list would stay over the rows.
+        views.SetViewVisibility(Resource.Id.rows, ViewStates.Visible);
+        views.SetViewVisibility(Resource.Id.list, ViewStates.Gone);
+
         for (var i = 0; i < Rows; i++)
         {
             var ids = RowIds[i];
@@ -142,7 +184,8 @@ internal static class WidgetViews
                 continue;
             }
 
-            SetRow(context, views, ids, view.Lines[i]);
+            SetRow(views, ids, view.Lines[i]);
+            views.SetOnClickPendingIntent(ids.Row, Open(context, view.Lines[i].Tap));
         }
 
         views.SetViewVisibility(Resource.Id.message, view.Message is null ? ViewStates.Gone : ViewStates.Visible);
@@ -159,10 +202,25 @@ internal static class WidgetViews
     {
         var intent = new Intent(context, typeof(MainActivity))
             .SetAction(Intent.ActionView)!
-            .SetData(Android.Net.Uri.Parse($"{DeepLinks.Scheme}://{DeepLinks.Host}{tap}"))!
+            .SetData(Link(tap))!
             .AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTop | ActivityFlags.SingleTop)!;
         return PendingIntent.GetActivity(context, 0, intent, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent)!;
     }
+
+    /// <summary>
+    /// <see cref="Open"/> for the scrolling list's rows, which fill in their link. Mutable, as a fill-in needs, but it can
+    /// only open MainActivity, whose DeepLinks accept nothing else than their paths.
+    /// </summary>
+    [SupportedOSPlatform("android31.0")]
+    private static PendingIntent OpenTemplate(Context context, WidgetKind kind)
+    {
+        var intent = new Intent(context, typeof(MainActivity))
+            .SetAction(Intent.ActionView)!
+            .AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTop | ActivityFlags.SingleTop)!;
+        return PendingIntent.GetActivity(context, 100 + (int)kind, intent, PendingIntentFlags.Mutable | PendingIntentFlags.UpdateCurrent)!;
+    }
+
+    private static Android.Net.Uri Link(string tap) => Android.Net.Uri.Parse($"{DeepLinks.Scheme}://{DeepLinks.Host}{tap}")!;
 
     /// <summary>
     /// Starts the location service itself, not through a broadcast: Android lets a foreground service use the location when a
