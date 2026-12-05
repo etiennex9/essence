@@ -37,6 +37,8 @@ builder.Services.AddHealthChecks()
     .AddCheck<GeocodingHealthCheck>("geocoding", HealthStatus.Degraded)
     .AddCheck<HoursHealthCheck>("hours", HealthStatus.Degraded);
 builder.Services.AddPerIpRateLimiting(builder.Configuration);
+// The Android app's newest release, read from GitHub in the background (AndroidReleases.cs): off without AndroidUpdates:Repository.
+builder.Services.AddAndroidReleases(builder.Configuration);
 // Who uses the apps (docs/usage.md), written as the essence_usage role, the API's only writes: off without its connection string.
 if (builder.Configuration.GetConnectionString("Usage") is { Length: > 0 } usageConnectionString)
 {
@@ -99,6 +101,7 @@ app.MapPriceEndpoints();
 app.MapImportEndpoints();
 app.MapHoursEndpoints();
 app.MapClientConfigEndpoints();
+app.MapAndroidReleaseEndpoints();
 
 app.Run();
 

@@ -32,19 +32,31 @@ public sealed record KnownRelease(
 /// Looks for a newer build of the app among the GitHub releases of the repository it was built from (docs/versions.md →
 /// Android app releases): the latest release's APK is <c>essence-{versionCode}.apk</c>, a higher number than this build's
 /// is newer, and its tag gives the version name shown (<see cref="AppRelease.VersionOfTag"/>). Checked at start, when the
-/// app comes back and from the background job (<see cref="Updates.AppUpdateJob"/>), at most every <see cref="Interval"/>,
-/// and each time Settings opens, at most every <see cref="AskedInterval"/>; found, it shows in Settings and on its button
-/// (IAppHost.NewerRelease), and <see cref="Updates.AppUpdater"/> installs it.
+/// app comes back, and from the background job every <see cref="Every"/>, open or not (<see cref="Updates.AppUpdates"/>),
+/// unless the last answer is newer than <see cref="RecentEnough"/>: those ask the server first (<c>/app-updates/android</c>,
+/// which reads GitHub for every phone, and offers a release some minutes after it's out), and GitHub when it can't say.
+/// Each time Settings opens, unless it asked in the last <see cref="AskedInterval"/>: that asks GitHub first, so the
+/// release shows there as soon as it's out. Found, it shows in Settings and on its button (IAppHost.NewerRelease), and
+/// <see cref="Updates.AppUpdater"/> installs it.
 /// </summary>
 public sealed class AppUpdateCheck(BuildInfo build, ServerSettings servers, TimeProvider time)
 {
-    public static readonly TimeSpan Interval = TimeSpan.FromHours(12);
+    /// <summary>How often the background job looks.</summary>
+    public static readonly TimeSpan Every = TimeSpan.FromHours(1);
 
-    /// <summary>Settings asks again as it opens; GitHub answers 60 times an hour without a token.</summary>
+    /// <summary>An answer this recent stands at start, on coming back and for the job: an app opened often doesn't ask each time.</summary>
+    public static readonly TimeSpan RecentEnough = TimeSpan.FromMinutes(10);
+
+    /// <summary>Settings asks again as it opens: GitHub answers an address 60 times an hour without a token.</summary>
     public static readonly TimeSpan AskedInterval = TimeSpan.FromMinutes(1);
 
     private const string KnownKey = "essence.app-update";
+
+    /// <summary>When the last answer came, from either.</summary>
     private const string CheckedKey = "essence.app-update-checked";
+
+    /// <summary>When Settings last got one: an answer from the server just before doesn't stop it asking GitHub.</summary>
+    private const string AskedKey = "essence.app-update-asked";
 
     private readonly long _running = long.TryParse(AppInfo.Current.BuildString, NumberStyles.Integer, CultureInfo.InvariantCulture, out var code) ? code : 0;
     private int _checking;
@@ -60,7 +72,7 @@ public sealed class AppUpdateCheck(BuildInfo build, ServerSettings servers, Time
     /// <summary>Raised when <see cref="Newer"/> changes, on any thread.</summary>
     public event Action? Changed;
 
-    /// <summary>Where the last check of this run is, as Settings shows it; null until one asks GitHub.</summary>
+    /// <summary>Where the last check of this run is, as Settings shows it; null until one asks.</summary>
     public AppUpdateCheckState? State { get; private set; }
 
     /// <summary>
@@ -72,14 +84,15 @@ public sealed class AppUpdateCheck(BuildInfo build, ServerSettings servers, Time
     public bool Enabled => build.UpdateCheck && !string.IsNullOrEmpty(build.Repository) && _running > 1;
 
     /// <summary>
-    /// Shows what an earlier check found, then checks again if it's time, or if <paramref name="asked"/> (Settings opened) and
-    /// the last check is older than <see cref="AskedInterval"/>. Never throws.
+    /// Shows what an earlier check found, then asks again unless the last answer is newer than <see cref="RecentEnough"/>,
+    /// or <see cref="AskedInterval"/> when <paramref name="asked"/> (Settings opened). False when it asked and neither the
+    /// server nor GitHub answered (offline, say), which is worth another try soon. Never throws.
     /// </summary>
-    public async Task CheckAsync(bool asked = false)
+    public async Task<bool> CheckAsync(bool asked = false)
     {
         if (!Enabled)
         {
-            return;
+            return true;
         }
 
         // Even while another check runs: the background job goes by what it finds here (AppUpdater.Pending).
@@ -90,14 +103,14 @@ public sealed class AppUpdateCheck(BuildInfo build, ServerSettings servers, Time
 
         if (Interlocked.Exchange(ref _checking, 1) == 1)
         {
-            return;
+            return true;
         }
 
         try
         {
             var now = time.GetUtcNow();
-            if (long.TryParse(Preferences.Default.Get<string?>(CheckedKey, null), NumberStyles.Integer, CultureInfo.InvariantCulture, out var checkedAt)
-                && now - DateTimeOffset.FromUnixTimeMilliseconds(checkedAt) < (asked ? AskedInterval : Interval))
+            if (long.TryParse(Preferences.Default.Get<string?>(asked ? AskedKey : CheckedKey, null), NumberStyles.Integer, CultureInfo.InvariantCulture, out var checkedAt)
+                && now - DateTimeOffset.FromUnixTimeMilliseconds(checkedAt) < (asked ? AskedInterval : RecentEnough))
             {
                 // Checked a moment ago (only answers are kept): what that found stands.
                 if (asked)
@@ -105,41 +118,98 @@ public sealed class AppUpdateCheck(BuildInfo build, ServerSettings servers, Time
                     SetState(AppUpdateCheckState.Checked);
                 }
 
-                return;
+                return true;
             }
 
             SetState(AppUpdateCheckState.Checking);
-            using var http = servers.CreateProbeClient();
-            using var request = new HttpRequestMessage(HttpMethod.Get, build.UpdateFeed ?? $"https://api.github.com/repos/{build.Repository}/releases/latest");
-            request.Headers.Accept.ParseAdd("application/vnd.github+json");
-            using var response = await http.SendAsync(request);
-            if (!response.IsSuccessStatusCode)
+            GitHubRelease? release = null;
+            foreach (var source in Sources(asked))
             {
-                SetState(AppUpdateCheckState.Failed);
-                return;
+                if ((release = await AskAsync(source)) is not null)
+                {
+                    break;
+                }
             }
 
-            var release = await JsonSerializer.DeserializeAsync(await response.Content.ReadAsStreamAsync(), MobileJsonContext.Default.GitHubRelease);
-            Preferences.Default.Set(CheckedKey, now.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
+            if (release is null)
+            {
+                SetState(AppUpdateCheckState.Failed);
+                return false;
+            }
+
+            var answered = now.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
+            Preferences.Default.Set(CheckedKey, answered);
+            if (asked)
+            {
+                Preferences.Default.Set(AskedKey, answered);
+            }
+
             if (release is { HtmlUrl: { } url } && NewestApk(release) is { } apk)
             {
                 var found = new KnownRelease(
                     apk.VersionCode, AppRelease.VersionOfTag(release.TagName), url, apk.Asset.DownloadUrl, apk.Asset.Size,
                     AppRelease.Sha256OfDigest(apk.Asset.Digest));
-                Preferences.Default.Set(KnownKey, JsonSerializer.Serialize(found, MobileJsonContext.Default.KnownRelease));
-                Offer(found);
+                // The server still holding back a release that Settings already got from GitHub: that one stays.
+                if (!(ReadKnown() is { } kept && kept.VersionCode > found.VersionCode && kept.VersionCode > _running))
+                {
+                    Preferences.Default.Set(KnownKey, JsonSerializer.Serialize(found, MobileJsonContext.Default.KnownRelease));
+                    Offer(found);
+                }
             }
 
             SetState(AppUpdateCheckState.Checked);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or System.Net.WebException or IOException or JsonException or TaskCanceledException)
-        {
-            // Offline, or GitHub didn't answer: next time.
-            SetState(AppUpdateCheckState.Failed);
+            return true;
         }
         finally
         {
             Volatile.Write(ref _checking, 0);
+        }
+    }
+
+    /// <summary>
+    /// Where to ask, in turn until one answers: the server, then GitHub; Settings the other way round. The server's only once
+    /// one is chosen, and asked for the app's own repository: another's (a fork's app) gets a 404. A test feed (README)
+    /// stands in for GitHub.
+    /// </summary>
+    private IEnumerable<Uri> Sources(bool asked)
+    {
+        var github = new Uri(build.UpdateFeed ?? $"https://api.github.com/repos/{build.Repository}/releases/latest");
+        var server = servers.Current is { } current
+            ? new Uri(current.Api, $"app-updates/android?repository={Uri.EscapeDataString(build.Repository!)}")
+            : null;
+        if (asked)
+        {
+            yield return github;
+        }
+
+        if (server is not null)
+        {
+            yield return server;
+        }
+
+        if (!asked)
+        {
+            yield return github;
+        }
+    }
+
+    /// <summary>GitHub's release, or the server's in GitHub's names; null when it didn't answer, or not with one.</summary>
+    private async Task<GitHubRelease?> AskAsync(Uri url)
+    {
+        try
+        {
+            using var http = servers.CreateProbeClient();
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.Accept.ParseAdd("application/vnd.github+json");
+            using var response = await http.SendAsync(request);
+            return response.IsSuccessStatusCode
+                ? await JsonSerializer.DeserializeAsync(await response.Content.ReadAsStreamAsync(), MobileJsonContext.Default.GitHubRelease)
+                : null;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Net.WebException or IOException or JsonException or TaskCanceledException)
+        {
+            // Offline, a server that's down, or GitHub out of its 60 an hour.
+            return null;
         }
     }
 

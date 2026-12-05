@@ -1,0 +1,4 @@
+{
+  "en": "The Android app now looks for a new version every hour, even while it’s closed, and as soon as you open it, trying again when it can’t check. On Wi-Fi, it then updates itself while you aren’t using it, once you’ve allowed it to install apps (Settings → Install, the first time).",
+  "fr": "L’application Android cherche maintenant une nouvelle version toutes les heures, même fermée, et dès que vous l’ouvrez, en réessayant quand elle n’y arrive pas. Sur Wi-Fi, elle se met ensuite à jour d’elle-même quand vous ne l’utilisez pas, une fois que vous l’avez autorisée à installer des applications (Paramètres → Installer, la première fois)."
+}

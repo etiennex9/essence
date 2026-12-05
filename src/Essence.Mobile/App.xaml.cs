@@ -43,7 +43,7 @@ public partial class App : Application
         var window = new Window(_servers.Current is null ? NewServerPage(changing: false) : NewMainPage()) { Title = "Essence" };
         window.Created += (_, _) =>
         {
-            _ = _updates.CheckAsync();
+            _ = LookForUpdateAsync();
             // The background job that downloads and installs updates, and the APK of the update just installed.
             Updates.AppUpdates.Schedule(Platform.AppContext, _updates.Enabled);
             // The price alerts' checks, on their own: kept, started, or stopped with no alert on or notifications refused.
@@ -64,7 +64,7 @@ public partial class App : Application
         window.Resumed += (_, _) =>
         {
             MapHost.Current?.OnAppResumed();
-            _ = _updates.CheckAsync();
+            _ = LookForUpdateAsync();
             // Notifications may have been allowed, or refused, in Android's settings meanwhile.
             Alerts.PriceAlertUpdates.Schedule(Platform.AppContext);
             _host.OnResumed();
@@ -111,6 +111,18 @@ public partial class App : Application
     }
 
     private ServerPage NewServerPage(bool changing) => new(_servers, _l, changing);
+
+    /// <summary>
+    /// As the app opens and comes back. One that gets no answer, offline or before Android gives the network back to an app it
+    /// kept in the background, is tried again by a job as soon as there's a network, rather than at the next return.
+    /// </summary>
+    private async Task LookForUpdateAsync()
+    {
+        if (!await _updates.CheckAsync())
+        {
+            Updates.AppUpdates.LookSoon(Platform.AppContext);
+        }
+    }
 
     /// <summary>
     /// Starts where a widget asked, else where the page was when Android last stopped the app (a browser restoring its tab),

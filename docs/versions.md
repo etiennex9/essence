@@ -137,7 +137,9 @@ release failed halfway is skipped. The code is the minutes from 2026-01-01 00:00
 with every build, which Android requires to update an app, and the release notes call it the build. Settings → About in the app
 shows the version name. The app's update check reads the latest release and compares its APK's number with its own; the
 app then downloads that APK and installs it itself, on Wi-Fi while it isn't on screen, or right away from Settings → Install
-([src/Essence.Mobile](../src/Essence.Mobile/README.md#updates)). Where it can't, Settings links to the release's page. Pull requests that touch the app
+([src/Essence.Mobile](../src/Essence.Mobile/README.md#updates)). Its own checks ask its server, which reads the releases
+for every phone and offers one only once it has been out for 10 minutes; opening Settings asks GitHub, and sees it at once
+([Updates through the server](../src/Essence.Mobile/README.md#updates-through-the-server)). Where it can't, Settings links to the release's page. Pull requests that touch the app
 get an APK in the run's artifacts, kept 7 days: version `0.0.0` (1), signed with a debug key, no server filled in,
 *Development version* in Settings → About, no update check. Android won't install it over a release, or a release over it, since
 their keys differ: uninstall first.

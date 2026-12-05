@@ -16,6 +16,10 @@ COPY src/Essence.Api/ src/Essence.Api/
 RUN dotnet publish src/Essence.Api/Essence.Api.csproj --configuration Release --no-restore --output /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+# The GitHub repository (owner/name) the image is built from, which publish.yml passes: /app-updates/android offers its
+# Android app's releases (AndroidReleases.cs). Empty in a local build, where that's off; AndroidUpdates__Repository overrides it.
+ARG ESSENCE_REPOSITORY=
+ENV AndroidUpdates__Repository=${ESSENCE_REPOSITORY}
 WORKDIR /app
 COPY --from=build /app .
 USER $APP_UID

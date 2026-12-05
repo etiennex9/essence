@@ -148,17 +148,25 @@ adb shell cmd jobscheduler run -f io.github.etiennex9.essence 1045701
 ## Updates
 
 A release build looks for a newer build in its repository's latest GitHub release ([Android app
-releases](../../docs/versions.md#android-app-releases)): when it starts, when it comes back, and from a background job, at most
-every 12 hours, and each time Settings opens, at most every minute (`Services/AppUpdateCheck.cs`). Settings → About says it's looking,
-then that the app is up to date, or that it couldn't look, with Retry. Once one is found, Settings says so above its
-tabs, and its button becomes an *Update* pill, and the app installs it itself (`Platforms/Android/Updates`):
+releases](../../docs/versions.md#android-app-releases)): every hour from a background job on any network, open or not; when it
+starts and when it comes back, unless it got an answer in the last 10 minutes; and each time Settings opens, unless it asked
+in the last minute (`Services/AppUpdateCheck.cs`). The first three ask its server, and GitHub when the server can't say;
+Settings asks GitHub first ([below](#updates-through-the-server)). A look as the app opens that gets no answer from either
+(offline, or Android 15 and later not yet giving the network back to an app they kept in the background) is tried again by a
+job as soon as there's a network, then after 30 s, a minute, two… until one answers.
+Settings → About says it's looking, then that the app is up to date, or that it couldn't look, with Retry. Once one is
+found, Settings says so above its tabs, and its button becomes an *Update* pill, and the app installs it itself
+(`Platforms/Android/Updates`):
 
-- **In the background**, on Wi-Fi with the battery and storage not low: the job downloads the APK into the app's cache
-  and checks it against the size and SHA-256 that GitHub lists for it. A minute after the app leaves the screen, or at
-  the job's next run, it hands the APK to Android's `PackageInstaller`, which also checks that it's signed with the
-  installed app's key. From Android 12, Android installs it without asking, once the user has allowed installing apps
-  from Essence. Never while one of the app's screens shows, since installing closes the app. The job is Android's
-  JobScheduler's, as the widgets' refreshes are ([above](#how-the-widgets-refresh)).
+- **In the background**, on Wi-Fi with the battery and storage not low: once a look in the background finds it, or a
+  minute after the app leaves the screen, a job downloads the APK into the app's cache and checks it against the size and
+  SHA-256 that GitHub lists for it, then hands it to Android's `PackageInstaller`, which also checks that it's signed
+  with the installed app's key. From Android 12, Android installs it without asking, once the user has allowed installing
+  apps from Essence. Never while one of the app's screens shows, since installing closes the app: the APK then waits,
+  downloaded, until the app has been away a minute. The jobs are Android's JobScheduler's, as the widgets' refreshes are
+  ([above](#how-the-widgets-refresh)); once the app is updated, it schedules them as the new version has them without
+  being opened (`AppReplacedReceiver`). Android may space the hourly look out for an app left unused for days, unless one
+  of its widgets is placed.
 - **Settings → Install** downloads it on any network and installs it now. The first time, Android asks to allow installing
   apps from Essence (*Install unknown apps*); before Android 12, it asks each time. Allowing it restarts the app, while
   Android carries on with the install: the app finds that install among its sessions, and says *Installing* rather than
@@ -166,10 +174,24 @@ tabs, and its button becomes an *Update* pill, and the app installs it itself (`
 
 Google Play Protect may first ask to scan a build it hasn't seen (*App scan recommended*): the install waits for that
 answer, and Settings says *Installing* meanwhile. Where it can't (a download or an install that failed, or an APK the
-release doesn't list), Settings links to the release's page instead. A build that would have to ask in the background waits
-for Install rather than trying again. Pull request builds don't check (version code 1). `-p:EssenceUpdateCheck=false`
+release doesn't list), Settings links to the release's page instead. A build that would have to ask in the background, or
+that the user or Play Protect declined (*Don't install*), waits for Install rather than being tried again every hour. Pull request builds don't check (version code 1). `-p:EssenceUpdateCheck=false`
 turns it all off and leaves the two permissions, `REQUEST_INSTALL_PACKAGES` and `UPDATE_PACKAGES_WITHOUT_USER_ACTION`,
 out of the manifest: a Google Play build would.
+
+### Updates through the server
+
+GitHub answers an address 60 times an hour without a token, and many phones can share one address (a carrier's, a
+household's). So the app's own looks ask its server, `GET /app-updates/android?repository=<owner>/<name>` ([API](../../docs/api.md)),
+which reads the repository's releases every 5 minutes for all of them (`src/Essence.Api/AndroidReleases.cs`). The server
+offers a release only once it has been out for 10 minutes (`AndroidUpdates:HoldMinutes`), counted from when GitHub
+published it, whether or not the server restarted since; until then, the release before it. Opening Settings asks GitHub
+first, so whoever published it sees it there at once, and can install it before every phone is offered it: Google Play
+Protect may ask to scan an APK it hasn't seen, and after that first install it knows it. The server answers in GitHub's
+own names, so the app reads both alike; a release it got from GitHub isn't replaced by an older one the server still
+offers. A server that follows another repository (a fork's app against this server, or the other way round), one without
+`AndroidUpdates:Repository`, an older one, or one that's down answers otherwise than 200, and the app asks GitHub instead.
+The api image knows its repository from its build ([Deploy](../../docs/deployment.md)).
 
 ### Try the updates on a phone
 
@@ -207,7 +229,15 @@ adb shell am force-stop io.github.etiennex9.essence.debug
 adb shell run-as io.github.etiennex9.essence.debug sed -i /essence.app-update-checked/d shared_prefs/io.github.etiennex9.essence.debug_preferences.xml
 ```
 
-Open the app, which finds it, and leave it: a minute later, on Wi-Fi, it updates without a word.
+Open the app, which finds it, and leave it: a minute later, on Wi-Fi, it updates without a word. Or, without opening it,
+run the hourly look, which finds it and installs it right away (`am kill` rather than `force-stop` before editing the
+preferences: Android runs no job of an app stopped that way until it's opened):
+
+```bash
+adb shell cmd jobscheduler run -f io.github.etiennex9.essence.debug 1045503
+```
+
+
 `adb logcat -s Essence.Update` shows why one didn't install. Rebuild each version rather than reusing a version code: the
 app keeps what it last found, and an APK that isn't the one it found doesn't check out. Afterwards, `adb install -r -d`
 puts a build of version code 1 back (a debug build may go down a version), so that the usual builds install over it.
