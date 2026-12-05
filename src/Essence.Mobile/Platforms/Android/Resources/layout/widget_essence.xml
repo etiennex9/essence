@@ -6,7 +6,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="12dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp"
     android:background="@drawable/widget_background">
 
     <LinearLayout
@@ -22,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/widget_text"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold"
             android:maxLines="1"
             android:ellipsize="end"
@@ -33,13 +36,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:background="@drawable/widget_chip"
             android:textColor="@color/widget_accent"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:maxLines="1" />
     </LinearLayout>
 
@@ -48,23 +51,22 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="2dp"
         android:orientation="vertical">
 
         <LinearLayout
             android:id="@+id/row0"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
             android:visibility="gone"
             android:background="@drawable/widget_row_background">
 
             <FrameLayout
-                android:layout_width="32dp"
-                android:layout_height="32dp">
+                android:layout_width="30dp"
+                android:layout_height="30dp">
 
                 <ImageView
                     android:id="@+id/row0_logo"
@@ -96,7 +98,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_text"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="end" />
@@ -106,7 +108,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_muted"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:maxLines="1"
                     android:ellipsize="end" />
             </LinearLayout>
@@ -117,24 +119,23 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:textColor="@color/widget_text"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold"
                 android:fontFeatureSettings="tnum" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/row1"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
             android:visibility="gone"
             android:background="@drawable/widget_row_background">
 
             <FrameLayout
-                android:layout_width="32dp"
-                android:layout_height="32dp">
+                android:layout_width="30dp"
+                android:layout_height="30dp">
 
                 <ImageView
                     android:id="@+id/row1_logo"
@@ -166,7 +167,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_text"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="end" />
@@ -176,7 +177,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_muted"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:maxLines="1"
                     android:ellipsize="end" />
             </LinearLayout>
@@ -187,24 +188,23 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:textColor="@color/widget_text"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold"
                 android:fontFeatureSettings="tnum" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/row2"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
             android:visibility="gone"
             android:background="@drawable/widget_row_background">
 
             <FrameLayout
-                android:layout_width="32dp"
-                android:layout_height="32dp">
+                android:layout_width="30dp"
+                android:layout_height="30dp">
 
                 <ImageView
                     android:id="@+id/row2_logo"
@@ -236,7 +236,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_text"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="end" />
@@ -246,7 +246,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_muted"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:maxLines="1"
                     android:ellipsize="end" />
             </LinearLayout>
@@ -257,24 +257,23 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:textColor="@color/widget_text"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold"
                 android:fontFeatureSettings="tnum" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/row3"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
             android:visibility="gone"
             android:background="@drawable/widget_row_background">
 
             <FrameLayout
-                android:layout_width="32dp"
-                android:layout_height="32dp">
+                android:layout_width="30dp"
+                android:layout_height="30dp">
 
                 <ImageView
                     android:id="@+id/row3_logo"
@@ -306,7 +305,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_text"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="end" />
@@ -316,7 +315,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_muted"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:maxLines="1"
                     android:ellipsize="end" />
             </LinearLayout>
@@ -327,24 +326,23 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:textColor="@color/widget_text"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold"
                 android:fontFeatureSettings="tnum" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/row4"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
             android:visibility="gone"
             android:background="@drawable/widget_row_background">
 
             <FrameLayout
-                android:layout_width="32dp"
-                android:layout_height="32dp">
+                android:layout_width="30dp"
+                android:layout_height="30dp">
 
                 <ImageView
                     android:id="@+id/row4_logo"
@@ -376,7 +374,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_text"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="end" />
@@ -386,7 +384,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/widget_muted"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:maxLines="1"
                     android:ellipsize="end" />
             </LinearLayout>
@@ -397,7 +395,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:textColor="@color/widget_text"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold"
                 android:fontFeatureSettings="tnum" />
         </LinearLayout>
@@ -424,14 +422,16 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/widget_muted"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:maxLines="2"
             android:ellipsize="end" />
 
         <ImageButton
             android:id="@+id/refresh"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="32dp"
+            android:layout_height="24dp"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/widget_refresh"
             android:background="@drawable/widget_row_background"
             android:contentDescription="@string/widget_refresh" />

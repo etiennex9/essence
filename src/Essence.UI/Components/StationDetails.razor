@@ -59,7 +59,7 @@
         {
             <p class="meta">
                 @_station.PostalCode · @_station.Region
-                @if (Distance is { } km)
+                @if ((RoadKm ?? Distance) is { } km)
                 {
                     <span> · @L["DistanceKm", km.ToString("0.0", CultureInfo.CurrentCulture)]</span>
                 }
@@ -228,6 +228,13 @@
     /// </summary>
     [Parameter]
     public double? EtaMinutes { get; set; }
+
+    /// <summary>
+    /// How far the station is by road, when the details were opened from Best near you ranking from where you are; null
+    /// otherwise, and the straight line from <see cref="UserLocation"/> shows. Best said 4.5 km, so the details mustn't say 3.6.
+    /// </summary>
+    [Parameter]
+    public double? RoadKm { get; set; }
 
     /// <summary>When the map's prices were imported: once they're newer than the pane's, the pane refreshes too.</summary>
     [Parameter]

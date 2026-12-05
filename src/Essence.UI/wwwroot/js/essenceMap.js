@@ -189,6 +189,23 @@ function labelElement(className, text) {
     return element;
 }
 
+// The base map's place names in the UI's language: OpenFreeMap's styles write English names (name_en) first, so a French
+// map said "Montreal" and "Saint Lawrence River". In French, the name in French (name:fr), else the local one, which in
+// Québec mostly is. Applied to each style as it loads, the dark one included.
+function labelsIn(map, language) {
+    if (language !== "fr") {
+        return;
+    }
+
+    const name = ["coalesce", ["get", "name:fr"], ["get", "name"]];
+    for (const layer of map.getStyle().layers) {
+        const field = layer.type === "symbol" ? map.getLayoutProperty(layer.id, "text-field") : null;
+        if (field && JSON.stringify(field).includes("name_en")) {
+            map.setLayoutProperty(layer.id, "text-field", name);
+        }
+    }
+}
+
 export function createMap(container, options, dotnet) {
     ensureStylesheet();
     document.documentElement.lang = options.language;
@@ -752,6 +769,7 @@ export function createMap(container, options, dotnet) {
     map.on("boxzoomstart", forgetAutoMove);
     map.on("moveend", onMoveEnd);
     map.on("resize", requestSync);
+    map.on("style.load", () => labelsIn(map, options.language));
     map.on("style.load", addRouteLayers);
     container.addEventListener("touchstart", onTouchStart, { passive: true });
     container.addEventListener("touchmove", onTouchMove, { passive: true });
