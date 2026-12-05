@@ -1,8 +1,8 @@
 namespace Essence.Ranking;
 
 /// <summary>
-/// The rules of the price trends (<c>/stations/trends</c>, docs/PLAN-price-trends.md). The figures in the comments were
-/// measured on 45 days of production history (2026-10-12 to 11-26, Régulier, 10 km areas, simulated every 5 minutes).
+/// The rules of the price trends (<c>/stations/trends</c>, docs/plans/PLAN-price-trends.md). The figures in the comments
+/// were measured on 45 days of production history (2026-10-12 to 11-26, Régulier, 10 km areas, simulated every 5 minutes).
 /// </summary>
 public static class TrendRules
 {

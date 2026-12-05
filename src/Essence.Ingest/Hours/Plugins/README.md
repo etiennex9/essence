@@ -3,7 +3,7 @@
 A plugin is an hours source written as a spec: a JSON file with a name, a label, a URL and, only when needed, a few
 hints. One generic engine (`HoursPluginSource`) reads every plugin's answer. It runs on the same schedule as the
 sources written in code, once a week at a random time in the night, with the same retries, cache, re-match, gate and
-alerts (README → Opening hours).
+alerts ([Opening hours](../../../../docs/opening-hours.md)).
 
 - **Shipped specs** live here (`*.json`), embedded in the ingest's image and checked by the tests
   (`HoursPluginSpecTests`, `HoursPluginSourceTests`).

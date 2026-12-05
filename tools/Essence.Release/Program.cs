@@ -1,6 +1,6 @@
 using Essence.Release;
 
-// Usage (README → Versions), from anywhere in the repository:
+// Usage (docs/versions.md), from anywhere in the repository:
 //   tag [--dry-run]   points each day tag (vYYYY-MM-DD) at what main was at the end of that day; the publish workflow runs
 //                     it on main, with GH_TOKEN, GITHUB_REPOSITORY and GITHUB_SHA set. --dry-run only prints the moves.
 //   notes <folder>    writes release.json and changelog-<month>.json, which the web app serves under release/.

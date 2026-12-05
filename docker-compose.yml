@@ -33,7 +33,7 @@ services:
       ConnectionStrings__Admin: Host=postgres;Database=essence;Username=${POSTGRES_USER:-essence_admin};Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
       Roles__WriterPassword: ${ESSENCE_WRITER_PASSWORD:?Set ESSENCE_WRITER_PASSWORD in .env}
       Roles__ReaderPassword: ${ESSENCE_READER_PASSWORD:?Set ESSENCE_READER_PASSWORD in .env}
-      # The api's role for the usage counts (README → Usage). Empty: none, and nothing is counted.
+      # The api's role for the usage counts (docs/usage.md). Empty: none, and nothing is counted.
       Roles__UsagePassword: ${ESSENCE_USAGE_PASSWORD:-}
     depends_on:
       postgres:
@@ -49,7 +49,7 @@ services:
       ConnectionStrings__Essence: Host=postgres;Database=essence;Username=essence_writer;Password=${ESSENCE_WRITER_PASSWORD};GSS Encryption Mode=Disable
       Archive__Path: /data/archive
       # The address search (geocoding, in the "trip" profile), where the daily check of the stations' positions looks up
-      # their addresses (README → Position corrections). Not running, that check compares OpenStreetMap and the locators only.
+      # their addresses (docs/position-corrections.md). Not running, that check compares OpenStreetMap and the locators only.
       Positions__GeocodingUrl: http://geocoding:2322/
     volumes:
       - data:/data
@@ -68,7 +68,7 @@ services:
       ConnectionStrings__Essence: Host=postgres;Database=essence;Username=essence_reader;Password=${ESSENCE_READER_PASSWORD};GSS Encryption Mode=Disable
       ConnectionStrings__Usage: ${ESSENCE_USAGE_PASSWORD:+Host=postgres;Database=essence;Username=essence_usage;Password=${ESSENCE_USAGE_PASSWORD};GSS Encryption Mode=Disable}
       Cors__AllowedOrigins__0: ${CORS_ORIGIN:-http://localhost:5173}
-      # The OpenStreetMap OAuth 2 application users link their own account with (README → Deploy → OpenStreetMap edits),
+      # The OpenStreetMap OAuth 2 application users link their own account with (docs/openstreetmap-edits.md),
       # and where it signs in and edits: OSM_AUTH_URL and OSM_API_URL to OpenStreetMap's development server for tests.
       Osm__ClientId: ${OSM_CLIENT_ID:-}
       Osm__AuthUrl: ${OSM_AUTH_URL:-https://www.openstreetmap.org}

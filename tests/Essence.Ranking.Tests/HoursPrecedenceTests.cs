@@ -282,8 +282,8 @@ public class HoursPrecedenceTests
     [Fact]
     public void The_ranks_stored_are_these_exactly()
     {
-        // Stored in hours_sources and documented (README, Hours/Plugins/README.md): a plugin that takes over a source's name
-        // takes its rank, so a change here is a change of the served order, not a detail.
+        // Stored in hours_sources and documented (docs/opening-hours.md, Hours/Plugins/README.md): a plugin that takes over
+        // a source's name takes its rank, so a change here is a change of the served order, not a detail.
         Assert.Equal(
             [
                 ("costco", "Costco", HoursSourceKind.Brand, 10), ("curated", "Essence", HoursSourceKind.Curated, 20),

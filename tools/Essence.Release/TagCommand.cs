@@ -18,7 +18,7 @@ public static class TagCommand
         var github = GitHub.FromEnvironment();
         // The commit this run builds. Without it (trying --dry-run by hand), no day is required.
         var commit = Environment.GetEnvironmentVariable("GITHUB_SHA") is { Length: > 0 } sha ? sha : null;
-        // Set by the workflow when the checkout has the deploy key (README → Versions): origin is then an SSH remote.
+        // Set by the workflow when the checkout has the deploy key (docs/versions.md): origin is then an SSH remote.
         var overSsh = Environment.GetEnvironmentVariable("TAGS_OVER_SSH") == "true";
 
         var activity = await ReadActivityAsync(github, commit);

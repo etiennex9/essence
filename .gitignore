@@ -24,7 +24,7 @@ coverage*.xml
 .env
 /data/
 
-# Release notes written locally to preview Settings → About (README → Versions)
+# Release notes written locally to preview Settings → About (docs/versions.md)
 src/Essence.Web/wwwroot/release/
 
 # The Android app's release notes and upload key, when building a release locally (src/Essence.Mobile/README.md)

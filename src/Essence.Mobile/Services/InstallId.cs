@@ -3,7 +3,7 @@ namespace Essence.Mobile.Services;
 /// <summary>
 /// A random id made on this installation's first run and kept with its preferences, which every call to the Essence server
 /// carries (<see cref="Header"/>, from <see cref="ServerSettings.CreateApiClient"/>), so that the server can count how many
-/// installations use each version (README → Usage). It says nothing about the phone or its user, goes to no other server
+/// installations use each version (docs/usage.md). It says nothing about the phone or its user, goes to no other server
 /// (GitHub, OpenStreetMap), and a reinstall, or clearing the app's storage, makes a new one.
 /// </summary>
 public sealed class InstallId

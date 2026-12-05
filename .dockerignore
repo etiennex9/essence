@@ -15,5 +15,5 @@ data/
 docker-compose*.yml
 **/Dockerfile
 **/README.md
-# Release notes written locally to preview Settings → About (README → Versions)
+# Release notes written locally to preview Settings → About (docs/versions.md)
 src/Essence.Web/wwwroot/release/

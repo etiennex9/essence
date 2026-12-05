@@ -8,7 +8,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace Essence.Api.Tests;
 
 /// <summary>
-/// The usage counts (README → Usage): which requests count, for whom, and what <see cref="UsageCounter"/> writes. No
+/// The usage counts (docs/usage.md): which requests count, for whom, and what <see cref="UsageCounter"/> writes. No
 /// address, location or path is kept; a browser is a hash that changes with the day's secret.
 /// </summary>
 public sealed class UsageTests

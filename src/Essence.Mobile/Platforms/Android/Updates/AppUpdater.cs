@@ -23,7 +23,7 @@ namespace Essence.Mobile.Updates;
 /// key. In the background (<see cref="AppUpdateJob"/>, on Wi-Fi), only while none of the app's screens shows, since
 /// installing closes the app, and only where Android doesn't ask: from Android 12, once installing from Essence is allowed.
 /// Otherwise the APK waits for Settings' Install, where Android asks first if it must (the first time, to allow installing
-/// from Essence). README → Versions.
+/// from Essence). docs/versions.md → Android app releases.
 /// </summary>
 public sealed class AppUpdater
 {

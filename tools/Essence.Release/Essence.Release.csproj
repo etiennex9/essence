@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Dates each release by the day it landed on main and writes the web app's changelog. Run by the publish workflow,
-       in no image (README → Versions). -->
+       in no image (docs/versions.md). -->
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>

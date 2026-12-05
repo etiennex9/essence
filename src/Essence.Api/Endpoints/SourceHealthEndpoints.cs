@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 namespace Essence.Api.Endpoints;
 
 /// <summary>
-/// <c>/health/sources</c>, for a monitor such as Uptime Kuma (README → Alerts). Not rate limited, as <c>/health</c> isn't:
+/// <c>/health/sources</c>, for a monitor such as Uptime Kuma (docs/alerts.md). Not rate limited, as <c>/health</c> isn't:
 /// a monitor sharing an address with other clients must never read a 429 as the sources failing.
 /// </summary>
 public static class SourceHealthEndpoints

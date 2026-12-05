@@ -1,0 +1,619 @@
+{
+  "asOf": "2026-12-05T04:45:00.478106+00:00",
+  "fuel": "Régulier",
+  "car": {
+    "fillL": 40,
+    "per100Km": 8.5,
+    "costco": false,
+    "maxDetourMin": 10,
+    "spareKm": 30
+  },
+  "nearYou": [
+    {
+      "place": "Trois-Rivières",
+      "key": "trois-rivieres",
+      "latitude": 46.3432,
+      "longitude": -72.5477,
+      "byRoad": true,
+      "radiusKm": 10,
+      "pick": {
+        "id": 1504,
+        "brand": "Esso",
+        "name": "Couche-Tard #877",
+        "address": "365 boul. du Saint-Maurice, Trois-Rivières",
+        "priceCents": 145.9,
+        "distanceKm": 1.84,
+        "durationMin": 3.4,
+        "costDollars": 58.8,
+        "savesDollars": 4.43,
+        "overDetourLimit": false
+      },
+      "closest": {
+        "id": 1520,
+        "brand": "Petro-Canada",
+        "name": "Dépanneur SPRINT Ste-Marguerite",
+        "address": "850 rue Sainte-Marguerite, Trois-Rivières",
+        "priceCents": 157.9,
+        "distanceKm": 0.22,
+        "durationMin": 0.6,
+        "costDollars": 63.23,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "cheapest": {
+        "id": 1504,
+        "brand": "Esso",
+        "name": "Couche-Tard #877",
+        "address": "365 boul. du Saint-Maurice, Trois-Rivières",
+        "priceCents": 145.9,
+        "distanceKm": 1.84,
+        "durationMin": 3.4,
+        "costDollars": 58.8,
+        "savesDollars": 4.43,
+        "overDetourLimit": false
+      },
+      "saves": 4.43,
+      "cheapestNotWorthIt": false
+    },
+    {
+      "place": "Gatineau",
+      "key": "gatineau",
+      "latitude": 45.4765,
+      "longitude": -75.7013,
+      "byRoad": true,
+      "radiusKm": 10,
+      "pick": {
+        "id": 2254,
+        "brand": "Esso",
+        "name": "Couche-Tard #1225",
+        "address": "320 boul. Gréber, Gatineau",
+        "priceCents": 135.3,
+        "distanceKm": 0.99,
+        "durationMin": 2.4,
+        "costDollars": 54.25,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "closest": {
+        "id": 2254,
+        "brand": "Esso",
+        "name": "Couche-Tard #1225",
+        "address": "320 boul. Gréber, Gatineau",
+        "priceCents": 135.3,
+        "distanceKm": 0.99,
+        "durationMin": 2.4,
+        "costDollars": 54.25,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "cheapest": {
+        "id": 2231,
+        "brand": "Petro-Canada",
+        "name": "9102-7342 QUEBEC INC",
+        "address": "255 Gatineau, Gatineau",
+        "priceCents": 135,
+        "distanceKm": 3.93,
+        "durationMin": 5.6,
+        "costDollars": 54.77,
+        "savesDollars": -0.52,
+        "overDetourLimit": false
+      },
+      "saves": 0,
+      "cheapestNotWorthIt": true
+    },
+    {
+      "place": "Longueuil",
+      "key": "longueuil",
+      "latitude": 45.5312,
+      "longitude": -73.5181,
+      "byRoad": true,
+      "radiusKm": 10,
+      "pick": {
+        "id": 1597,
+        "brand": "Petro-Canada",
+        "name": "9067-5604 QUEBEC INC",
+        "address": "21 Curé-Poirier ouest, Longueuil",
+        "priceCents": 142.9,
+        "distanceKm": 4.51,
+        "durationMin": 7.8,
+        "costDollars": 58.12,
+        "savesDollars": 0.49,
+        "overDetourLimit": false
+      },
+      "closest": {
+        "id": 1624,
+        "brand": "Petro-Canada",
+        "name": "9196-9261 QUEBEC INC",
+        "address": "767 Saint-Laurent ouest, Longueuil",
+        "priceCents": 145.9,
+        "distanceKm": 1.54,
+        "durationMin": 2.8,
+        "costDollars": 58.61,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "cheapest": {
+        "id": 1597,
+        "brand": "Petro-Canada",
+        "name": "9067-5604 QUEBEC INC",
+        "address": "21 Curé-Poirier ouest, Longueuil",
+        "priceCents": 142.9,
+        "distanceKm": 4.51,
+        "durationMin": 7.8,
+        "costDollars": 58.12,
+        "savesDollars": 0.49,
+        "overDetourLimit": false
+      },
+      "saves": 0.49,
+      "cheapestNotWorthIt": false
+    },
+    {
+      "place": "Sherbrooke",
+      "key": "sherbrooke",
+      "latitude": 45.4042,
+      "longitude": -71.8929,
+      "byRoad": true,
+      "radiusKm": 10,
+      "pick": {
+        "id": 839,
+        "brand": "Petro-Canada",
+        "name": "Couche-Tard #364",
+        "address": "700 rue Galt ouest, Sherbrooke",
+        "priceCents": 154.9,
+        "distanceKm": 1.43,
+        "durationMin": 3.5,
+        "costDollars": 62.33,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "closest": {
+        "id": 839,
+        "brand": "Petro-Canada",
+        "name": "Couche-Tard #364",
+        "address": "700 rue Galt ouest, Sherbrooke",
+        "priceCents": 154.9,
+        "distanceKm": 1.43,
+        "durationMin": 3.5,
+        "costDollars": 62.33,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "cheapest": {
+        "id": 839,
+        "brand": "Petro-Canada",
+        "name": "Couche-Tard #364",
+        "address": "700 rue Galt ouest, Sherbrooke",
+        "priceCents": 154.9,
+        "distanceKm": 1.43,
+        "durationMin": 3.5,
+        "costDollars": 62.33,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "saves": 0,
+      "cheapestNotWorthIt": false
+    },
+    {
+      "place": "Montréal",
+      "key": "montreal",
+      "latitude": 45.5017,
+      "longitude": -73.5673,
+      "byRoad": true,
+      "radiusKm": 10,
+      "pick": {
+        "id": 2157,
+        "brand": "Petro-Canada",
+        "name": "EQUIPE DE C INC",
+        "address": "455 Guy ouest, Montréal",
+        "priceCents": 160.9,
+        "distanceKm": 1.96,
+        "durationMin": 4.2,
+        "costDollars": 64.88,
+        "savesDollars": 1.15,
+        "overDetourLimit": false
+      },
+      "closest": {
+        "id": 2085,
+        "brand": "Esso",
+        "name": "Couche-Tard #1173",
+        "address": "3440 boul. Saint-Laurent, Montréal",
+        "priceCents": 163.9,
+        "distanceKm": 1.75,
+        "durationMin": 4,
+        "costDollars": 66.03,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "cheapest": {
+        "id": 1597,
+        "brand": "Petro-Canada",
+        "name": "9067-5604 QUEBEC INC",
+        "address": "21 Curé-Poirier ouest, Longueuil",
+        "priceCents": 142.9,
+        "distanceKm": 11.29,
+        "durationMin": 18.2,
+        "costDollars": 59.83,
+        "savesDollars": 6.2,
+        "overDetourLimit": true
+      },
+      "saves": 1.15,
+      "cheapestNotWorthIt": true
+    },
+    {
+      "place": "Laval",
+      "key": "laval",
+      "latitude": 45.6066,
+      "longitude": -73.7124,
+      "byRoad": true,
+      "radiusKm": 10,
+      "pick": {
+        "id": 1426,
+        "brand": "Esso",
+        "name": "Couche-Tard #113",
+        "address": "2305 boul. Industriel, Laval",
+        "priceCents": 148.9,
+        "distanceKm": 5.23,
+        "durationMin": 7.8,
+        "costDollars": 60.84,
+        "savesDollars": 1.25,
+        "overDetourLimit": false
+      },
+      "closest": {
+        "id": 1405,
+        "brand": "Petro-Canada",
+        "name": "9397-0358 QUEBEC INC",
+        "address": "1914 des Laurentides, Laval",
+        "priceCents": 153.9,
+        "distanceKm": 2.09,
+        "durationMin": 4.6,
+        "costDollars": 62.09,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "cheapest": {
+        "id": 1966,
+        "brand": "Petro-Canada",
+        "name": "9086-6922 QUEBEC INC",
+        "address": "5200 Métropolitain est, Montréal",
+        "priceCents": 142.9,
+        "distanceKm": 15.88,
+        "durationMin": 20.7,
+        "costDollars": 60.82,
+        "savesDollars": 1.27,
+        "overDetourLimit": true
+      },
+      "saves": 1.25,
+      "cheapestNotWorthIt": true
+    },
+    {
+      "place": "Québec",
+      "key": "quebec",
+      "latitude": 46.8139,
+      "longitude": -71.208,
+      "byRoad": true,
+      "radiusKm": 10,
+      "pick": {
+        "id": 347,
+        "brand": "Esso",
+        "name": "Harnois Énergies Inc.",
+        "address": "222 rue Saint-Paul, Québec",
+        "priceCents": 148.9,
+        "distanceKm": 0.74,
+        "durationMin": 2.8,
+        "costDollars": 59.77,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "closest": {
+        "id": 347,
+        "brand": "Esso",
+        "name": "Harnois Énergies Inc.",
+        "address": "222 rue Saint-Paul, Québec",
+        "priceCents": 148.9,
+        "distanceKm": 0.74,
+        "durationMin": 2.8,
+        "costDollars": 59.77,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "cheapest": {
+        "id": 347,
+        "brand": "Esso",
+        "name": "Harnois Énergies Inc.",
+        "address": "222 rue Saint-Paul, Québec",
+        "priceCents": 148.9,
+        "distanceKm": 0.74,
+        "durationMin": 2.8,
+        "costDollars": 59.77,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "saves": 0,
+      "cheapestNotWorthIt": false
+    },
+    {
+      "place": "Saguenay",
+      "key": "saguenay",
+      "latitude": 48.4284,
+      "longitude": -71.0685,
+      "byRoad": true,
+      "radiusKm": 10,
+      "pick": {
+        "id": 2404,
+        "brand": "Ultramar",
+        "name": "GESTION J & D INC",
+        "address": "377 rue Sainte Anne, SAGUENAY",
+        "priceCents": 142.7,
+        "distanceKm": 0.29,
+        "durationMin": 0.6,
+        "costDollars": 57.15,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "closest": {
+        "id": 2404,
+        "brand": "Ultramar",
+        "name": "GESTION J & D INC",
+        "address": "377 rue Sainte Anne, SAGUENAY",
+        "priceCents": 142.7,
+        "distanceKm": 0.29,
+        "durationMin": 0.6,
+        "costDollars": 57.15,
+        "savesDollars": 0,
+        "overDetourLimit": false
+      },
+      "cheapest": {
+        "id": 2333,
+        "brand": "Mobil",
+        "name": "BCP IV Service Station LP",
+        "address": "1101 boul. Talbot, Saguenay",
+        "priceCents": 141.7,
+        "distanceKm": 3.09,
+        "durationMin": 5.7,
+        "costDollars": 57.43,
+        "savesDollars": -0.28,
+        "overDetourLimit": true
+      },
+      "saves": 0,
+      "cheapestNotWorthIt": true
+    }
+  ],
+  "trips": [
+    {
+      "from": "Montréal",
+      "to": "Sherbrooke",
+      "distanceKm": 147.6,
+      "durationMin": 125,
+      "longTrip": true,
+      "referenceOnTheWay": true,
+      "pick": {
+        "id": 1627,
+        "brand": "Petro-Canada",
+        "name": "9196-9261 QUEBEC INC",
+        "address": "120 235, Ange-Gardien",
+        "priceCents": 144.9,
+        "kmAlong": 58.9,
+        "detourKm": 1.1,
+        "detourMin": 2.3,
+        "costDollars": 58.1,
+        "savesDollars": 3.87
+      },
+      "reference": {
+        "id": 910,
+        "brand": "Petro-Canada",
+        "name": "Le Deauvillois",
+        "address": "7209 boul. Bourque, Sherbrooke",
+        "priceCents": 154.9,
+        "kmAlong": 133.5,
+        "detourKm": 0,
+        "detourMin": 0.6,
+        "costDollars": 61.97,
+        "savesDollars": 0
+      },
+      "saves": 3.87,
+      "beforeLeaving": {
+        "id": 1916,
+        "brand": "Petro-Canada",
+        "name": "LES ENTREPRISES JULIE LABELLE INC",
+        "address": "3176 Taschereau, Longueuil",
+        "priceCents": 145.9,
+        "kmAlong": 9.2,
+        "detourKm": 4.2,
+        "detourMin": 10,
+        "costDollars": 58.88,
+        "savesDollars": 3.09,
+        "costsMoreDollars": 0.78
+      },
+      "stations": 83,
+      "priceRange": [
+        144.9,
+        191.9
+      ]
+    },
+    {
+      "from": "Montréal",
+      "to": "Québec",
+      "distanceKm": 254.4,
+      "durationMin": 207,
+      "longTrip": true,
+      "referenceOnTheWay": true,
+      "pick": {
+        "id": 1597,
+        "brand": "Petro-Canada",
+        "name": "9067-5604 QUEBEC INC",
+        "address": "21 Curé-Poirier ouest, Longueuil",
+        "priceCents": 142.9,
+        "kmAlong": 7.2,
+        "detourKm": 1.1,
+        "detourMin": 7.8,
+        "costDollars": 57.29,
+        "savesDollars": 0.71
+      },
+      "reference": {
+        "id": 1713,
+        "brand": "Shell",
+        "name": "9530-5934 Québec Inc.",
+        "address": "569 rue Principale, Sainte-Hélène-de-Bagot",
+        "priceCents": 144.9,
+        "kmAlong": 76.9,
+        "detourKm": 0.3,
+        "detourMin": 1.2,
+        "costDollars": 58,
+        "savesDollars": 0
+      },
+      "saves": 0.71,
+      "beforeLeaving": {
+        "id": 1597,
+        "brand": "Petro-Canada",
+        "name": "9067-5604 QUEBEC INC",
+        "address": "21 Curé-Poirier ouest, Longueuil",
+        "priceCents": 142.9,
+        "kmAlong": 7.2,
+        "detourKm": 1.1,
+        "detourMin": 7.8,
+        "costDollars": 57.29,
+        "savesDollars": 0.71,
+        "costsMoreDollars": 0
+      },
+      "stations": 87,
+      "priceRange": [
+        142.9,
+        175.9
+      ]
+    }
+  ],
+  "trends": {
+    "place": "Montréal",
+    "stations": 161,
+    "now": {
+      "at": "2026-12-05T04:45:00.478106+00:00",
+      "lowestCents": 142.9,
+      "medianCents": 155.9,
+      "stations": 161
+    },
+    "yesterday": {
+      "at": "2026-12-04T04:45:00.478106+00:00",
+      "medianCents": 155.9,
+      "nowMedianCents": 155.9,
+      "stations": 161
+    },
+    "lastWeek": {
+      "at": "2026-11-28T04:45:00.478106+00:00",
+      "medianCents": 154.9,
+      "nowMedianCents": 155.9,
+      "stations": 161
+    },
+    "low": {
+      "stationId": 1597,
+      "name": "9067-5604 QUEBEC INC",
+      "brand": "Petro-Canada",
+      "priceCents": 142.9,
+      "from": "2026-12-04T21:45:00.326977+00:00",
+      "to": null,
+      "stillNow": true
+    },
+    "last24h": {
+      "medianMin": 152.9,
+      "medianMax": 169.9,
+      "lowestMin": 142.9
+    },
+    "jump": null,
+    "pattern": {
+      "jumpsAround": "00:00:00",
+      "lowestFromHour": 18,
+      "lowestToHour": 23,
+      "days": 22,
+      "cheapestDays": null,
+      "weeks": 2
+    }
+  },
+  "spreads": {
+    "note": "Costco left out: it sells to members only, and Best near you leaves it out unless the car says otherwise.",
+    "regions": [
+      {
+        "region": "Montréal",
+        "stations": 224,
+        "lowest": 142.9,
+        "median": 157.4,
+        "highest": 178.9,
+        "lowestVsMedianOnFill": 5.8,
+        "spreadOnFill": 14.4
+      },
+      {
+        "region": "Laval",
+        "stations": 70,
+        "lowest": 145.8,
+        "median": 154.4,
+        "highest": 170.9,
+        "lowestVsMedianOnFill": 3.44,
+        "spreadOnFill": 10.04
+      },
+      {
+        "region": "Capitale-Nationale",
+        "stations": 212,
+        "lowest": 148.9,
+        "median": 156.9,
+        "highest": 201.4,
+        "lowestVsMedianOnFill": 3.2,
+        "spreadOnFill": 21
+      },
+      {
+        "region": "Outaouais",
+        "stations": 95,
+        "lowest": 135,
+        "median": 138.4,
+        "highest": 165.9,
+        "lowestVsMedianOnFill": 1.36,
+        "spreadOnFill": 12.36
+      },
+      {
+        "region": "Estrie",
+        "stations": 177,
+        "lowest": 143.9,
+        "median": 154.9,
+        "highest": 166.9,
+        "lowestVsMedianOnFill": 4.4,
+        "spreadOnFill": 9.2
+      },
+      {
+        "region": "Mauricie",
+        "stations": 119,
+        "lowest": 145.9,
+        "median": 151.9,
+        "highest": 192.4,
+        "lowestVsMedianOnFill": 2.4,
+        "spreadOnFill": 18.6
+      }
+    ],
+    "downtownMontreal": {
+      "radiusKm": 3,
+      "stations": 14,
+      "lowest": 160.9,
+      "highest": 165.9,
+      "spreadOnFill": 2
+    }
+  },
+  "estimate": {
+    "fillsPerYear": 52,
+    "medianSaves": 0.25,
+    "bestSaves": 4.43,
+    "perYearMedian": 13,
+    "perYearBest": 230
+  },
+  "shots": {
+    "best-desktop": "Trois-Rivières",
+    "best-phone": "Laval",
+    "trip-desktop": "Montréal",
+    "details-phone": "Trois-Rivières",
+    "compare-phone": "Montréal",
+    "trends-card": "Montréal",
+    "map-montreal": "Montréal",
+    "cheapest-not-worth-it": "Gatineau"
+  },
+  "compare": [
+    2157,
+    2085,
+    1597,
+    1987
+  ]
+}

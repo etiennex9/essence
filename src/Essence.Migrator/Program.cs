@@ -11,7 +11,7 @@ var builder = Host.CreateApplicationBuilder(args);
 var adminConnectionString = builder.Configuration.GetConnectionString("Admin");
 var writerPassword = builder.Configuration["Roles:WriterPassword"];
 var readerPassword = builder.Configuration["Roles:ReaderPassword"];
-// Optional: the API's role for the usage counts (README → Usage).
+// Optional: the API's role for the usage counts (docs/usage.md).
 var usagePassword = builder.Configuration["Roles:UsagePassword"];
 if (string.IsNullOrWhiteSpace(adminConnectionString) || string.IsNullOrWhiteSpace(writerPassword) || string.IsNullOrWhiteSpace(readerPassword))
 {

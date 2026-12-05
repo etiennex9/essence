@@ -2,7 +2,7 @@
 """Redeploys a TrueNAS custom app when an image it runs has a new digest under the same tag.
 
 TrueNAS checks for image updates once a day, then waits for a click on Update. Run this instead from a TrueNAS cron job,
-as root, every 5 minutes (README → Deploy has the setup):
+as root, every 5 minutes (docs/deployment.md has the setup):
 
     python3 /mnt/POOL/scripts/truenas-autodeploy.py essence --snapshot POOL/apps/essence/postgres
 

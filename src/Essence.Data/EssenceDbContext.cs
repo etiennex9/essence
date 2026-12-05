@@ -117,7 +117,7 @@ public sealed class EssenceDbContext(DbContextOptions<EssenceDbContext> options)
             e.HasOne(x => x.Station).WithMany().HasForeignKey(x => x.StationId).OnDelete(DeleteBehavior.Restrict);
         });
 
-        // The usage counts (README → Usage), apart from the stations' data: their own role writes them.
+        // The usage counts (docs/usage.md), apart from the stations' data: their own role writes them.
         modelBuilder.Entity<AndroidUsage>(e =>
         {
             e.ToTable("usage_android");

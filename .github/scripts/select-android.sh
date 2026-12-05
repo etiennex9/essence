@@ -8,12 +8,12 @@
 # in android.yml's paths.
 #
 # With --labels, a change that came through a pull request labelled "web only" doesn't count: Essence.UI is the web app's
-# too, and only a person can tell that a change to it matters only there (README → Android app releases). Each commit on
-# main's first-parent line in the range is looked up on GitHub with gh: a merge commit is its pull request's, and its diff
-# from its first parent is what the pull request brought. A commit counts when its pull request isn't labelled, when it
-# has none, when GitHub can't say, and when it changes src/Essence.Mobile, which can't be web only. So does every commit
-# when the range's start isn't on that line, and a change to the workflow or this script still builds, as above. Without
-# --labels, nothing is looked up: the log lists what would be.
+# too, and only a person can tell that a change to it matters only there (docs/versions.md → Android app releases). Each
+# commit on main's first-parent line in the range is looked up on GitHub with gh: a merge commit is its pull request's,
+# and its diff from its first parent is what the pull request brought. A commit counts when its pull request isn't
+# labelled, when it has none, when GitHub can't say, and when it changes src/Essence.Mobile, which can't be web only. So
+# does every commit when the range's start isn't on that line, and a change to the workflow or this script still builds,
+# as above. Without --labels, nothing is looked up: the log lists what would be.
 #
 # Usage: select-android.sh [--labels] [<range>], e.g. select-android.sh --labels 06f1a06..HEAD
 set -eo pipefail
