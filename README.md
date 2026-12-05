@@ -10,10 +10,10 @@ tracking: Essence runs on a server of your own, or on one someone runs for you.
 
 <p align="center">
   <img src="docs/images/best-desktop.webp" width="900"
-       alt="Best near you in Trois-Rivières: the Ultramar 4.5 km away at 145.9 ¢/L saves $4.05 on 40 litres over the closest station, a Petro-Canada at 158.7 ¢/L">
+       alt="Best near you in Trois-Rivières: the Esso 1.8 km away at 145.9 ¢/L saves $4.43 on 40 litres over the closest station, a Petro-Canada at 157.9 ¢/L">
 </p>
-<p align="center"><sub>Trois-Rivières on Wednesday, 2 December 2026, at 6:50 p.m.: the Ultramar 4.5 km away saves
-$4.05 on a 40 L fill-up compared with the closest station, after the 9 km there and back.</sub></p>
+<p align="center"><sub>Trois-Rivières on Friday, 4 December 2026, at 11:45 p.m.: the Esso 1.8 km away saves $4.43 on
+a 40 L fill-up compared with the closest station, after the 3.7 km there and back.</sub></p>
 
 ## What it does
 
@@ -37,7 +37,7 @@ $4.05 on a 40 L fill-up compared with the closest station, after the 9 km there 
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/best-phone.webp" width="250" alt="Best near you on a phone, in Gatineau: the Shell at 135.3 ¢/L saves $2.18 over the closest station"></td>
+    <td align="center"><img src="docs/images/best-phone.webp" width="250" alt="Best near you on a phone, in Laval: the Esso at 148.9 ¢/L saves $1.25 over the closest station"></td>
     <td align="center"><img src="docs/images/details-phone.webp" width="250" alt="A station's details: its prices, its hours and its price history over 30 days"></td>
     <td align="center"><img src="docs/images/compare-phone.webp" width="250" alt="Four Montréal stations compared over a week"></td>
   </tr>
@@ -50,7 +50,7 @@ $4.05 on a 40 L fill-up compared with the closest station, after the 9 km there 
 
 ## How much can it save?
 
-Real prices, read on Wednesday, 2 December 2026, at 6:50 p.m. (regular gasoline, *Régulier*), for the app's typical
+Real prices, read on Friday, 4 December 2026, at 11:45 p.m. (regular gasoline, *Régulier*), for the app's typical
 car: 40 litres bought at a stop, 8.5 L/100 km. Prices change every few minutes; the figures below and the web
 screenshots come from the same moment ([savings.json](docs/screenshots/savings.json)).
 
@@ -62,87 +62,89 @@ picked only if it saves at least $0.25 and its round trip takes at most 10 minut
 minutes unless you change it); one that takes longer is still listed, marked *over 10 min*. Stations whose brand says
 they'll be closed when you get there are left out.
 
-In Trois-Rivières, the closest station, a Petro-Canada 200 m away, charged 158.7 ¢/L: $63.55 for 40 L with the short
-drive there and back. An Ultramar 4.5 km away charged 145.9 ¢/L. That's 12.8 ¢ less, worth $5.12 on 40 L, less about
-$1.07 for the extra driving, 9 km there and back: $59.50 in all, **$4.05 saved**.
+In Trois-Rivières, the closest station, a Petro-Canada 200 m away, charged 157.9 ¢/L: $63.23 for 40 L with the short
+drive there and back. An Esso 1.8 km away charged 145.9 ¢/L. That's 12 ¢ less, worth $4.80 on 40 L, less about $0.37
+for the extra driving, 3.7 km there and back: $58.80 in all, **$4.43 saved**.
 
 ### Near you
 
 | Starting from | The closest station | Essence's pick | Saves |
 |---|---|---|--:|
-| Trois-Rivières | Petro-Canada, 158.7 ¢, 0.2 km | Ultramar, 145.9 ¢, 4.5 km | **$4.05** |
-| Gatineau | Esso, 141.9 ¢, 1.0 km | Shell, 135.3 ¢, 2.8 km | **$2.18** |
-| Longueuil | Petro-Canada, 156.9 ¢, 1.5 km | Super Gaz, 151.9 ¢, 3.3 km | **$1.55** |
-| Sherbrooke | Petro-Canada, 158.9 ¢, 1.4 km | Ultramar, 154.9 ¢, 1.9 km | **$1.51** |
-| Montréal (downtown) | Esso, 158.9 ¢, 1.8 km | Petro-Canada, 157.9 ¢, 2.0 km | **$0.35** |
-| Laval | Ultramar, 149.9 ¢, 1.9 km | the closest is the best value | — |
-| Québec City | Esso, 158.9 ¢, 0.7 km | the closest is the best value | — |
-| Saguenay | Ultramar, 143.9 ¢, 0.3 km | the closest is the best value | — |
+| Trois-Rivières | Petro-Canada, 157.9 ¢, 0.2 km | Esso, 145.9 ¢, 1.8 km | **$4.43** |
+| Laval | Petro-Canada, 153.9 ¢, 2.1 km | Esso, 148.9 ¢, 5.2 km | **$1.25** |
+| Montréal (downtown) | Esso, 163.9 ¢, 1.8 km | Petro-Canada, 160.9 ¢, 2.0 km | **$1.15** |
+| Longueuil | Petro-Canada, 145.9 ¢, 1.5 km | Petro-Canada, 142.9 ¢, 4.5 km | **$0.49** |
+| Gatineau | Esso, 135.3 ¢, 1.0 km | the closest is the best value | — |
+| Sherbrooke | Petro-Canada, 154.9 ¢, 1.4 km | the closest is the best value | — |
+| Québec City | Esso, 148.9 ¢, 0.7 km | the closest is the best value | — |
+| Saguenay | Ultramar, 142.7 ¢, 0.3 km | the closest is the best value | — |
 
 <sub>From each city's centre. Where the closest station is already the best value, Essence says so rather than send you
 further.</sub>
 
 ### Why not just the cheapest?
 
-Because the drive costs too. In Laval, the cheapest station around, a Shell in Bois-des-Filion at 146.9 ¢, was 3 ¢
-cheaper than the closest one, an Ultramar at 149.9 ¢ 1.9 km away. But it was 10.9 km away: once the fuel to get there
-and back is counted, the fill-up would have cost $61.46 there against $60.44 at the closest, $1.02 *more*. Essence
-shows it, as *Cheapest*, and says the closest is as good as it gets.
+Because the drive costs too. In Gatineau, the cheapest station around, a Petro-Canada at 135.0 ¢, was 0.3 ¢ cheaper
+than the closest one, an Esso at 135.3 ¢ 1.0 km away. But it was 3.9 km away: once the fuel to get there and back is
+counted, the fill-up would have cost $54.77 there against $54.25 at the closest, $0.52 *more*. Essence shows it, as
+*Cheapest*, and says the closest is as good as it gets.
 
 <p align="center"><img src="docs/images/cheapest-not-worth-it.webp" width="560"
-     alt="Best near you in Laval: the closest station is the best value; the cheapest, 10.9 km away, costs more once the drive is counted"></p>
+     alt="Best near you in Gatineau: the closest station is the best value; the cheapest, 3.9 km away, costs more once the drive is counted"></p>
 
-From downtown Montréal, the cheapest station was 10 ¢ below the closest one, but 11 km away across the city: it would
-have saved $1.53, for a round trip more than 10 minutes longer. Essence lists it, and doesn't pick it.
+From downtown Montréal, the cheapest station was 21 ¢ below the closest one, but 11 km away in Longueuil, across the
+river: it would have saved $6.20, for a round trip more than 10 minutes longer. Essence lists it, marked *over 10 min*,
+and picks it only if you allow longer detours.
 
 ### On the way
 
 On a trip, the saving is counted against the cheapest station right on your way, with no detour.
 
-- **Montréal → Sherbrooke** (148 km): stopping at the Petro-Canada in Ange-Gardien, at km 59 (146.9 ¢, a 2-minute
-  detour), instead of the Petro-Canada in Magog right on the way at km 126 (154.9 ¢), **saves $3.17**, detour included.
-  Filling up in Brossard, in the trip's first 10 km, would have cost $3.10 more.
-- **Montréal → Québec City** (254 km): the best stop is right on the way, at the Shell in Sainte-Hélène-de-Bagot at
-  km 77 (144.9 ¢). Filling up in Longueuil, in the trip's first 10 km, would have cost $2.76 more.
+- **Montréal → Sherbrooke** (148 km): stopping at the Petro-Canada in Ange-Gardien, at km 59 (144.9 ¢, a 2-minute
+  detour), instead of the Petro-Canada in Sherbrooke right on the way at km 134 (154.9 ¢), **saves $3.87**, detour
+  included. Filling up in Longueuil, in the trip's first 10 km, would have cost $0.78 more.
+- **Montréal → Québec City** (254 km): the best stop is right after leaving, at the Petro-Canada in Longueuil at km 7
+  (142.9 ¢, an 8-minute detour), **$0.71** less than the Shell in Sainte-Hélène-de-Bagot right on the way at km 77
+  (144.9 ¢).
 
 <p align="center"><img src="docs/images/trip-desktop.webp" width="900"
-     alt="Best on the way from Montréal to Sherbrooke: the route, the stations along it, and the stop that saves $3.17"></p>
+     alt="Best on the way from Montréal to Sherbrooke: the route, the stations along it, and the stop that saves $3.87"></p>
 
 ### Same region, very different prices
 
-The same litre of gas, on the same evening, in the same region (Costco aside, as it sells to members only):
+The same litre of gas, on the same night, in the same region (Costco aside, as it sells to members only):
 
 | Region | Stations | Lowest | Median | Highest | Lowest vs median, on 40 L |
 |---|--:|--:|--:|--:|--:|
-| Montréal | 223 | 146.9 ¢ | 157.9 ¢ | 178.9 ¢ | $4.40 |
-| Laval | 70 | 146.9 ¢ | 149.9 ¢ | 165.9 ¢ | $1.20 |
-| Capitale-Nationale | 212 | 149.9 ¢ | 158.9 ¢ | 201.4 ¢ | $3.60 |
-| Outaouais | 95 | 135.3 ¢ | 141.9 ¢ | 165.9 ¢ | $2.64 |
-| Estrie | 176 | 143.9 ¢ | 158.9 ¢ | 166.9 ¢ | $6.00 |
-| Mauricie | 119 | 145.9 ¢ | 155.9 ¢ | 192.4 ¢ | $4.00 |
+| Montréal | 224 | 142.9 ¢ | 157.4 ¢ | 178.9 ¢ | $5.80 |
+| Laval | 70 | 145.8 ¢ | 154.4 ¢ | 170.9 ¢ | $3.44 |
+| Capitale-Nationale | 212 | 148.9 ¢ | 156.9 ¢ | 201.4 ¢ | $3.20 |
+| Outaouais | 95 | 135.0 ¢ | 138.4 ¢ | 165.9 ¢ | $1.36 |
+| Estrie | 177 | 143.9 ¢ | 154.9 ¢ | 166.9 ¢ | $4.40 |
+| Mauricie | 119 | 145.9 ¢ | 151.9 ¢ | 192.4 ¢ | $2.40 |
 
-The cheaper stations aren't always next door, though: the 14 within 3 km of downtown Montréal were all at 157.9 or
-158.9 ¢. The cheaper ones were a few kilometres out, where the drive starts to count, which is what Best near you
+The cheaper stations aren't always next door, though: the 14 within 3 km of downtown Montréal were all between 160.9
+and 165.9 ¢. The cheaper ones were a few kilometres out, where the drive starts to count, which is what Best near you
 weighs.
 
 <p align="center"><img src="docs/images/map-montreal.webp" width="900"
      alt="The map around downtown Montréal, each station with its price"></p>
-<p align="center"><sub>The <i>C</i> at 149.9 ¢ is a Costco, for members only: Best near you leaves it out unless your car
+<p align="center"><sub>The <i>C</i> at 156.9 ¢ is a Costco, for members only: Best near you leaves it out unless your car
 says you're a member.</sub></p>
 
 ### When to fill up
 
-Prices around Montréal usually go up around midnight, and are lowest in the evening. That evening, the median there
-was 157.9 ¢ and the lowest 148.9 ¢ (9 ¢ less, $3.60 on 40 L); in the 24 hours before, the lowest price was 143.9 ¢, the
-night before, until the midnight rise. Best near you shows this for wherever you are:
+Prices around Montréal usually go up around midnight, and are lowest in the evening. That night, just before midnight,
+the median there was 155.9 ¢ and the lowest 142.9 ¢ (13 ¢ less, $5.20 on 40 L), at a Petro-Canada in Longueuil that had
+been at that price since 4:45 p.m. Best near you shows this for wherever you are:
 
 <p align="center"><img src="docs/images/trends-card.webp" width="560"
      alt="Prices around here in Montréal: the lowest and median now, against yesterday and last week, the last 24 hours, and when prices usually go up"></p>
 
 ### What it could add up to (an estimate)
 
-Filling up once a week, 52 times a year: at the median of the eight savings above ($0.93, counting the cities where
-the closest station was already the best), about **$48 a year**; at Trois-Rivières' $4.05, about **$211 a year**. The
+Filling up once a week, 52 times a year: at the median of the eight savings above ($0.25, counting the four cities
+where the closest station was already the best), about **$13 a year**; at Trois-Rivières' $4.43, about **$230 a year**. The
 real figure depends on where you'd have stopped otherwise, on your car and on the day: it's an illustration, not a
 promise. On a trip, or when you time a fill-up for the evening, the difference can be larger.
 

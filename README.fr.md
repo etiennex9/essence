@@ -11,10 +11,10 @@ celui de quelqu'un qui l'héberge pour vous.
 
 <p align="center">
   <img src="docs/images/fr/best-desktop.webp" width="900"
-       alt="Meilleur choix près de vous à Trois-Rivières : l'Ultramar à 4,5 km, à 145,9 ¢/L, fait économiser 4,05 $ sur 40 litres par rapport à la station la plus proche, un Petro-Canada à 158,7 ¢/L">
+       alt="Meilleur choix près de vous à Trois-Rivières : l'Esso à 1,8 km, à 145,9 ¢/L, fait économiser 4,43 $ sur 40 litres par rapport à la station la plus proche, un Petro-Canada à 157,9 ¢/L">
 </p>
-<p align="center"><sub>Trois-Rivières, le mercredi 2 décembre 2026 à 18 h 50 : l'Ultramar à 4,5 km fait économiser
-4,05 $ sur un plein de 40 L par rapport à la station la plus proche, en comptant les 9 km aller-retour.</sub></p>
+<p align="center"><sub>Trois-Rivières, le vendredi 4 décembre 2026 à 23 h 45 : l'Esso à 1,8 km fait économiser 4,43 $
+sur un plein de 40 L par rapport à la station la plus proche, en comptant les 3,7 km aller-retour.</sub></p>
 
 ## Ce qu'elle fait
 
@@ -41,7 +41,7 @@ celui de quelqu'un qui l'héberge pour vous.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/fr/best-phone.webp" width="250" alt="Meilleur choix près de vous sur un téléphone, à Gatineau : le Shell à 135,3 ¢/L fait économiser 2,18 $ par rapport à la station la plus proche"></td>
+    <td align="center"><img src="docs/images/fr/best-phone.webp" width="250" alt="Meilleur choix près de vous sur un téléphone, à Laval : l'Esso à 148,9 ¢/L fait économiser 1,25 $ par rapport à la station la plus proche"></td>
     <td align="center"><img src="docs/images/fr/details-phone.webp" width="250" alt="Le détail d'une station : ses prix, ses heures et l'historique de ses prix sur 30 jours"></td>
     <td align="center"><img src="docs/images/fr/compare-phone.webp" width="250" alt="Quatre stations de Montréal comparées sur une semaine"></td>
   </tr>
@@ -54,7 +54,7 @@ celui de quelqu'un qui l'héberge pour vous.
 
 ## Combien peut-on économiser?
 
-Des prix réels, relevés le mercredi 2 décembre 2026 à 18 h 50 (essence ordinaire, *Régulier*), pour la voiture type de
+Des prix réels, relevés le vendredi 4 décembre 2026 à 23 h 45 (essence ordinaire, *Régulier*), pour la voiture type de
 l'application : 40 litres achetés à un arrêt, 8,5 L/100 km. Les prix changent aux quelques minutes; les chiffres
 ci-dessous et les captures d'écran Web viennent du même moment ([savings.json](docs/screenshots/savings.json)).
 
@@ -67,92 +67,92 @@ son aller-retour prend au plus 10 minutes de plus (le plus long détour que vous
 pas changé); une station plus longue à atteindre reste dans la liste, marquée *plus de 10 min*. Les stations dont la
 bannière indique qu'elles seront fermées à votre arrivée sont écartées.
 
-À Trois-Rivières, la station la plus proche, un Petro-Canada à 200 m, affichait 158,7 ¢/L : 63,55 $ pour 40 L avec le
-court aller-retour. Un Ultramar à 4,5 km affichait 145,9 ¢/L. C'est 12,8 ¢ de moins, soit 5,12 $ sur 40 L, moins
-environ 1,07 $ pour la route en plus, 9 km aller-retour : 59,50 $ en tout, **4,05 $ d'économie**.
+À Trois-Rivières, la station la plus proche, un Petro-Canada à 200 m, affichait 157,9 ¢/L : 63,23 $ pour 40 L avec le
+court aller-retour. Un Esso à 1,8 km affichait 145,9 ¢/L. C'est 12 ¢ de moins, soit 4,80 $ sur 40 L, moins environ
+0,37 $ pour la route en plus, 3,7 km aller-retour : 58,80 $ en tout, **4,43 $ d'économie**.
 
 ### Près de vous
 
 | Au départ de | La station la plus proche | Le choix d'Essence | Économie |
 |---|---|---|--:|
-| Trois-Rivières | Petro-Canada, 158,7 ¢, 0,2 km | Ultramar, 145,9 ¢, 4,5 km | **4,05 $** |
-| Gatineau | Esso, 141,9 ¢, 1,0 km | Shell, 135,3 ¢, 2,8 km | **2,18 $** |
-| Longueuil | Petro-Canada, 156,9 ¢, 1,5 km | Super Gaz, 151,9 ¢, 3,3 km | **1,55 $** |
-| Sherbrooke | Petro-Canada, 158,9 ¢, 1,4 km | Ultramar, 154,9 ¢, 1,9 km | **1,51 $** |
-| Montréal (centre-ville) | Esso, 158,9 ¢, 1,8 km | Petro-Canada, 157,9 ¢, 2,0 km | **0,35 $** |
-| Laval | Ultramar, 149,9 ¢, 1,9 km | la plus proche est le meilleur choix | — |
-| Québec | Esso, 158,9 ¢, 0,7 km | la plus proche est le meilleur choix | — |
-| Saguenay | Ultramar, 143,9 ¢, 0,3 km | la plus proche est le meilleur choix | — |
+| Trois-Rivières | Petro-Canada, 157,9 ¢, 0,2 km | Esso, 145,9 ¢, 1,8 km | **4,43 $** |
+| Laval | Petro-Canada, 153,9 ¢, 2,1 km | Esso, 148,9 ¢, 5,2 km | **1,25 $** |
+| Montréal (centre-ville) | Esso, 163,9 ¢, 1,8 km | Petro-Canada, 160,9 ¢, 2,0 km | **1,15 $** |
+| Longueuil | Petro-Canada, 145,9 ¢, 1,5 km | Petro-Canada, 142,9 ¢, 4,5 km | **0,49 $** |
+| Gatineau | Esso, 135,3 ¢, 1,0 km | la plus proche est le meilleur choix | — |
+| Sherbrooke | Petro-Canada, 154,9 ¢, 1,4 km | la plus proche est le meilleur choix | — |
+| Québec | Esso, 148,9 ¢, 0,7 km | la plus proche est le meilleur choix | — |
+| Saguenay | Ultramar, 142,7 ¢, 0,3 km | la plus proche est le meilleur choix | — |
 
 <sub>Au départ du centre de chaque ville. Là où la station la plus proche est déjà le meilleur choix, Essence le dit
 plutôt que de vous envoyer plus loin.</sub>
 
 ### Pourquoi pas simplement la moins chère?
 
-Parce que le trajet coûte aussi. À Laval, la station la moins chère des environs, un Shell à Bois-des-Filion à
-146,9 ¢, était 3 ¢ moins chère que la plus proche, un Ultramar à 149,9 ¢ à 1,9 km. Mais elle était à 10,9 km : une fois
-l'essence de l'aller-retour comptée, le plein y aurait coûté 61,46 $ contre 60,44 $ à la plus proche, 1,02 $ *de plus*.
+Parce que le trajet coûte aussi. À Gatineau, la station la moins chère des environs, un Petro-Canada à 135,0 ¢, était
+0,3 ¢ moins chère que la plus proche, un Esso à 135,3 ¢ à 1,0 km. Mais elle était à 3,9 km : une fois l'essence de
+l'aller-retour comptée, le plein y aurait coûté 54,77 $ contre 54,25 $ à la plus proche, 0,52 $ *de plus*.
 Essence l'affiche sous *La moins chère*, et dit que la plus proche est le meilleur choix.
 
 <p align="center"><img src="docs/images/fr/cheapest-not-worth-it.webp" width="560"
-     alt="Meilleur choix près de vous à Laval : la station la plus proche est le meilleur choix; la moins chère, à 10,9 km, coûte plus cher une fois le trajet compté"></p>
+     alt="Meilleur choix près de vous à Gatineau : la station la plus proche est le meilleur choix; la moins chère, à 3,9 km, coûte plus cher une fois le trajet compté"></p>
 
-Depuis le centre-ville de Montréal, la station la moins chère affichait 10 ¢ de moins que la plus proche, mais elle
-était à 11 km, de l'autre côté de la ville : elle aurait fait économiser 1,53 $, pour un aller-retour plus long de plus
-de 10 minutes. Essence l'affiche, sans la choisir.
+Depuis le centre-ville de Montréal, la station la moins chère affichait 21 ¢ de moins que la plus proche, mais elle
+était à 11 km, à Longueuil, de l'autre côté du fleuve : elle aurait fait économiser 6,20 $, pour un aller-retour plus
+long de plus de 10 minutes. Essence l'affiche, marquée *plus de 10 min*, et ne la choisit que si vous acceptez des
+détours plus longs.
 
 ### En chemin
 
 Sur un trajet, l'économie est calculée par rapport à la station la moins chère directement sur votre chemin, sans
 détour.
 
-- **Montréal → Sherbrooke** (148 km) : s'arrêter au Petro-Canada d'Ange-Gardien, au km 59 (146,9 ¢, 2 minutes de
-  détour), plutôt qu'au Petro-Canada de Magog, sur le chemin au km 126 (154,9 ¢), **fait économiser 3,17 $**, détour
-  compris. Faire le plein à Brossard, dans les 10 premiers kilomètres, aurait coûté 3,10 $ de plus.
-- **Montréal → Québec** (254 km) : le meilleur arrêt est directement sur le chemin, au Shell de
-  Sainte-Hélène-de-Bagot, au km 77 (144,9 ¢). Faire le plein à Longueuil, dans les 10 premiers kilomètres, aurait coûté
-  2,76 $ de plus.
+- **Montréal → Sherbrooke** (148 km) : s'arrêter au Petro-Canada d'Ange-Gardien, au km 59 (144,9 ¢, 2 minutes de
+  détour), plutôt qu'au Petro-Canada de Sherbrooke, sur le chemin au km 134 (154,9 ¢), **fait économiser 3,87 $**,
+  détour compris. Faire le plein à Longueuil, dans les 10 premiers kilomètres, aurait coûté 0,78 $ de plus.
+- **Montréal → Québec** (254 km) : le meilleur arrêt est tout de suite après le départ, au Petro-Canada de Longueuil,
+  au km 7 (142,9 ¢, 8 minutes de détour), **0,71 $** de moins qu'au Shell de Sainte-Hélène-de-Bagot, sur le chemin au
+  km 77 (144,9 ¢).
 
 <p align="center"><img src="docs/images/fr/trip-desktop.webp" width="900"
-     alt="Meilleur choix en chemin de Montréal à Sherbrooke : le trajet, les stations le long du chemin et l'arrêt qui fait économiser 3,17 $"></p>
+     alt="Meilleur choix en chemin de Montréal à Sherbrooke : le trajet, les stations le long du chemin et l'arrêt qui fait économiser 3,87 $"></p>
 
 ### Même région, des prix très différents
 
-Le même litre d'essence, le même soir, dans la même région (sans Costco, réservé à ses membres) :
+Le même litre d'essence, la même nuit, dans la même région (sans Costco, réservé à ses membres) :
 
 | Région | Stations | Le plus bas | Prix médian | Le plus haut | Le plus bas par rapport au prix médian, sur 40 L |
 |---|--:|--:|--:|--:|--:|
-| Montréal | 223 | 146,9 ¢ | 157,9 ¢ | 178,9 ¢ | 4,40 $ |
-| Laval | 70 | 146,9 ¢ | 149,9 ¢ | 165,9 ¢ | 1,20 $ |
-| Capitale-Nationale | 212 | 149,9 ¢ | 158,9 ¢ | 201,4 ¢ | 3,60 $ |
-| Outaouais | 95 | 135,3 ¢ | 141,9 ¢ | 165,9 ¢ | 2,64 $ |
-| Estrie | 176 | 143,9 ¢ | 158,9 ¢ | 166,9 ¢ | 6,00 $ |
-| Mauricie | 119 | 145,9 ¢ | 155,9 ¢ | 192,4 ¢ | 4,00 $ |
+| Montréal | 224 | 142,9 ¢ | 157,4 ¢ | 178,9 ¢ | 5,80 $ |
+| Laval | 70 | 145,8 ¢ | 154,4 ¢ | 170,9 ¢ | 3,44 $ |
+| Capitale-Nationale | 212 | 148,9 ¢ | 156,9 ¢ | 201,4 ¢ | 3,20 $ |
+| Outaouais | 95 | 135,0 ¢ | 138,4 ¢ | 165,9 ¢ | 1,36 $ |
+| Estrie | 177 | 143,9 ¢ | 154,9 ¢ | 166,9 ¢ | 4,40 $ |
+| Mauricie | 119 | 145,9 ¢ | 151,9 ¢ | 192,4 ¢ | 2,40 $ |
 
 Les stations moins chères ne sont toutefois pas toujours à côté : les 14 stations dans un rayon de 3 km du centre-ville
-de Montréal affichaient toutes 157,9 ou 158,9 ¢. Les moins chères étaient à quelques kilomètres, là où le trajet commence à
+de Montréal affichaient toutes entre 160,9 et 165,9 ¢. Les moins chères étaient à quelques kilomètres, là où le trajet commence à
 compter, et c'est ce que Meilleur choix près de vous soupèse.
 
 <p align="center"><img src="docs/images/fr/map-montreal.webp" width="900"
      alt="La carte autour du centre-ville de Montréal, chaque station avec son prix"></p>
-<p align="center"><sub>Le <i>C</i> à 149,9 ¢ est un Costco, réservé à ses membres : Meilleur choix près de vous l'écarte,
+<p align="center"><sub>Le <i>C</i> à 156,9 ¢ est un Costco, réservé à ses membres : Meilleur choix près de vous l'écarte,
 sauf si votre voiture indique que vous en êtes membre.</sub></p>
 
 ### Quand faire le plein
 
-Autour de Montréal, les prix montent d'habitude vers minuit, et sont au plus bas en soirée. Ce soir-là, le prix médian y
-était de 157,9 ¢ et le plus bas de 148,9 ¢ (9 ¢ de moins, 3,60 $ sur 40 L); dans les 24 heures précédentes, le prix le
-plus bas avait été de 143,9 ¢, la veille au soir, jusqu'à la hausse de minuit. Meilleur choix près de vous le montre pour
-l'endroit où vous êtes :
+Autour de Montréal, les prix montent d'habitude vers minuit, et sont au plus bas en soirée. Cette nuit-là, juste avant
+minuit, le prix médian y était de 155,9 ¢ et le plus bas de 142,9 ¢ (13 ¢ de moins, 5,20 $ sur 40 L), à un Petro-Canada
+de Longueuil qui affichait ce prix depuis 16 h 45. Meilleur choix près de vous le montre pour l'endroit où vous êtes :
 
 <p align="center"><img src="docs/images/fr/trends-card.webp" width="560"
      alt="Les prix dans le secteur à Montréal : le prix le plus bas et le prix médian maintenant, par rapport à hier et à la semaine dernière, les dernières 24 heures, et quand les prix montent d'habitude"></p>
 
 ### Ce que ça pourrait représenter (une estimation)
 
-En faisant le plein une fois par semaine, 52 fois par année : à la médiane des huit économies ci-dessus (0,93 $, en
-comptant les villes où la station la plus proche était déjà le meilleur choix), environ **48 $ par année**; aux 4,05 $
-de Trois-Rivières, environ **211 $ par année**. Le chiffre réel dépend de l'endroit où vous vous seriez arrêté
+En faisant le plein une fois par semaine, 52 fois par année : à la médiane des huit économies ci-dessus (0,25 $, en
+comptant les quatre villes où la station la plus proche était déjà le meilleur choix), environ **13 $ par année**; aux
+4,43 $ de Trois-Rivières, environ **230 $ par année**. Le chiffre réel dépend de l'endroit où vous vous seriez arrêté
 autrement, de votre voiture et du jour : c'est une illustration, pas une promesse. Sur un trajet, ou en faisant le plein
 en soirée, l'écart peut être plus grand.
 
