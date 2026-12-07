@@ -26,7 +26,9 @@ public static class SourceHealthEndpoints
                 + "counts nor clears, and the next success clears it. Each source says how many times in a row it failed, its "
                 + "last error and when it last succeeded and was tried. Routing and geocoding don't count, so building their "
                 + "data never fails it. When the database can't be read: 503, `reason` `database unreachable`, no sources.")
-            .Produces<SourceHealthReport>(StatusCodes.Status503ServiceUnavailable);
+            .Produces<SourceHealthReport>(StatusCodes.Status503ServiceUnavailable)
+            // A monitor asking isn't the load (docs/monitoring.md).
+            .DisableHttpMetrics();
         return app;
     }
 

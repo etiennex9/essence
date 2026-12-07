@@ -230,7 +230,8 @@ that points to *README → Versions* (or another section) means the page of that
 - <a id="deploy"></a><a id="rolling-out-each-push-automatically"></a><a id="routing-and-address-search"></a>**[Deploy](docs/deployment.md)**:
   the images, TrueNAS, [rolling out each push automatically](docs/deployment.md#rolling-out-each-push-automatically), and
   [routing and address search](docs/deployment.md#routing-and-address-search).
-- <a id="alerts"></a>**[Alerts](docs/alerts.md)**: being told when a source keeps failing.
+- <a id="alerts"></a>**[Alerts](docs/alerts.md)**: being told when a source keeps failing, or the app slows down.
+- <a id="monitoring"></a>**[Monitoring](docs/monitoring.md)**: how the app holds up under load, in Grafana.
 - <a id="openstreetmap-edits"></a>**[OpenStreetMap edits](docs/openstreetmap-edits.md)**: the OAuth application that
   lets users send hours corrections.
 - <a id="usage"></a>**[Usage](docs/usage.md)**: counting who uses the apps, with no analytics in them.

@@ -75,6 +75,8 @@ services:
       Osm__ApiUrl: ${OSM_API_URL:-https://api.openstreetmap.org}
     ports:
       - "${API_PORT:-8080}:8080"
+      # Its metrics (docs/monitoring.md): /metrics for Prometheus, /health/load for Uptime Kuma.
+      - "${METRICS_PORT:-9464}:9464"
     depends_on:
       migrate:
         condition: service_completed_successfully

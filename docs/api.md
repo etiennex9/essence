@@ -119,7 +119,9 @@ and `temporarilyClosed`.
 Fuel names accept or omit accents (`Regulier` = `Régulier`). Errors are ProblemDetails. Requests are rate limited per client IP
 (`RateLimiting:PermitLimit` per `RateLimiting:WindowSeconds`, 120/60 s by default); `/places/` has a window of its own
 (`RateLimiting:Search:PermitLimit` per `RateLimiting:Search:WindowSeconds`, 60/60 s), so typing doesn't eat the rest.
-`/health`, `/health/sources` and `/alive` aren't limited, so that a monitor never reads a 429 as the app failing. The `X-Forwarded-For`, `-Proto` and `-Prefix`
+`/health`, `/health/sources` and `/alive` aren't limited, so that a monitor never reads a 429 as the app failing, and are
+left out of the load's figures. Those figures, `/metrics` and `/health/load`, are on another port, which the web container
+doesn't forward ([Monitoring](monitoring.md)). The `X-Forwarded-For`, `-Proto` and `-Prefix`
 headers are trusted from private networks only, where the web container that forwards `/api/` lives; that container in turn
 takes the client's address from a reverse proxy on a private network. Allowed CORS origins come from `Cors:AllowedOrigins`:
 in Compose, `CORS_ORIGIN` from `.env`. The web container needs none, since the map calls the API through its own `/api/`.

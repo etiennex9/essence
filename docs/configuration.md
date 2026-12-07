@@ -20,6 +20,9 @@ Every setting can be overridden with environment variables (`Section__Key`).
 | `Archive:Path` / `RetentionDays` | `/data/archive` / 30 | |
 | `Health:MaxImportAgeMinutes` | 15 | API `/health` threshold, and the feed's in `/health/sources`. |
 | `Health:HoursStaleAfterDays` | 21 | An hours source without a success for longer makes `/health`'s `hours` check `Degraded`, and fails it in `/health/sources` (`stale`). |
+| `Health:Load:WindowMinutes` | 5 | The last minutes `/health/load` judges ([Monitoring](monitoring.md)), from 1 to 60. |
+| `Health:Load:MinRequests` | 30 | Fewer requests in the window are never judged. |
+| `Health:Load:MaxP95Milliseconds` / `MaxServerErrorPercent` / `MaxRejectedPercent` | 1000 / 5 / 5 | `/health/load` fails (`slow`, `server errors`, `rate limited`) when 1 request in 20 took longer, or more requests than this share ended in a 5xx but 503, or got a 429. 0 turns a rule off. |
 | `Health:HoursAlertAfterFailures` | 3 | Failed or rejected runs in a row of an hours source that fail it in `/health/sources` ([Alerts](alerts.md)); at least 1. Read by the API, beside the other thresholds. |
 | `Hours:Enabled` | `true` | The ingest's hours worker ([Opening hours](opening-hours.md)). Off, the rows stay as they are. |
 | `Hours:CachePath` | `/data/hours` | Each source's last good download. |
@@ -55,6 +58,7 @@ Every setting can be overridden with environment variables (`Section__Key`).
 | `Osm:AuthUrl` / `ApiUrl` | `https://www.openstreetmap.org` / `https://api.openstreetmap.org` | Where that application signs in and where edits go: `https://master.apis.dev.openstreetmap.org` for both, to test against OpenStreetMap's development server with an application registered there. |
 | `ConnectionStrings:Usage` | (none) | The api's connection as the `essence_usage` role, which writes the usage counts ([Usage](usage.md)). Empty: nothing is counted. |
 | `Roles:UsagePassword` | (none) | The migrator's: the `essence_usage` role's password. Empty: no such role is created. |
+| `Metrics:Port` | 9464 | The api's port for `/metrics` and `/health/load` ([Monitoring](monitoring.md)), which answer there only. The image listens on it (`ASPNETCORE_HTTP_PORTS` `8080;9464`): change both. 0: off. |
 | `RateLimiting:PermitLimit` / `WindowSeconds` | 120 / 60 | Requests per client IP and window, the address search's aside. |
 | `RateLimiting:Search:PermitLimit` / `WindowSeconds` | 60 / 60 | `/places/` requests per client IP and window. |
 
