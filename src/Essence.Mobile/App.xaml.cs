@@ -92,6 +92,9 @@ public partial class App : Application
             ColorTheme.Dark => AppTheme.Dark,
             _ => AppTheme.Unspecified,
         };
+        // Back on Automatic, the page follows the device as Android says it, not as its WebView still does. Also as each
+        // page starts (ThemeSetting.LoadAsync tells the host).
+        MapHost.Current?.ShowDeviceTheme();
         SystemBars.Update();
     }
 

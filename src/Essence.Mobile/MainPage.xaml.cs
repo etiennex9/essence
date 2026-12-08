@@ -39,6 +39,18 @@ public partial class MainPage : ContentPage
 
     public void OnAppResumed() => PlatformWebView?.OnResume();
 
+    /// <summary>
+    /// Tells the page whether the device is light or dark, for Automatic (essenceTheme.js). The WebView's own
+    /// prefers-color-scheme can't say: a theme chosen in Settings is forced on the activity (App.SetTheme), which Android
+    /// passes on to the views only with the device's next change, and the page would keep it once back on Automatic.
+    /// </summary>
+    public void ShowDeviceTheme()
+    {
+        var dark = (Android.Content.Res.Resources.System?.Configuration?.UiMode & Android.Content.Res.UiMode.NightMask)
+            == Android.Content.Res.UiMode.NightYes;
+        PlatformWebView?.EvaluateJavascript($"window.essenceTheme?.device('{(dark ? "dark" : "light")}')", null);
+    }
+
     /// <summary>Lets go of the WebView, which disposes the page's scope and stops its timers.</summary>
     public void Detach()
     {
