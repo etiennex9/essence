@@ -8,6 +8,9 @@
     const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
 
     let choice = null;
+    // The device's theme as the host app says it (MainPage.ShowDeviceTheme), over prefers-color-scheme: in the Android app,
+    // the WebView's keeps the theme last chosen until the device itself next changes.
+    let device = null;
     try {
         choice = localStorage.getItem(KEY);
     } catch {
@@ -15,7 +18,7 @@
     }
 
     function apply() {
-        const dark = choice === "dark" || (choice !== "light" && deviceDark.matches);
+        const dark = choice === "dark" || (choice !== "light" && (device ?? deviceDark.matches));
         document.documentElement.dataset.theme = dark ? "dark" : "light";
     }
 
@@ -35,6 +38,10 @@
                 // Not kept: the next start follows the device until the page applies the choice again.
             }
 
+            apply();
+        },
+        device(value) {
+            device = value === "dark" ? true : value === "light" ? false : null;
             apply();
         },
     };
