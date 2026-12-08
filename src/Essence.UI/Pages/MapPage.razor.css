@@ -276,9 +276,9 @@
     min-height: 44px;
     margin: 6px 12px 0;
     padding: 0 12px;
-    border: 0.5px solid var(--ess-map-control-edge);
+    border: 0.5px solid var(--ess-border);
     border-radius: 999px;
-    background: var(--ess-map-control);
+    background: var(--ess-surface);
     color: var(--ess-accent);
     box-shadow: var(--ess-shadow);
     font: 600 13px/1.2 var(--ess-font);
