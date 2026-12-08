@@ -1,0 +1,4 @@
+{
+  "en": "When only one station is in reach, Best near you now counts its distance by road instead of estimating it, and Best on the way no longer fails with an error.",
+  "fr": "Quand une seule station est à portée, Meilleur choix près de vous compte maintenant sa distance par la route plutôt que de l’estimer, et Meilleur choix en chemin n’échoue plus avec une erreur."
+}

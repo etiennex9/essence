@@ -92,7 +92,8 @@ public sealed class OsrmClient(HttpClient http)
 
     /// <summary>
     /// Where each point snaps by default, autoroutes left out: the stations' own roads. One table call, whose distances
-    /// aren't needed.
+    /// aren't needed. A table takes two points at least, so a single one is sent twice (nearest, the other way to snap
+    /// one point, ignores the snapping asked for).
     /// </summary>
     public async Task<IReadOnlyList<OsrmWaypoint>> SnapAsync(IReadOnlyList<LatLon> points, CancellationToken cancellationToken)
     {
@@ -101,7 +102,8 @@ public sealed class OsrmClient(HttpClient http)
             return [];
         }
 
-        var table = await TableAsync(points, [0], [.. Enumerable.Range(0, points.Count)], anyRoad: false, cancellationToken);
+        IReadOnlyList<LatLon> asked = points.Count == 1 ? [points[0], points[0]] : points;
+        var table = await TableAsync(asked, [0], [.. Enumerable.Range(0, points.Count)], anyRoad: false, cancellationToken);
         return table.Destinations;
     }
 
