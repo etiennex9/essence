@@ -22,8 +22,8 @@
 # To be alerted when the feed or an hours source keeps failing, point an Uptime Kuma monitor (TrueNAS's apps catalog) at
 # http://<NAS address>:30180/api/health/sources (docs/alerts.md).
 #
-# How the api behaves under load (docs/monitoring.md) is on 30181, which the reverse proxy must not serve: Prometheus
-# scrapes http://<NAS address>:30181/metrics for Grafana, and Uptime Kuma can alert on http://<NAS address>:30181/health/load.
+# How the api behaves under load (docs/monitoring.md) is on 30182, which the reverse proxy must not serve: Prometheus
+# scrapes http://<NAS address>:30182/metrics for Grafana, and Uptime Kuma can alert on http://<NAS address>:30182/health/load.
 #
 # Routing and the address search keep their data in the named volumes at the end, which Docker creates (in the apps
 # pool's ix-apps dataset) and which they fill themselves: rebuildable caches, deleted with the app.
@@ -95,7 +95,7 @@ services:
     restart: unless-stopped
 
   # Only the web container reaches the API, under /api/. Its metrics' port is published for Prometheus and Uptime Kuma on
-  # the local network (docs/monitoring.md): change 30181 if it's taken, and never point the reverse proxy at it.
+  # the local network (docs/monitoring.md): change 30182 if it's taken, and never point the reverse proxy at it.
   api:
     image: ghcr.io/etiennex9/essence-api:latest
     environment:
@@ -111,7 +111,7 @@ services:
       Osm__ClientId: ""
     ports:
       # /metrics and /health/load only (docs/monitoring.md); the API itself isn't served there.
-      - "30181:9464"
+      - "30182:9464"
     depends_on:
       migrate:
         condition: service_completed_successfully

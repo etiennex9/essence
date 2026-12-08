@@ -65,7 +65,7 @@ api's metrics port, which the reverse proxy doesn't serve. **Add New Monitor**:
 
 - **Monitor Type**: **HTTP(s)**
 - **Friendly Name**: `Essence load`
-- **URL**: `http://<nas-address>:30181/health/load`, the api's metrics port in [deploy/truenas.yaml](../deploy/truenas.yaml)
+- **URL**: `http://<nas-address>:30182/health/load`, the api's metrics port in [deploy/truenas.yaml](../deploy/truenas.yaml)
   (step 1 of [Monitoring's setup](monitoring.md#setting-it-up-on-truenas)).
 - **Heartbeat Interval**: `60`; **Retries**: `2`, and **Heartbeat Retry Interval**: `60`, set after the interval. The
   5-minute window already smooths a burst; the retries ride out a deploy, after which the window starts empty.

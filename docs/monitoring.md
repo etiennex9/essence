@@ -8,10 +8,10 @@ behaves, [Prometheus](https://prometheus.io) keeps it, a Grafana dashboard shows
 ([Alerts](alerts.md#when-the-app-slows-down)). All three are apps of your own, as for the [usage counts](usage.md):
 Essence sends nothing anywhere.
 
-**Where.** On a port of the api's own: 9464 in its container (`Metrics:Port`, 0 turns it off), published as 30181 in
+**Where.** On a port of the api's own: 9464 in its container (`Metrics:Port`, 0 turns it off), published as 30182 in
 [deploy/truenas.yaml](../deploy/truenas.yaml) and as 9464 in Compose (`METRICS_PORT`). Only `/metrics` and `/health/load`
 answer there, and the web container never forwards that port: neither is on the public address, `/api/metrics` and
-`/api/health/load` don't exist, and the reverse proxy must never point at 30181. Requests to the monitors' endpoints
+`/api/health/load` don't exist, and the reverse proxy must never point at 30182. Requests to the monitors' endpoints
 (`/health`, `/health/sources`, `/alive`, and that port's own) are left out of every figure: a monitor asking isn't the load.
 
 **`/metrics`**, in Prometheus's format: .NET's and Npgsql's own figures, nothing the api computes itself.
@@ -55,8 +55,8 @@ HEAD gives the status alone. It restarts empty with the api.
 ## Setting it up on TrueNAS
 
 1. **The api's port.** In **Apps → essence → Edit**, add the api's `ports` from
-   [deploy/truenas.yaml](../deploy/truenas.yaml) (`30181:9464`, another host port if that one's taken), then **Save**.
-   From a computer at home, `http://<NAS address>:30181/health/load` answers.
+   [deploy/truenas.yaml](../deploy/truenas.yaml) (`30182:9464`, another host port if that one's taken), then **Save**.
+   From a computer at home, `http://<NAS address>:30182/health/load` answers.
 2. **Prometheus.** **Apps → Discover Apps → Prometheus → Install**:
    - **Retention Time**: `90d`. The app keeps 1 day by default; Essence's figures take roughly 10 MB a day (about 1,000
      series every 15 seconds), so 90 days is about 1 GB.
