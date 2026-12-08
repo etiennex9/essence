@@ -75,7 +75,86 @@ const CORRIDOR_GONE_AT_ZOOM = 13;
 // after reads it, so it's read leniently.
 const RELOAD_KEY = "essence.reload";
 
-const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+// The theme on <html data-theme> (essenceTheme.js): the device's, or the one Settings chose.
+function isDark() {
+    return document.documentElement.dataset.theme === "dark";
+}
+
+// OpenFreeMap's dark style is made to stay back: names in dark grey on black (2.4:1 for the streets), and water, parks and
+// roads nearly the black of the land. Over it, the map is as readable as the light one: names in light grey with a halo, the
+// water blue, the parks green and the roads lighter than the land, in the page's own warm greys. Only for that style
+// (Map:DarkStyleUrl may name another), and only to the layers it has.
+const DARK_LAND = "#1e1e1d";
+const DARK_HALO = { "text-halo-color": DARK_LAND, "text-halo-width": 1.2, "text-halo-blur": 0.5 };
+const DARK_PAINT = {
+    background: { "background-color": DARK_LAND },
+    water: { "fill-color": "#15212e" },
+    waterway: { "line-color": "#1b2b3c" },
+    landuse_residential: { "fill-color": "#232322", "fill-opacity": 0.6 },
+    landuse_park: { "fill-color": "#1f2a1d" },
+    landcover_wood: { "fill-color": "#1f2a1d" },
+    building: { "fill-color": "#262625", "fill-outline-color": "#2f2f2e" },
+    "aeroway-area": { "fill-color": "#262625" },
+    "aeroway-taxiway": { "line-color": "#2e2e2c" },
+    "aeroway-runway-casing": { "line-color": "#42413e" },
+    "aeroway-runway": { "line-color": "#363634" },
+    road_area_pier: { "fill-color": DARK_LAND },
+    road_pier: { "line-color": DARK_LAND },
+    highway_path: { "line-color": "#353533" },
+    highway_minor: { "line-color": "#383836" },
+    highway_major_casing: { "line-color": "#504f4b" },
+    highway_major_inner: { "line-color": "#43423f" },
+    highway_major_subtle: { "line-color": "#3c3b39" },
+    highway_motorway_casing: { "line-color": "#625f5a" },
+    highway_motorway_inner: { "line-color": "#53514c" },
+    highway_motorway_subtle: { "line-color": "#3c3b39" },
+    railway_transit: { "line-color": "#42413e" },
+    railway_transit_dashline: { "line-color": DARK_LAND },
+    railway_minor: { "line-color": "#42413e" },
+    railway_minor_dashline: { "line-color": DARK_LAND },
+    railway: { "line-color": "#42413e" },
+    railway_dashline: { "line-color": DARK_LAND },
+    boundary_state: { "line-color": "#5a5853" },
+    "boundary_country_z0-4": { "line-color": "#5a5853" },
+    "boundary_country_z5-": { "line-color": "#5a5853" },
+    water_name: { "text-color": "#8fb0d3", ...DARK_HALO },
+    highway_name_other: { "text-color": "#a8a69e", ...DARK_HALO },
+    highway_name_motorway: { "text-color": "#a8a69e", ...DARK_HALO },
+    place_other: { "text-color": "#b4b2a9", ...DARK_HALO },
+    place_suburb: { "text-color": "#b4b2a9", ...DARK_HALO },
+    place_village: { "text-color": "#d9d7cf", ...DARK_HALO },
+    place_town: { "text-color": "#d9d7cf", ...DARK_HALO },
+    place_city: { "text-color": "#e6e4dc", ...DARK_HALO },
+    place_city_large: { "text-color": "#e6e4dc", ...DARK_HALO },
+    place_state: { "text-color": "#b4b2a9", ...DARK_HALO },
+    place_country_other: { "text-color": "#b4b2a9", ...DARK_HALO },
+    place_country_minor: { "text-color": "#b4b2a9", ...DARK_HALO },
+    place_country_major: { "text-color": "#b4b2a9", ...DARK_HALO },
+};
+
+function isOpenFreeMapDark(url) {
+    try {
+        return new URL(url, location.href).pathname.replace(/\/+$/, "").endsWith("/styles/dark");
+    } catch {
+        return false;
+    }
+}
+
+function legibleDark(map) {
+    for (const [id, paint] of Object.entries(DARK_PAINT)) {
+        if (!map.getLayer(id)) {
+            continue;
+        }
+
+        for (const [property, value] of Object.entries(paint)) {
+            try {
+                map.setPaintProperty(id, property, value);
+            } catch {
+                // A property this layer's type doesn't have: left as the style has it.
+            }
+        }
+    }
+}
 
 function ensureStylesheet() {
     if (document.querySelector("link[data-maplibre-css]")) {
@@ -212,7 +291,7 @@ export function createMap(container, options, dotnet) {
 
     const map = new MapLibreMap({
         container,
-        style: darkScheme.matches ? options.darkStyleUrl : options.styleUrl,
+        style: styleUrl(),
         center: [options.centerLon, options.centerLat],
         zoom: options.zoom,
         attributionControl: { compact: true },
@@ -527,8 +606,25 @@ export function createMap(container, options, dotnet) {
         }
     }
 
-    function onSchemeChange(e) {
-        map.setStyle(e.matches ? options.darkStyleUrl : options.styleUrl);
+    function styleUrl() {
+        return isDark() ? options.darkStyleUrl : options.styleUrl;
+    }
+
+    // The theme changed (Settings, or the device's while it's followed): the other style. Its markers stay; the route's
+    // layers come back on its style.load.
+    let shownStyle = styleUrl();
+    const themeObserver = new MutationObserver(() => {
+        if (styleUrl() !== shownStyle) {
+            shownStyle = styleUrl();
+            map.setStyle(shownStyle);
+        }
+    });
+
+    function onStyleLoad() {
+        labelsIn(map, options.language);
+        if (shownStyle === options.darkStyleUrl && isOpenFreeMapDark(shownStyle)) {
+            legibleDark(map);
+        }
     }
 
     // Another tab, or the app in the background: the prices needn't refresh until the map is seen again.
@@ -769,7 +865,7 @@ export function createMap(container, options, dotnet) {
     map.on("boxzoomstart", forgetAutoMove);
     map.on("moveend", onMoveEnd);
     map.on("resize", requestSync);
-    map.on("style.load", () => labelsIn(map, options.language));
+    map.on("style.load", onStyleLoad);
     map.on("style.load", addRouteLayers);
     container.addEventListener("touchstart", onTouchStart, { passive: true });
     container.addEventListener("touchmove", onTouchMove, { passive: true });
@@ -788,7 +884,7 @@ export function createMap(container, options, dotnet) {
     document.addEventListener(PANE_CHANGE_EVENT, requestSync);
     // Captured, so it sees the search box's text before Blazor's own handler (which may be registered first) clears it.
     document.addEventListener("keydown", onKeyDown, true);
-    darkScheme.addEventListener("change", onSchemeChange);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     document.addEventListener("visibilitychange", onVisibilityChange);
     // A pane in the page already (a link to a station or a list): the map starts clear of it, attached or not yet.
     applyPadding(paddingNow());
@@ -1070,7 +1166,7 @@ export function createMap(container, options, dotnet) {
 
             document.removeEventListener(PANE_CHANGE_EVENT, requestSync);
             document.removeEventListener("keydown", onKeyDown, true);
-            darkScheme.removeEventListener("change", onSchemeChange);
+            themeObserver.disconnect();
             document.removeEventListener("visibilitychange", onVisibilityChange);
             map.remove();
             markers.clear();

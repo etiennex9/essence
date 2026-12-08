@@ -71,6 +71,9 @@ internal static class Icons
     /// <summary>Four tiles (Feather's grid, MIT): the home-screen widgets, in Settings.</summary>
     public const string Widgets = "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z";
 
+    /// <summary>A crescent moon (Feather's, MIT): the theme, in Settings.</summary>
+    public const string Moon = "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z";
+
     /// <summary>An arrow down to a line: a newer version of the app to install.</summary>
     public const string Download = "M12 3v12M7 10l5 5 5-5M5 21h14";
 

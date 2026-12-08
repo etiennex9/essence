@@ -1,8 +1,11 @@
 /* Global styles for the Essence map: theme tokens, the page shell, and the map markers. The markers are created by
-   essenceMap.js outside Blazor's render tree, so they can't use component-scoped CSS. */
+   essenceMap.js outside Blazor's render tree, so they can't use component-scoped CSS.
+
+   The theme is <html data-theme="light|dark">, which essenceTheme.js sets before the page paints: the device's, unless
+   Settings chose one. Nothing here asks prefers-color-scheme itself. */
 
 :root {
-    color-scheme: light dark;
+    color-scheme: light;
     --ess-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --ess-bg: #f2f0ea;
     --ess-surface: #ffffff;
@@ -35,6 +38,24 @@
     --ess-compare-6: #4a3aa7;
     --ess-compare-7: #e34948;
     --ess-favorite: #e0a100;
+    /* The map's markers: a price's pill by its tone (low, mid, high; none: plain), and a closed station's. */
+    --ess-pill: #ffffff;
+    --ess-pill-text: #1a1a1a;
+    --ess-pill-low: #eaf3de;
+    --ess-pill-low-text: #27500a;
+    --ess-pill-mid: #faeeda;
+    --ess-pill-mid-text: #633806;
+    --ess-pill-high: #fcebeb;
+    --ess-pill-high-text: #791f1f;
+    --ess-pill-closed: #e6e5e0;
+    --ess-pill-closed-text: #6b6a65;
+    /* The selected station's ring, Best near you's flag and ring, and the keyboard's focus on the map. */
+    --ess-map-accent: #185fa5;
+    --ess-map-on-accent: #ffffff;
+    /* The closest station's flag and ring: the map's ink, dark on the light map. */
+    --ess-map-ink: #1d1d1b;
+    --ess-map-on-ink: #ffffff;
+    --ess-closest-ring: 0 0 0 2px #1d1d1b;
     /* The part of the page under the home indicator. */
     --ess-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -46,37 +67,54 @@
     }
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --ess-bg: #1b1b1a;
-        --ess-surface: #262624;
-        --ess-text: #f1efe8;
-        --ess-text-muted: #b4b2a9;
-        --ess-border: rgba(255, 255, 255, 0.12);
-        --ess-border-strong: rgba(255, 255, 255, 0.24);
-        --ess-hover: rgba(255, 255, 255, 0.07);
-        --ess-selected: rgba(133, 183, 235, 0.1);
-        --ess-accent: #85b7eb;
-        --ess-on-accent: #042c53;
-        --ess-warning-bg: #412402;
-        --ess-warning-text: #fac775;
-        --ess-good: #97c459;
-        --ess-good-bg: #1f2a12;
-        --ess-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
-        --ess-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.4);
-        --ess-fuel-0: #5dcaa5;
-        --ess-fuel-1: #afa9ec;
-        --ess-fuel-2: #ef9f27;
-        --ess-fuel-3: #b4b2a9;
-        --ess-compare-0: #3987e5;
-        --ess-compare-1: #d95926;
-        --ess-compare-2: #199e70;
-        --ess-compare-3: #c98500;
-        --ess-compare-4: #d55181;
-        --ess-compare-5: #008300;
-        --ess-compare-6: #9085e9;
-        --ess-compare-7: #e66767;
-    }
+/* On the dark map, the pills keep a light ground, the darkest text on it, but with stronger tints: next to the map's black
+   the light ones all read as white. The rings and flags turn light, as the map's ink does: a dark one vanishes on it. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --ess-bg: #1b1b1a;
+    --ess-surface: #262624;
+    --ess-text: #f1efe8;
+    --ess-text-muted: #b4b2a9;
+    --ess-border: rgba(255, 255, 255, 0.12);
+    --ess-border-strong: rgba(255, 255, 255, 0.24);
+    --ess-hover: rgba(255, 255, 255, 0.07);
+    --ess-selected: rgba(133, 183, 235, 0.1);
+    --ess-accent: #85b7eb;
+    --ess-on-accent: #042c53;
+    --ess-warning-bg: #412402;
+    --ess-warning-text: #fac775;
+    --ess-good: #97c459;
+    --ess-good-bg: #1f2a12;
+    --ess-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --ess-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.4);
+    --ess-fuel-0: #5dcaa5;
+    --ess-fuel-1: #afa9ec;
+    --ess-fuel-2: #ef9f27;
+    --ess-fuel-3: #b4b2a9;
+    --ess-compare-0: #3987e5;
+    --ess-compare-1: #d95926;
+    --ess-compare-2: #199e70;
+    --ess-compare-3: #c98500;
+    --ess-compare-4: #d55181;
+    --ess-compare-5: #008300;
+    --ess-compare-6: #9085e9;
+    --ess-compare-7: #e66767;
+    --ess-pill: #f1efe8;
+    --ess-pill-low: #cde6b0;
+    --ess-pill-low-text: #234a07;
+    --ess-pill-mid: #f6daa6;
+    --ess-pill-mid-text: #5a3205;
+    --ess-pill-high: #f5caca;
+    --ess-pill-high-text: #6e1b1b;
+    /* Closed: a grey that stays back from the open stations' light pills. */
+    --ess-pill-closed: #4d4c48;
+    --ess-pill-closed-text: #e6e4dc;
+    --ess-map-accent: #85b7eb;
+    --ess-map-on-accent: #042c53;
+    --ess-map-ink: #e6e4dc;
+    --ess-map-on-ink: #1d1d1b;
+    /* A dark ring against the pill, and a light one outside it, against the map. */
+    --ess-closest-ring: 0 0 0 2px #1d1d1b, 0 0 0 4px #e6e4dc;
 }
 
 html,
@@ -100,23 +138,23 @@ body {
     background: none;
     cursor: pointer;
     font: 500 12px/16px var(--ess-font);
-    --pill-bg: #ffffff;
-    --pill-text: #1a1a1a;
+    --pill-bg: var(--ess-pill);
+    --pill-text: var(--ess-pill-text);
 }
 
 .ess-marker[data-tone="low"] {
-    --pill-bg: #eaf3de;
-    --pill-text: #27500a;
+    --pill-bg: var(--ess-pill-low);
+    --pill-text: var(--ess-pill-low-text);
 }
 
 .ess-marker[data-tone="mid"] {
-    --pill-bg: #faeeda;
-    --pill-text: #633806;
+    --pill-bg: var(--ess-pill-mid);
+    --pill-text: var(--ess-pill-mid-text);
 }
 
 .ess-marker[data-tone="high"] {
-    --pill-bg: #fcebeb;
-    --pill-text: #791f1f;
+    --pill-bg: var(--ess-pill-high);
+    --pill-text: var(--ess-pill-high-text);
 }
 
 .ess-pill {
@@ -198,8 +236,8 @@ body {
    it's on the map, only not open. */
 .ess-marker.is-closed,
 .ess-marker.is-closed[data-tone] {
-    --pill-bg: #e6e5e0;
-    --pill-text: #6b6a65;
+    --pill-bg: var(--ess-pill-closed);
+    --pill-text: var(--ess-pill-closed-text);
 }
 
 .ess-marker.is-closed .ess-logo {
@@ -217,7 +255,7 @@ body {
 
 .ess-marker.is-selected .ess-pill {
     transform: scale(1.18);
-    box-shadow: 0 0 0 2px #185fa5, 0 2px 6px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 2px var(--ess-map-accent), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 .ess-marker:focus-visible {
@@ -225,7 +263,7 @@ body {
 }
 
 .ess-marker:focus-visible .ess-pill {
-    box-shadow: 0 0 0 2px #185fa5;
+    box-shadow: 0 0 0 2px var(--ess-map-accent);
 }
 
 /* Favorites: a star badge on the pill's corner. */
@@ -265,8 +303,8 @@ body {
     margin-bottom: 4px;
     padding: 3px 6px;
     border-radius: 4px;
-    background: #185fa5;
-    color: #ffffff;
+    background: var(--ess-map-accent);
+    color: var(--ess-map-on-accent);
     font: 700 10px/1 var(--ess-font);
     letter-spacing: 0.3px;
     text-transform: uppercase;
@@ -275,7 +313,8 @@ body {
 }
 
 .ess-marker.is-closest[data-flag]::before {
-    background: #1d1d1b;
+    background: var(--ess-map-ink);
+    color: var(--ess-map-on-ink);
 }
 
 .ess-marker.is-best .ess-pill {
@@ -283,7 +322,7 @@ body {
     font-size: 14px;
     line-height: 20px;
     font-weight: 600;
-    box-shadow: 0 0 0 2.5px #185fa5, 0 3px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 2.5px var(--ess-map-accent), 0 3px 8px rgba(0, 0, 0, 0.3);
 }
 
 .ess-marker.is-best .ess-logo {
@@ -292,7 +331,7 @@ body {
 }
 
 .ess-marker.is-closest .ess-pill {
-    box-shadow: 0 0 0 2px #1d1d1b, 0 1px 3px rgba(0, 0, 0, 0.22);
+    box-shadow: var(--ess-closest-ring), 0 1px 3px rgba(0, 0, 0, 0.22);
 }
 
 .ess-marker.is-dimmed {
@@ -307,7 +346,7 @@ body {
 }
 
 .ess-marker.is-closest.is-selected .ess-pill {
-    box-shadow: 0 0 0 2px #185fa5, 0 2px 6px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 2px var(--ess-map-accent), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 /* A station whose price has no room at this zoom (PillPlacement.cs): a brand-colored dot, centered on the station. The
@@ -355,7 +394,7 @@ body {
 .ess-marker.is-compact.is-closest:not(.is-selected):not(:focus-visible) .ess-logo {
     width: 14px;
     height: 14px;
-    border: 2.5px solid #1d1d1b;
+    border: 2.5px solid var(--ess-map-ink);
 }
 
 .ess-marker.is-compact:not(.is-selected):not(.is-best):not(:focus-visible) .ess-fav {
@@ -583,7 +622,7 @@ body {
 }
 
 .ess-place:focus-visible .ess-place-icon {
-    box-shadow: 0 0 0 2px #185fa5, 0 1px 4px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 0 2px var(--ess-map-accent), 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -599,24 +638,30 @@ body {
     box-shadow: var(--ess-shadow) !important;
 }
 
-@media (prefers-color-scheme: dark) {
-    .maplibregl-ctrl-group,
-    .maplibregl-ctrl-attrib {
-        background: var(--ess-surface) !important;
-        color: var(--ess-text);
-    }
+/* .maplibregl-ctrl twice over: MapLibre's compact attribution (.maplibregl-ctrl-attrib.maplibregl-compact) sets black
+   text, and its stylesheet loads after this one. */
+[data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-group,
+[data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    background: var(--ess-surface) !important;
+    color: var(--ess-text);
+}
 
-    .maplibregl-ctrl-group button + button {
-        border-top-color: var(--ess-border);
-    }
+[data-theme="dark"] .maplibregl-ctrl-group button + button {
+    border-top-color: var(--ess-border);
+}
 
-    .maplibregl-ctrl button .maplibregl-ctrl-icon {
-        filter: invert(1);
-    }
+[data-theme="dark"] .maplibregl-ctrl button .maplibregl-ctrl-icon {
+    filter: invert(1);
+}
 
-    .maplibregl-ctrl-attrib a {
-        color: var(--ess-text-muted);
-    }
+/* MapLibre's ⓘ, drawn in the dark theme's text color rather than inverted, which would turn its blue focus ring orange. */
+[data-theme="dark"] .maplibregl-ctrl .maplibregl-ctrl-attrib-button {
+    background-color: transparent;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='%23f1efe8' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E");
+}
+
+[data-theme="dark"] .maplibregl-ctrl-attrib a {
+    color: var(--ess-text-muted);
 }
 
 /* The Settings button (MapPage) has the bottom-left corner: an expanded attribution wraps before reaching it, and so does

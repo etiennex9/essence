@@ -10,6 +10,7 @@
 @inject CarProfiles Cars
 @inject TripState Trips
 @inject SavedPlaces Places
+@inject ThemeSetting Theme
 @inject ServicesStatus Services
 @inject IDeviceLocation DeviceLocation
 @inject IPreferenceStore Preferences
@@ -622,6 +623,10 @@
         // Now rather than when Settings opens: the version shown is then the one this tab runs.
         _ = Notes.LoadReleaseAsync();
         _map = new MapInterop(JS);
+
+        // The theme chosen in Settings, before the map picks its style: the host page applied its own copy, which in the
+        // Android app may lag the app's.
+        await Theme.LoadAsync();
 
         // A reload for a new release reopens as the page was (ReloadAsync): its view, fuel (another tab may have changed the
         // saved one since) and history.

@@ -231,5 +231,9 @@ public class PriceAlertsTests
         public void AlertsChanged()
         {
         }
+
+        public void ThemeChanged(ColorTheme theme)
+        {
+        }
     }
 }

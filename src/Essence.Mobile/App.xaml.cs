@@ -1,6 +1,7 @@
 using Essence.Mobile.Components;
 using Essence.Mobile.Services;
 using Essence.UI.Resources;
+using Essence.UI.Services;
 using Microsoft.Extensions.Localization;
 using MapHost = Essence.Mobile.MainPage;
 
@@ -34,6 +35,8 @@ public partial class App : Application
         _l = l;
         _host = host;
         RequestedThemeChanged += (_, _) => SystemBars.Update();
+        // Before the first window: the splash, the system bars and the page's background already have the theme chosen.
+        SetTheme(ThemeSetting.Parse(Preferences.Default.Get<string?>(ThemeSetting.StorageKey, null)));
     }
 
     public static new App Current => (App)Application.Current!;
@@ -73,6 +76,23 @@ public partial class App : Application
         // old page would keep its WebView and scope alive (and its timers) for as long as the process lives.
         window.Destroying += (_, _) => (window.Page as MapHost)?.Detach();
         return window;
+    }
+
+    /// <summary>
+    /// The theme chosen in Settings (<see cref="ThemeSetting"/>), over the device's: the native screens and the system bars
+    /// follow it. The page applies it itself (essenceTheme.js); the widgets, on the home screen, follow the device.
+    /// </summary>
+    public static void ApplyTheme(ColorTheme theme) => (Application.Current as App)?.SetTheme(theme);
+
+    private void SetTheme(ColorTheme theme)
+    {
+        UserAppTheme = theme switch
+        {
+            ColorTheme.Light => AppTheme.Light,
+            ColorTheme.Dark => AppTheme.Dark,
+            _ => AppTheme.Unspecified,
+        };
+        SystemBars.Update();
     }
 
     /// <summary>The server screen over the map, from Settings → App → Server.</summary>
