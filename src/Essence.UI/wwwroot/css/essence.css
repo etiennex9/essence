@@ -56,7 +56,7 @@
     --ess-map-ink: #1d1d1b;
     --ess-map-on-ink: #ffffff;
     --ess-closest-ring: 0 0 0 2px #1d1d1b;
-    /* The buttons over the map (the toolbar's, Settings, the fuel selector, zoom): the surface, here. */
+    /* The buttons over the map (the toolbar's, Settings, the fuel selector, the Best chip, zoom): the surface, here. */
     --ess-map-control: #ffffff;
     --ess-map-control-edge: rgba(0, 0, 0, 0.12);
     /* The part of the page under the home indicator. */
