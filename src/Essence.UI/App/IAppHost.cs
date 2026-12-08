@@ -2,8 +2,8 @@ namespace Essence.UI.App;
 
 /// <summary>
 /// What a native host (the Android app) adds to the page: its own version name, the server it talks to, newer builds of the
-/// app, whether its widgets follow where you are, and the price alerts' notifications. The web app registers none, so
-/// components get it with <c>IServiceProvider.GetService</c> and show nothing when it's null.
+/// app, whether its widgets follow where you are, the price alerts' notifications, and the theme. The web app registers
+/// none, so components get it with <c>IServiceProvider.GetService</c> and show nothing when it's null.
 /// </summary>
 public interface IAppHost
 {
@@ -70,6 +70,12 @@ public interface IAppHost
     /// stops them when none is on, and takes back what a deleted or turned-off alert posted.
     /// </summary>
     void AlertsChanged();
+
+    /// <summary>
+    /// The theme chosen in Settings (<see cref="Services.ThemeSetting"/>), told as the page starts and when it changes: the
+    /// host's own screens and the system bars follow it.
+    /// </summary>
+    void ThemeChanged(Services.ColorTheme theme);
 }
 
 /// <summary>Whether the home-screen widgets follow where you are, as Settings shows it.</summary>

@@ -9,7 +9,7 @@ namespace Essence.Mobile.Services;
 
 /// <summary>
 /// What the app adds to Essence.UI's page (<see cref="IAppHost"/>): its version name, the server, newer builds and installing
-/// them, whether the widgets follow where you are, and the price alerts' notifications.
+/// them, whether the widgets follow where you are, the price alerts' notifications, and the theme.
 /// </summary>
 public sealed class MobileAppHost : IAppHost
 {
@@ -118,6 +118,9 @@ public sealed class MobileAppHost : IAppHost
             }
         });
     }
+
+    /// <summary>The theme the page was set to: the app's own screens and the system bars follow it.</summary>
+    public void ThemeChanged(ColorTheme theme) => MainThread.BeginInvokeOnMainThread(() => App.ApplyTheme(theme));
 
     /// <summary>
     /// The app came back: Follow may have been turned on or off, its permission or the notifications changed in Android's

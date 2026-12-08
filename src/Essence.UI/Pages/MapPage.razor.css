@@ -42,8 +42,8 @@
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    border: 0.5px solid var(--ess-border);
-    background: var(--ess-surface);
+    border: 0.5px solid var(--ess-map-control-edge);
+    background: var(--ess-map-control);
     color: var(--ess-text);
     box-shadow: var(--ess-shadow);
     cursor: pointer;

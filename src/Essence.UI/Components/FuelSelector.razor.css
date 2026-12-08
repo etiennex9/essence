@@ -3,8 +3,8 @@
     padding: 3px;
     gap: 2px;
     border-radius: 999px;
-    background: var(--ess-surface);
-    border: 0.5px solid var(--ess-border);
+    background: var(--ess-map-control);
+    border: 0.5px solid var(--ess-map-control-edge);
     box-shadow: var(--ess-shadow);
 }
 

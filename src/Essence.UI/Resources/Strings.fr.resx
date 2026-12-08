@@ -1600,4 +1600,22 @@
   <data name="SettingsWidgets" xml:space="preserve">
     <value>Widgets qui suivent votre position</value>
   </data>
+  <data name="SettingsAppearance" xml:space="preserve">
+    <value>Apparence</value>
+  </data>
+  <data name="SettingsTheme" xml:space="preserve">
+    <value>Thème</value>
+  </data>
+  <data name="SettingsThemeHelp" xml:space="preserve">
+    <value>Automatique suit votre appareil.</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Automatique</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Clair</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Sombre</value>
+  </data>
 </root>
