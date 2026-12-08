@@ -85,6 +85,23 @@ public class OsrmClientTests
     }
 
     [Fact]
+    public async Task Snapping_one_point_sends_it_twice_as_a_table_takes_two()
+    {
+        _respond = _ => Json(HttpStatusCode.OK, """
+            {"code":"Ok","distances":[[0]],"durations":[[0]],"sources":[{"distance":24.4,"location":[-73.837348,45.458469]}],
+             "destinations":[{"distance":24.4,"location":[-73.837348,45.458469]}]}
+            """);
+
+        var snapped = await Client.SnapAsync([new(45.458287, -73.837174)], TestContext.Current.CancellationToken);
+
+        Assert.Equal(new OsrmWaypoint(new(45.458469, -73.837348), 24.4), Assert.Single(snapped));
+        Assert.Equal(
+            "/table/v1/driving/-73.837174,45.458287;-73.837174,45.458287?annotations=distance,duration&generate_hints=false"
+            + "&sources=0&destinations=0",
+            Assert.Single(_requests).PathAndQuery);
+    }
+
+    [Fact]
     public async Task Snapping_nothing_asks_nothing()
     {
         Assert.Empty(await Client.SnapAsync([], TestContext.Current.CancellationToken));
