@@ -5,9 +5,9 @@
     max-width: min(420px, calc(100vw - 32px), 100%);
     padding: 8px 14px;
     border-radius: 999px;
-    background: var(--ess-surface);
+    background: var(--ess-map-control);
     color: var(--ess-text);
-    border: 0.5px solid var(--ess-border);
+    border: 0.5px solid var(--ess-map-control-edge);
     box-shadow: var(--ess-shadow);
     font: 400 13px/1.35 var(--ess-font);
     pointer-events: auto;
