@@ -56,7 +56,7 @@
     --ess-map-ink: #1d1d1b;
     --ess-map-on-ink: #ffffff;
     --ess-closest-ring: 0 0 0 2px #1d1d1b;
-    /* The buttons over the map (the toolbar's, Settings, the fuel selector, zoom): the surface, here. */
+    /* What floats over the map (the toolbar, Settings, the Best chip, zoom; the credits in dark): the surface, here. */
     --ess-map-control: #ffffff;
     --ess-map-control-edge: rgba(0, 0, 0, 0.12);
     /* The part of the page under the home indicator. */
@@ -644,14 +644,10 @@ body {
     box-shadow: var(--ess-shadow) !important;
 }
 
-/* .maplibregl-ctrl twice over: MapLibre's compact attribution (.maplibregl-ctrl-attrib.maplibregl-compact) sets black
-   text, and its stylesheet loads after this one. */
+/* The zoom buttons and the credits, like the other buttons over the map. .maplibregl-ctrl twice over: MapLibre's compact
+   attribution (.maplibregl-ctrl-attrib.maplibregl-compact) sets black text, and its stylesheet loads after this one. */
+[data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-group,
 [data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-attrib {
-    background: var(--ess-surface) !important;
-    color: var(--ess-text);
-}
-
-[data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-group {
     background: var(--ess-map-control) !important;
     box-shadow: 0 0 0 0.5px var(--ess-map-control-edge), var(--ess-shadow) !important;
     color: var(--ess-text);

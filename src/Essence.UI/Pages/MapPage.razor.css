@@ -147,9 +147,9 @@
     gap: 10px;
     margin: 0 12px;
     padding: 7px 12px 7px 7px;
-    border: 0.5px solid var(--ess-border);
+    border: 0.5px solid var(--ess-map-control-edge);
     border-radius: 14px;
-    background: var(--ess-surface);
+    background: var(--ess-map-control);
     color: var(--ess-text);
     box-shadow: var(--ess-shadow);
     font-family: var(--ess-font);
