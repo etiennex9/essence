@@ -2,7 +2,8 @@
 
 [Essence](../README.md) › [Documentation](README.md)
 
-To be told when a source the ingest reads keeps failing, the app decides and a monitor sends the alert:
+To be told when a source the ingest reads keeps failing, or the app slows down under load
+([below](#when-the-app-slows-down)), the app decides and a monitor sends the alert:
 [Uptime Kuma](https://github.com/louislam/uptime-kuma), a self-hosted app in TrueNAS's catalog, asks the api every few
 minutes and notifies you when the answer turns bad, then again when it's good. Essence keeps no notification secrets,
 and a monitor apart from the app can also tell when the app itself is down.
@@ -54,3 +55,21 @@ each source's state (`source`, `ok`, `reason`, `consecutiveFailures`, `lastError
 
 Uptime Kuma on the same NAS can't tell you that the NAS itself is down: that takes a monitor that runs elsewhere (on
 another machine, or a hosted uptime service) on that public `/api/alive`.
+
+## When the app slows down
+
+To be told when users start to feel the load, as more people use the app: the api's `/health/load`
+([Monitoring](monitoring.md)) answers 503 when, over the last 5 minutes, 1 request in 20 took over a second (`slow`), over
+5 % ended in a server error (`server errors`), or over 5 % were turned away by a rate limit (`rate limited`). It's on the
+api's metrics port, which the reverse proxy doesn't serve. **Add New Monitor**:
+
+- **Monitor Type**: **HTTP(s)**
+- **Friendly Name**: `Essence load`
+- **URL**: `http://<nas-address>:30182/health/load`, the api's metrics port in [deploy/truenas.yaml](../deploy/truenas.yaml)
+  (step 1 of [Monitoring's setup](monitoring.md#setting-it-up-on-truenas)).
+- **Heartbeat Interval**: `60`; **Retries**: `2`, and **Heartbeat Retry Interval**: `60`, set after the interval. The
+  5-minute window already smooths a burst; the retries ride out a deploy, after which the window starts empty.
+- **Accepted Status Codes**: `200-299`, the default; and the same notification as above.
+
+The alert gives the status code; `/health/load` says which rule broke and the figures behind it, and Grafana's **Essence
+load** dashboard what ran out ([Reading the dashboard](monitoring.md#reading-the-dashboard)).

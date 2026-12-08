@@ -245,7 +245,8 @@ de ce nom ci-dessous.
 - **[Deploy](docs/deployment.md)** : les images, TrueNAS,
   [le déploiement automatique de chaque envoi](docs/deployment.md#rolling-out-each-push-automatically), et
   [les itinéraires et la recherche d'adresses](docs/deployment.md#routing-and-address-search).
-- **[Alerts](docs/alerts.md)** : être averti quand une source échoue à répétition.
+- **[Alerts](docs/alerts.md)** : être averti quand une source échoue à répétition, ou que l'application ralentit.
+- **[Monitoring](docs/monitoring.md)** : comment l'application tient la charge, dans Grafana.
 - **[OpenStreetMap edits](docs/openstreetmap-edits.md)** : l'application OAuth qui permet d'envoyer des corrections
   d'heures.
 - **[Usage](docs/usage.md)** : compter qui utilise les applications, sans outil d'analyse.

@@ -45,6 +45,10 @@ if (builder.Configuration.GetConnectionString("Usage") is { Length: > 0 } usageC
     builder.Services.AddUsageCounting(usageConnectionString);
 }
 
+// How it behaves under load (docs/monitoring.md): /metrics for Prometheus and /health/load for Uptime Kuma, on a port of
+// their own (Metrics:Port, 9464) that the web container doesn't forward. 0: off.
+builder.Services.AddLoadMetrics(builder.Configuration);
+
 // Essence.Web's nginx forwards /api/ here with the client's address (for the rate limit) and the public scheme, host and
 // /api prefix (for the OpenAPI document and Scalar). Trusted only from private networks, where that container lives.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -73,6 +77,8 @@ builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
 
 var app = builder.Build();
 
+// First, so that the metrics port answers nothing else and none of it is rate limited or counted.
+app.UseLoadMetrics(builder.Configuration);
 app.UseForwardedHeaders();
 // After the forwarded headers, so that a browser is told apart by its own address rather than the web container's.
 app.UseUsageCounting();
@@ -84,9 +90,10 @@ app.UseRateLimiter();
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapGet("/", (HttpRequest request) => TypedResults.Redirect($"{request.PathBase}/scalar")).ExcludeFromDescription();
-app.MapHealthChecks("/health", IngestHealthCheck.EndpointOptions);
+// The monitors' endpoints are left out of the load's figures (docs/monitoring.md): asking them isn't the load.
+app.MapHealthChecks("/health", IngestHealthCheck.EndpointOptions).DisableHttpMetrics();
 // Liveness only, whatever the last import's age: the web container's healthcheck asks for it through its /api/ proxy.
-app.MapHealthChecks("/alive", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/alive", new HealthCheckOptions { Predicate = _ => false }).DisableHttpMetrics();
 // The ingest's sources, for a monitor to alert on (docs/alerts.md): apart from /health, so that routing or geocoding
 // building their data never alerts, and from /alive, so that a failing source restarts nothing.
 app.MapSourceHealthEndpoints();

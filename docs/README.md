@@ -17,7 +17,8 @@ These pages are for running it, building it and working on it.
 | [Position corrections](position-corrections.md) | The stations the Régie puts in the wrong place, how they're found and corrected. |
 | [API](api.md) | Every endpoint, how Best near you and Best on the way rank stations, trends, caching, and compatibility. |
 | [Deploy](deployment.md) | The published images, TrueNAS, rolling out each push automatically, routing and address search. |
-| [Alerts](alerts.md) | Being told when a source keeps failing, with Uptime Kuma. |
+| [Alerts](alerts.md) | Being told when a source keeps failing, or the app slows down, with Uptime Kuma. |
+| [Monitoring](monitoring.md) | How the app holds up under load, in Grafana: what runs out first, and when it needs a machine of its own. |
 | [OpenStreetMap edits](openstreetmap-edits.md) | Registering the OAuth application that lets users send hours corrections. |
 | [Usage](usage.md) | Counting who uses the apps without analytics in them, and the Grafana dashboard. |
 | [Versions](versions.md) | Date versions, changelog entries, release tags, and the Android app's releases. |

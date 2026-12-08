@@ -23,7 +23,9 @@ overrides it (empty turns it off), and `AndroidUpdates__HoldMinutes` (10) is how
 offered it.
 
 [deploy/truenas.yaml](../deploy/truenas.yaml) runs those images on TrueNAS (Apps → Discover Apps → ⋮ → Install via YAML).
-Only the web container publishes a port; a reverse proxy in front of it serves the whole app, API included, at one HTTPS address.
+Only the web container publishes a port for users; a reverse proxy in front of it serves the whole app, API included, at one
+HTTPS address. The api publishes its metrics' port (30182) for Prometheus and Uptime Kuma at home, which the proxy must not
+serve ([Monitoring](monitoring.md)).
 Leave asset caching off on that proxy: the web app's files under `_content/` aren't fingerprinted, and a new release reaches
 open tabs only if they're revalidated ([Versions](versions.md)). The web container doesn't log `/api/stations/best`,
 `/api/stations/nearby`, `/api/stations/trends`, `/api/trips/` and `/api/places/`, whose query strings say where users are, where they're going
