@@ -56,6 +56,9 @@
     --ess-map-ink: #1d1d1b;
     --ess-map-on-ink: #ffffff;
     --ess-closest-ring: 0 0 0 2px #1d1d1b;
+    /* The buttons over the map (the toolbar's, Settings, the fuel selector, zoom): the surface, here. */
+    --ess-map-control: #ffffff;
+    --ess-map-control-edge: rgba(0, 0, 0, 0.12);
     /* The part of the page under the home indicator. */
     --ess-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -115,6 +118,9 @@
     --ess-map-on-ink: #1d1d1b;
     /* A dark ring against the pill, and a light one outside it, against the map. */
     --ess-closest-ring: 0 0 0 2px #1d1d1b, 0 0 0 4px #e6e4dc;
+    /* Lighter than the surface, with a light edge: the surface's grey all but vanishes on the dark map. */
+    --ess-map-control: #3d3c39;
+    --ess-map-control-edge: rgba(255, 255, 255, 0.3);
 }
 
 html,
@@ -640,14 +646,19 @@ body {
 
 /* .maplibregl-ctrl twice over: MapLibre's compact attribution (.maplibregl-ctrl-attrib.maplibregl-compact) sets black
    text, and its stylesheet loads after this one. */
-[data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-group,
 [data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-attrib {
     background: var(--ess-surface) !important;
     color: var(--ess-text);
 }
 
+[data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-group {
+    background: var(--ess-map-control) !important;
+    box-shadow: 0 0 0 0.5px var(--ess-map-control-edge), var(--ess-shadow) !important;
+    color: var(--ess-text);
+}
+
 [data-theme="dark"] .maplibregl-ctrl-group button + button {
-    border-top-color: var(--ess-border);
+    border-top-color: var(--ess-map-control-edge);
 }
 
 [data-theme="dark"] .maplibregl-ctrl button .maplibregl-ctrl-icon {
