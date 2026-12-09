@@ -4,7 +4,7 @@
 # (entrypoint.sh, src/Essence.Supervisor) that builds Québec's road data into the /data volume on first start and every
 # month, serves it, and reports its progress at :9090/status. Bumping OSRM here makes the new image rebuild the data on
 # its first start (data built by another version may not load); meanwhile the api estimates distances.
-FROM ghcr.io/project-osrm/osrm-backend:v26.10.0-debian@sha256:55dbfd47d984c2cacd64e32901b4321c86b5ec761438e69aa053dc78698a786f
+FROM ghcr.io/project-osrm/osrm-backend:v26.11.0-debian@sha256:e1929ae2818226284d7ef007329098a30851c11528ab3712bc9c8d68da78278b
 
 # curl downloads the extract and probes the server; osmium cuts the extract down to roads; socat serves the status; tini
 # is PID 1 (signals, zombies). The OSRM image has none of them, nor the CA certificates.
