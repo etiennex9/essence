@@ -22,6 +22,7 @@ These pages are for running it, building it and working on it.
 | [OpenStreetMap edits](openstreetmap-edits.md) | Registering the OAuth application that lets users send hours corrections. |
 | [Usage](usage.md) | Counting who uses the apps without analytics in them, and the Grafana dashboard. |
 | [Versions](versions.md) | Date versions, changelog entries, release tags, and the Android app's releases. |
+| [Dependencies](dependencies.md) | Where each version is set, and Renovate's monthly pull requests that keep them up to date. |
 | [Configuration](configuration.md) | The settings and their defaults. |
 
 The web app and the Android app have their own pages: [src/Essence.Web](../src/Essence.Web/README.md) and

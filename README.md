@@ -237,6 +237,8 @@ that points to *README → Versions* (or another section) means the page of that
 - <a id="usage"></a>**[Usage](docs/usage.md)**: counting who uses the apps, with no analytics in them.
 - <a id="versions"></a><a id="android-app-releases"></a>**[Versions](docs/versions.md)**: date versions, changelog
   entries, release tags, and [Android app releases](docs/versions.md#android-app-releases).
+- <a id="dependencies"></a>**[Dependencies](docs/dependencies.md)**: where each version is set, and Renovate's monthly
+  pull requests that keep them up to date.
 - <a id="configuration"></a>**[Configuration](docs/configuration.md)**: the settings and their defaults.
 
 The web app and the Android app have their own pages ([src/Essence.Web](src/Essence.Web/README.md),

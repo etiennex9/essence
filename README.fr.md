@@ -252,6 +252,8 @@ de ce nom ci-dessous.
 - **[Usage](docs/usage.md)** : compter qui utilise les applications, sans outil d'analyse.
 - **[Versions](docs/versions.md)** : les versions datées, le journal des modifications, les étiquettes de version et
   [les versions de l'application Android](docs/versions.md#android-app-releases).
+- **[Dependencies](docs/dependencies.md)** : où chaque version est fixée, et les demandes de tirage mensuelles de Renovate
+  qui les tiennent à jour.
 - **[Configuration](docs/configuration.md)** : les paramètres et leurs valeurs par défaut.
 
 L'application Web et l'application Android ont leurs propres pages ([src/Essence.Web](src/Essence.Web/README.md),
