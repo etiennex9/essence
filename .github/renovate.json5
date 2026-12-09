@@ -15,7 +15,7 @@
   },
   packageRules: [
     {
-      description: "Stay on .NET 10, the LTS (supported to 2028-11): no .NET 11 packages or images. Moving is a decision of its own.",
+      description: "Stay on .NET 11 (supported to 2028-11): no .NET 12 packages or images. Moving is a decision of its own.",
       matchPackageNames: [
         "Microsoft.AspNetCore.*",
         "Microsoft.EntityFrameworkCore.*",

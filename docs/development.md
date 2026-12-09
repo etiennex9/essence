@@ -2,7 +2,7 @@
 
 [Essence](../README.md) › [Documentation](README.md)
 
-Requires the .NET 10 SDK.
+Requires the .NET 11 SDK (Visual Studio 18.13 or later brings it).
 
 ```bash
 dotnet build

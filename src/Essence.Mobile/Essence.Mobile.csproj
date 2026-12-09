@@ -5,7 +5,7 @@
 
   <PropertyGroup>
     <!-- Singular: Directory.Build.props sets TargetFramework, which would stop TargetFrameworks from applying. -->
-    <TargetFramework>net10.0-android</TargetFramework>
+    <TargetFramework>net11.0-android</TargetFramework>
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
     <RootNamespace>Essence.Mobile</RootNamespace>

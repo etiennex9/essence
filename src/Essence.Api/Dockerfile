@@ -1,5 +1,5 @@
 # Build context: the repository root (see docker-compose.yml).
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY Directory.Build.props Directory.Packages.props global.json .editorconfig ./
 COPY src/Essence.Contracts/Essence.Contracts.csproj src/Essence.Contracts/
@@ -15,7 +15,7 @@ COPY src/Essence.Ranking/ src/Essence.Ranking/
 COPY src/Essence.Api/ src/Essence.Api/
 RUN dotnet publish src/Essence.Api/Essence.Api.csproj --configuration Release --no-restore --output /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 # The GitHub repository (owner/name) the image is built from, which publish.yml passes: /app-updates/android offers its
 # Android app's releases (AndroidReleases.cs). Empty in a local build, where that's off; AndroidUpdates__Repository overrides it.
 ARG ESSENCE_REPOSITORY=

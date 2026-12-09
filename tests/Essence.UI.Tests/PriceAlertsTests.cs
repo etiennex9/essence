@@ -42,19 +42,21 @@ public class PriceAlertsTests
         Assert.Equal(PriceAlerts.MaxAlerts, (await PriceAlerts.ReadAsync(_preferences)).Count);
     }
 
+    // Decimals as text: a double cast to decimal keeps its binary value since .NET 11 (159.9 is 159.900000000000005684…).
     [Theory]
-    [InlineData(AlertKind.Price, 159.94, 159.9)]
-    [InlineData(AlertKind.Price, 12, 50)]
-    [InlineData(AlertKind.Price, 999, 300)]
-    [InlineData(AlertKind.Rise, 4.5, 5)]
-    [InlineData(AlertKind.Rise, 0, 5)]
-    [InlineData(AlertKind.Rise, 5.5, 6)]
-    [InlineData(AlertKind.Rise, 99, 30)]
-    public async Task Cents_are_kept_in_range_a_tenth_for_a_price_whole_for_a_rise(AlertKind kind, double typed, double kept)
+    [InlineData(AlertKind.Price, "159.94", "159.9")]
+    [InlineData(AlertKind.Price, "12", "50")]
+    [InlineData(AlertKind.Price, "999", "300")]
+    [InlineData(AlertKind.Rise, "4.5", "5")]
+    [InlineData(AlertKind.Rise, "0", "5")]
+    [InlineData(AlertKind.Rise, "5.5", "6")]
+    [InlineData(AlertKind.Rise, "99", "30")]
+    public async Task Cents_are_kept_in_range_a_tenth_for_a_price_whole_for_a_rise(AlertKind kind, string typed, string kept)
     {
-        var alert = await new PriceAlerts(_preferences).AddAsync(kind, WidgetPlaceRef.You, "kerosene", (decimal)typed);
+        var alert = await new PriceAlerts(_preferences).AddAsync(
+            kind, WidgetPlaceRef.You, "kerosene", decimal.Parse(typed, CultureInfo.InvariantCulture));
 
-        Assert.Equal((decimal)kept, alert!.Cents);
+        Assert.Equal(decimal.Parse(kept, CultureInfo.InvariantCulture), alert!.Cents);
         Assert.Equal(Fuels.Default, alert.Fuel);
     }
 

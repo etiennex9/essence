@@ -11,7 +11,7 @@ opens pull requests for new versions once a month, and right away for security f
 |---|---|---|
 | NuGet packages | [Directory.Packages.props](../Directory.Packages.props), for every project | Renovate |
 | `dotnet-ef` | [.config/dotnet-tools.json](../.config/dotnet-tools.json) | Renovate |
-| .NET SDK and runtime | The Dockerfiles' `mcr.microsoft.com/dotnet/*:10.0` and the workflows' `10.0.x` | Themselves: each build takes the latest .NET 10 patch |
+| .NET SDK and runtime | The Dockerfiles' `mcr.microsoft.com/dotnet/*:11.0` and the workflows' `11.0.x` | Themselves: each build takes the latest .NET 11 patch |
 | Photon's Java runtime, OSRM | [Geocoding](../src/Essence.Geocoding/Dockerfile) and [Routing](../src/Essence.Routing/Dockerfile) Dockerfiles, each pinned to a digest | Renovate |
 | nginx | [Essence.Web's Dockerfile](../src/Essence.Web/Dockerfile), `1.30-alpine`: patches come with each build | Renovate, for the next stable line |
 | PostgreSQL | `postgres:18` in [docker-compose.yml](../docker-compose.yml) and the TrueNAS app: patches come with each pull | By hand, for a new major |
@@ -45,9 +45,10 @@ days old. A version that fixes a known vulnerability ([OSV](https://osv.dev)) ge
 The checks run on each pull request as on any other. Merge when they pass; close one to skip that version (Renovate
 won't offer it again, and the dashboard can reopen it).
 
-**What it leaves alone.** .NET 11 and the packages that follow it: .NET 10 is the LTS, supported to November 2028, as long
-as .NET 11. A new PostgreSQL major, which needs the data upgraded (`pg_upgrade` or a dump and restore). A new Java LTS for
-Photon, and a new JDK for the Android build, which .NET for Android decides.
+**What it leaves alone.** .NET 12 and the packages that follow it: .NET 11 is supported to November 2028, and moving to
+the next .NET is a change of its own (the target framework, the packages, the images, the workflows and Visual Studio).
+A new PostgreSQL major, which needs the data upgraded (`pg_upgrade` or a dump and restore). A new Java LTS for Photon,
+and a new JDK for the Android build, which .NET for Android decides.
 
 ## MapLibre and Photon
 

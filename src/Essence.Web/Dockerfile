@@ -1,5 +1,5 @@
 # Build context: the repository root (see docker-compose.yml).
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY Directory.Build.props Directory.Packages.props global.json .editorconfig ./
 COPY src/Essence.Contracts/Essence.Contracts.csproj src/Essence.Contracts/
