@@ -14,7 +14,7 @@
   </ItemGroup>
   <ItemGroup Label="API">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="2.21.0" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.4.4" />
     <!-- The API's metrics at /metrics, for Prometheus (docs/monitoring.md). The exporter is still a beta, as it has been
          for years; the SDK under it is stable. -->
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
