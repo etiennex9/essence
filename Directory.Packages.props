@@ -3,41 +3,40 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup Label="Data">
-    <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="EFCore.NamingConventions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup Label="Hosting">
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
   </ItemGroup>
   <ItemGroup Label="API">
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="2.18.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.4.4" />
     <!-- The API's metrics at /metrics, for Prometheus (docs/monitoring.md). The exporter is still a beta, as it has been
          for years; the SDK under it is stable. -->
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.21.0-beta.1" />
   </ItemGroup>
   <ItemGroup Label="Web">
-    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Localization" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.1" />
     <!-- A trip's corridor on the map, as one shape: the route offset to either side (TripCorridor). Boost licence. -->
     <PackageVersion Include="Clipper2" Version="2.0.0" />
   </ItemGroup>
   <ItemGroup Label="Mobile">
-    <!-- The Android app (src/Essence.Mobile). 10.0.101 or later: earlier 10.0 builds mishandle Android's back gesture around a
-         BlazorWebView. -->
-    <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.120" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="10.0.120" />
+    <!-- The Android app (src/Essence.Mobile). -->
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.20" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="11.0.20" />
   </ItemGroup>
   <ItemGroup Label="Tests">
     <!-- xunit.v3 runs on Microsoft.Testing.Platform (opted into via global.json), so no VSTest adapter is needed. -->
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.10.0" />
-    <PackageVersion Include="xunit.v3" Version="4.0.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>

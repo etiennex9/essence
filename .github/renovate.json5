@@ -1,0 +1,143 @@
+// Renovate (https://docs.renovatebot.com) keeps the dependencies up to date: once a month it opens pull requests for what
+// has a new version, and its Dependency Dashboard issue lists what's pending or waiting for a click. What it covers and how
+// to take its pull requests: docs/dependencies.md.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+  timezone: "America/Toronto",
+  // The 20th: after Microsoft's monthly .NET patches (the second Tuesday, so the 14th at the latest), a few days old by then.
+  schedule: ["* * 20 * *"],
+  minimumReleaseAge: "3 days",
+  // A security fix doesn't wait for the schedule: an OSV advisory for a dependency opens its pull request right away.
+  osvVulnerabilityAlerts: true,
+  vulnerabilityAlerts: {
+    addLabels: ["security"],
+  },
+  packageRules: [
+    {
+      description: "Stay on .NET 11 (supported to 2028-11): no .NET 12 packages or images. Moving is a decision of its own.",
+      matchPackageNames: [
+        "Microsoft.AspNetCore.*",
+        "Microsoft.EntityFrameworkCore.*",
+        "Microsoft.Extensions.*",
+        "Microsoft.Maui.*",
+        "dotnet-ef",
+        "Npgsql.*",
+        "EFCore.NamingConventions",
+        "mcr.microsoft.com/dotnet/**",
+        "dotnet-sdk",
+      ],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "The Android build's JDK is the one .NET for Android asks for: changing it is done by hand.",
+      matchPackageNames: ["java-jdk"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "What the Android app is built with (src/Essence.Mobile and the projects it references): merging it releases the app.",
+      groupName: "Android app packages",
+      matchManagers: ["nuget"],
+      matchPackageNames: [
+        "Microsoft.Maui.*",
+        "Microsoft.AspNetCore.Components.WebView.Maui",
+        "Microsoft.AspNetCore.Components.Web",
+        "Microsoft.Extensions.Localization",
+        "Clipper2",
+      ],
+      matchUpdateTypes: ["minor", "patch"],
+    },
+    {
+      description: "The server's and the tests' packages, labelled web only so that merging them doesn't release the Android app (docs/versions.md).",
+      matchManagers: ["nuget"],
+      matchPackageNames: [
+        "!Microsoft.Maui.*",
+        "!Microsoft.AspNetCore.Components.WebView.Maui",
+        "!Microsoft.AspNetCore.Components.Web",
+        "!Microsoft.Extensions.Localization",
+        "!Clipper2",
+      ],
+      addLabels: ["web only"],
+    },
+    {
+      description: "The server's and the tests' minor and patch updates, in one pull request.",
+      matchManagers: ["nuget"],
+      matchPackageNames: [
+        "!Microsoft.Maui.*",
+        "!Microsoft.AspNetCore.Components.WebView.Maui",
+        "!Microsoft.AspNetCore.Components.Web",
+        "!Microsoft.Extensions.Localization",
+        "!Clipper2",
+      ],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "server and test packages",
+    },
+    {
+      description: "The images the Dockerfiles build on, together, their pinned digests included.",
+      matchDatasources: ["docker"],
+      matchFileNames: ["**/Dockerfile"],
+      matchPackageNames: ["!ghcr.io/project-osrm/osrm-backend"],
+      groupName: "Docker base images",
+    },
+    {
+      description: "nginx's stable lines only (even minors): an odd one is its mainline.",
+      matchPackageNames: ["nginxinc/nginx-unprivileged"],
+      allowedVersions: "/^\\d+\\.\\d*[02468]-alpine$/",
+    },
+    {
+      description: "Photon runs on Java 21, an LTS: moving to the next one is done by hand.",
+      matchPackageNames: ["eclipse-temurin"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "A new PostgreSQL major needs its data upgraded (pg_upgrade or a dump), so it's done by hand.",
+      matchPackageNames: ["postgres"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "A new OSRM or Photon rebuilds their data on its first start, so each waits on the Dependency Dashboard for a click.",
+      matchPackageNames: ["ghcr.io/project-osrm/osrm-backend", "komoot/photon"],
+      dependencyDashboardApproval: true,
+      prBodyNotes: [
+        "Its first start after the deploy rebuilds the data (a while for Québec); until then the api estimates distances, and address search says it's coming.",
+      ],
+    },
+    {
+      description: "Renovate only changes the version: the script fetches the rest (MapLibre's files, Photon's URL and checksum).",
+      matchPackageNames: ["maplibre-gl", "komoot/photon"],
+      prBodyNotes: [
+        "Renovate changed the version only. On this branch, run `bash .github/scripts/refresh-pinned.sh` and push what it changes: the Pinned files check fails until then.",
+      ],
+    },
+    {
+      matchPackageNames: ["maplibre-gl"],
+      prBodyNotes: ["Check the map on the web and on the Android app before merging: it's drawn by MapLibre."],
+    },
+    {
+      groupName: "GitHub Actions",
+      matchManagers: ["github-actions"],
+    },
+  ],
+  customManagers: [
+    {
+      description: "MapLibre GL JS, kept as the npm package's files in src/Essence.UI/wwwroot/lib/maplibre-gl: its version is the one its licence comment names.",
+      customType: "regex",
+      managerFilePatterns: ["/^src/Essence\\.UI/wwwroot/lib/maplibre-gl/maplibre-gl\\.mjs$/"],
+      matchStrings: ["maplibre-gl-js/blob/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/LICENSE\\.txt"],
+      depNameTemplate: "maplibre-gl",
+      datasourceTemplate: "npm",
+    },
+    {
+      description: "Photon's server, a jar the geocoding image downloads.",
+      customType: "regex",
+      managerFilePatterns: ["/^src/Essence\\.Geocoding/Dockerfile$/"],
+      matchStrings: ["ENV PHOTON_VERSION=(?<currentValue>\\S+)"],
+      depNameTemplate: "komoot/photon",
+      datasourceTemplate: "github-releases",
+    },
+  ],
+}

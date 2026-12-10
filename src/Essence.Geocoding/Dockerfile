@@ -4,7 +4,7 @@
 # (entrypoint.sh, src/Essence.Supervisor) that builds the index of Québec's places into the /data volume on first start
 # and every month, serves it, and reports its progress at :9090/status. Bumping Photon here makes the new image rebuild
 # the index on its first start (an index built by another version may not load); meanwhile the search says it's coming.
-FROM eclipse-temurin:21.0.12.1_1-jre-noble@sha256:35501d3f93173b420ac9001658eb68157e813316b865087e345c187fca422c4c
+FROM eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443
 
 # curl downloads the dump and probes the server; zstd unpacks the dump and pv measures how far the import read it; socat
 # serves the status; tini is PID 1 (signals, zombies).

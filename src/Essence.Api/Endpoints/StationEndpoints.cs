@@ -16,8 +16,8 @@ public static class StationEndpoints
     private const int MaxNearbyLimit = 100;
     private const int DefaultHistoryDays = 30;
     private const int MaxHistoryDays = 366;
-    internal const double MaxFillLitres = 200;
-    internal const double MaxLitresPer100Km = 40;
+    internal const decimal MaxFillLitres = 200;
+    internal const decimal MaxLitresPer100Km = 40;
     internal const double MaxDetourMinutes = 120;
 
     internal const string HoursDescription =
@@ -286,8 +286,8 @@ public static class StationEndpoints
         [Description("Longitude of the driver, in degrees.")] double lon,
         CancellationToken cancellationToken,
         [Description("Régulier, Super or Diesel (accents optional). Required.")] string? fuel = null,
-        [Description("Litres bought at a stop.")] double fillL = 40,
-        [Description("The car's consumption, in L/100 km.")] double per100Km = 8.5,
+        [Description("Litres bought at a stop.")] decimal fillL = 40,
+        [Description("The car's consumption, in L/100 km.")] decimal per100Km = 8.5m,
         [Description("true to include Costco, which sells to members only.")] bool costco = false,
         [Description("The longest detour: how many minutes longer than the closest's a station's round trip may take to be picked.")]
         double maxDetourMin = 10,
@@ -325,7 +325,7 @@ public static class StationEndpoints
                 current.Hours.GetValueOrDefault(s.Station.Id)?.Arrival,
                 now.AddMinutes(EtaMinutes(NearYou.Estimate(s.Station.Id, s.PriceCents, s.Km))));
 
-        var car = new Car((decimal)fillL, (decimal)per100Km);
+        var car = new Car(fillL, per100Km);
         var roadCandidates = await services.NotServingAsync(DataService.Routing, cancellationToken) is null
             ? await CandidatesByRoadAsync(osrm, services, loggers, http, new LatLon(lat, lon), area, LikelyLeftOut, cancellationToken)
             : Estimated(http);

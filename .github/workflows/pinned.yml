@@ -1,0 +1,28 @@
+# Checks that MapLibre's files and Photon's download match the versions they're pinned to (.github/scripts/refresh-pinned.sh).
+# Renovate changes only the version when it updates either one (docs/dependencies.md), so its pull request fails here until
+# the script's changes are pushed to it; so does a hand edit to MapLibre's files.
+name: Pinned files
+
+on:
+  pull_request:
+    paths:
+      - src/Essence.UI/wwwroot/lib/maplibre-gl/**
+      - src/Essence.Geocoding/Dockerfile
+      - .github/scripts/refresh-pinned.sh
+      - .github/workflows/pinned.yml
+
+permissions:
+  contents: read
+
+# Naming bash adds -o pipefail to GitHub's default bash -e.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash .github/scripts/refresh-pinned.sh --check

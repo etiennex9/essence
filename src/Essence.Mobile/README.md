@@ -1,7 +1,7 @@
 # Essence.Mobile
 
 The Android app: a .NET MAUI Blazor Hybrid app that hosts `Essence.UI`, the same map and panels as the web app, in a
-`BlazorWebView`. Android only (`net10.0-android`, package `io.github.etiennex9.essence`). Around the shared UI, it adds:
+`BlazorWebView`. Android only (`net11.0-android`, package `io.github.etiennex9.essence`). Around the shared UI, it adds:
 
 - the device's own location and storage (MAUI `Geolocation` and `Preferences`) in place of the browser's;
 - three home-screen widgets: Best near where you are (or a place you choose), your favorite stations' prices, and Best on
@@ -200,7 +200,7 @@ data) at two version codes, with the APK holding its code (`EmbedAssembliesIntoA
 apart) and a feed of your own in place of GitHub's:
 
 ```bash
-dotnet build src/Essence.Mobile/Essence.Mobile.csproj -f net10.0-android -p:ApplicationId=io.github.etiennex9.essence.debug "-p:ApplicationTitle=Essence (debug)" -p:IntermediateOutputPath=obj/side/ -p:OutputPath=bin/side/ -p:EmbedAssembliesIntoApk=true -p:ApplicationVersion=2 -p:ApplicationDisplayVersion=0.0.2 -p:EssenceRepository=<owner>/<name> -p:EssenceUpdateFeed=http://localhost:8099/latest.json
+dotnet build src/Essence.Mobile/Essence.Mobile.csproj -f net11.0-android -p:ApplicationId=io.github.etiennex9.essence.debug "-p:ApplicationTitle=Essence (debug)" -p:IntermediateOutputPath=obj/side/ -p:OutputPath=bin/side/ -p:EmbedAssembliesIntoApk=true -p:ApplicationVersion=2 -p:ApplicationDisplayVersion=0.0.2 -p:EssenceRepository=<owner>/<name> -p:EssenceUpdateFeed=http://localhost:8099/latest.json
 ```
 
 Copy `bin/side/io.github.etiennex9.essence.debug-Signed.apk` aside as `essence-2.apk`, build again with
@@ -215,6 +215,14 @@ adb reverse tcp:8099 tcp:8099
 
 ```bash
 adb install -r essence-2.apk
+```
+
+If the debug app was last installed by a plain debug build, which deploys its assemblies beside the APK into
+`files/.__override__`, it loads those before the APK's: it runs that older code, and doesn't start at all when it was built
+on another .NET. Remove them before installing (only built code lives there, not the app's data):
+
+```bash
+adb shell run-as io.github.etiennex9.essence.debug rm -r files/.__override__
 ```
 
 Settings offers version 0.0.3: Install takes it from there. To see it install in the background, build a version 4,
@@ -250,7 +258,7 @@ Install the MAUI Android workload: Visual Studio's *.NET Multi-platform App UI d
 dotnet workload install maui-android
 ```
 
-which then needs the Android SDK and a JDK 17 (Android Studio brings both; the build finds them through `ANDROID_HOME` and
+which then needs the Android SDK and a JDK 21 or later (Android Studio brings both; the build finds them through `ANDROID_HOME` and
 `JAVA_HOME`, or `-p:AndroidSdkDirectory=` and `-p:JavaSdkDirectory=`). The workflow installs the SDK's parts the project
 needs with `-t:InstallAndroidDependencies` ([android.yml](../../.github/workflows/android.yml)), which works locally too.
 
@@ -266,7 +274,7 @@ adb reverse tcp:8080 tcp:8080
 ```
 
 ```bash
-dotnet build src/Essence.Mobile/Essence.Mobile.csproj -t:Run -f net10.0-android
+dotnet build src/Essence.Mobile/Essence.Mobile.csproj -t:Run -f net11.0-android
 ```
 
 A Debug build fills in `http://localhost:8080/`, which `adb reverse` takes to the API on your computer; run `adb reverse`
@@ -298,14 +306,14 @@ read -rsp "Keystore password: " ANDROID_KEYSTORE_PASSWORD && export ANDROID_KEYS
 ```
 
 ```bash
-dotnet publish src/Essence.Mobile/Essence.Mobile.csproj -c Release -f net10.0-android \
+dotnet publish src/Essence.Mobile/Essence.Mobile.csproj -c Release -f net11.0-android \
   -p:ApplicationDisplayVersion=2026.11.07 -p:ApplicationVersion=<version code> \
   -p:EssenceDefaultServer=https://<your domain>/ -p:EssenceRepository=<owner>/<repository> \
   -p:AndroidKeyStore=true -p:AndroidSigningKeyStore=<path to essence-upload.jks> -p:AndroidSigningKeyAlias=essence \
   -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD -p:AndroidSigningKeyPass=env:ANDROID_KEYSTORE_PASSWORD
 ```
 
-The APK and the App Bundle land in `src/Essence.Mobile/bin/Release/net10.0-android/publish/`, as `*-Signed.apk` and
+The APK and the App Bundle land in `src/Essence.Mobile/bin/Release/net11.0-android/publish/`, as `*-Signed.apk` and
 `*-Signed.aab`.
 
 | Property | |

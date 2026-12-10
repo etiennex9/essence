@@ -46,8 +46,8 @@ public static class TripEndpoints
         [Description("Longitude of the destination, in degrees.")] double toLon,
         CancellationToken cancellationToken,
         [Description("Régulier, Super or Diesel (accents optional). Required.")] string? fuel = null,
-        [Description("Litres bought at a stop.")] double fillL = 40,
-        [Description("The car's consumption, in L/100 km.")] double per100Km = 8.5,
+        [Description("Litres bought at a stop.")] decimal fillL = 40,
+        [Description("The car's consumption, in L/100 km.")] decimal per100Km = 8.5m,
         [Description("true to include Costco, which sells to members only.")] bool costco = false,
         [Description("The longest detour, in minutes: a station whose detour takes longer is listed, not picked.")]
         double maxDetourMin = 10,
@@ -172,7 +172,7 @@ public static class TripEndpoints
             roads = roads with { Candidates = kept };
 
             // 6–7. The range, then the ranking.
-            var car = new Car((decimal)fillL, (decimal)per100Km);
+            var car = new Car(fillL, per100Km);
             var ranking = OnTheWay.Rank(roads, tripKm, car, maxDetourMin, range);
             var tripStations = ranking.Ranked
                 .OrderBy(r => r.Candidate.KmAlong)

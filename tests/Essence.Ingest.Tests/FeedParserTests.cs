@@ -1,5 +1,6 @@
 using Essence.Data;
 using Essence.Ingest.Feed;
+using System.Globalization;
 
 namespace Essence.Ingest.Tests;
 
@@ -37,17 +38,18 @@ public sealed class FeedParserTests
         Assert.DoesNotContain(feed.Stations, s => s.Brand is "" or "Aucun");
     }
 
+    // Decimals as text: a double cast to decimal keeps its binary value since .NET 11 (199.4 is 199.400000000000005684…).
     [Theory]
-    [InlineData("199.4¢", 199.4)]
-    [InlineData("199.4", 199.4)]
-    [InlineData(" 201.0 ¢ ", 201.0)]
-    [InlineData("99¢", 99.0)]
-    [InlineData("199.45¢", 199.5)]
-    [InlineData("9999.9¢", 9999.9)]
-    public void Parses_prices(string text, double expected)
+    [InlineData("199.4¢", "199.4")]
+    [InlineData("199.4", "199.4")]
+    [InlineData(" 201.0 ¢ ", "201.0")]
+    [InlineData("99¢", "99")]
+    [InlineData("199.45¢", "199.5")]
+    [InlineData("9999.9¢", "9999.9")]
+    public void Parses_prices(string text, string expected)
     {
         Assert.True(PriceParser.TryParse(text, out var cents));
-        Assert.Equal((decimal)expected, cents);
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), cents);
     }
 
     [Theory]
