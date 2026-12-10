@@ -217,6 +217,14 @@ adb reverse tcp:8099 tcp:8099
 adb install -r essence-2.apk
 ```
 
+If the debug app was last installed by a plain debug build, which deploys its assemblies beside the APK into
+`files/.__override__`, it loads those before the APK's: it runs that older code, and doesn't start at all when it was built
+on another .NET. Remove them before installing (only built code lives there, not the app's data):
+
+```bash
+adb shell run-as io.github.etiennex9.essence.debug rm -r files/.__override__
+```
+
 Settings offers version 0.0.3: Install takes it from there. To see it install in the background, build a version 4,
 point `latest.json` at it, and make the app forget when it last checked: stop it, since it keeps its preferences in memory,
 then edit them (debug builds let `run-as` at their files):
