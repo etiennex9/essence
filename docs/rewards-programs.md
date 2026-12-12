@@ -11,11 +11,12 @@ change: see [Keeping it current](#keeping-it-current).
 
 ## In the app
 
-**Settings → Features → Cards and memberships** holds the driver's choices, the same for every car
-(`Memberships`, kept as `essence.memberships`):
+**Settings → Features → Cards and memberships** opens a pane of its own (`MembershipsPanel`, `?view=memberships`, over
+Settings) with the driver's choices, the same for every car (`Memberships`, kept as `essence.memberships`). Its row in
+Settings names those turned on.
 
 - **I'm a Costco member**: without it, Costco is left out. It used to be a setting of each car. On the first start of a
-  version with this group, a driver is a member if any of their cars said so (`Memberships.MigrateAsync`, run before the
+  version with this pane, a driver is a member if any of their cars said so (`Memberships.MigrateAsync`, run before the
   cars are read).
 - **The discounts at the pump** below, one switch each. A discount past its last day goes from the list and isn't counted.
 

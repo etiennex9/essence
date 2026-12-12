@@ -153,6 +153,10 @@
         <PlacesPanel Purpose="_placesPurpose" UserLocation="_userLocation" MapCenter="_viewport?.Center" OnClose="ClosePlacesAsync"
                      OnStartTrip="StartTripAsync" OnSaved="_ => ClosePlacesAsync()" OnPickOnMap="PickOnMapAsync" />
     }
+    else if (View == MembershipsView)
+    {
+        <MembershipsPanel OnClose="CloseListAsync" />
+    }
     else if (AlertsOpen)
     {
         <AlertsPanel Host="_appHost!" Fuel="@_fuel" OnClose="CloseListAsync" />
@@ -160,8 +164,8 @@
     else if (View == SettingsView)
     {
         <SettingsPanel Tab="@SettingsTab" OnTabChanged="SetSettingsTab" OnClose="CloseListAsync"
-                       OnOpenCars="() => ShowOverSettings(CarsView)" OnOpenPlaces="() => ShowOverSettings(PlacesView)"
-                       OnOpenAlerts="() => ShowOverSettings(AlertsView)" />
+                       OnOpenCars="() => ShowOverSettings(CarsView)" OnOpenMemberships="() => ShowOverSettings(MembershipsView)"
+                       OnOpenPlaces="() => ShowOverSettings(PlacesView)" OnOpenAlerts="() => ShowOverSettings(AlertsView)" />
     }
 
     @if (_pin is { } pin)
@@ -185,6 +189,9 @@
 
     /// <summary>The address search and the saved places, pushed over Best near you. Nothing typed goes in the URL.</summary>
     private const string PlacesView = "places";
+
+    /// <summary>The driver's cards and memberships: opened from Settings, over it.</summary>
+    private const string MembershipsView = "memberships";
 
     /// <summary>The price alerts, in the Android app only (<see cref="PriceAlerts.Opens"/>): opened from Settings, over it.</summary>
     private const string AlertsView = PriceAlerts.View;
@@ -288,6 +295,9 @@
     /// <summary>What a place found in <c>?view=places</c> is for; a link opened cold searches for a trip.</summary>
     private PlacePurpose _placesPurpose;
 
+    /// <summary>The same as <see cref="_carsPushed"/> for <c>?view=memberships</c>, pushed over Settings.</summary>
+    private bool _membershipsPushed;
+
     /// <summary>The same as <see cref="_carsPushed"/> for <c>?view=alerts</c>, pushed over Settings.</summary>
     private bool _alertsPushed;
 
@@ -354,7 +364,7 @@
 
     /// <summary>
     /// The list open: <c>favorites</c>, <c>compare</c>, <c>best</c>, <c>trip</c>, <c>cars</c>, <c>places</c>,
-    /// <c>settings</c> or, in the Android app, <c>alerts</c>.
+    /// <c>settings</c>, <c>memberships</c> or, in the Android app, <c>alerts</c>.
     /// </summary>
     [SupplyParameterFromQuery(Name = "view")]
     public string? View { get; set; }
@@ -364,7 +374,7 @@
     public string? SettingsTab { get; set; }
 
     /// <summary>
-    /// <c>settings</c> on My cars, the saved places or the price alerts opened from Settings (<see cref="OverSettings"/>): in
+    /// <c>settings</c> on what was opened from Settings (<see cref="OverSettings"/>): in
     /// the entry itself, so Forward, a reload or the app restarted by Android bring them back as they were.
     /// </summary>
     [SupplyParameterFromQuery(Name = "over")]
@@ -387,7 +397,8 @@
     public long? Pick { get; set; }
 
     private bool ListOpen =>
-        View is FavoritesView or CompareView or BestView or TripView or CarsView or PlacesView or SettingsView || AlertsOpen;
+        View is FavoritesView or CompareView or BestView or TripView or CarsView or PlacesView or SettingsView or MembershipsView
+        || AlertsOpen;
 
     /// <summary>The price alerts are open: on the web, <c>?view=alerts</c> is a view the page doesn't know, and shows the map.</summary>
     private bool AlertsOpen => View == AlertsView && PriceAlerts.Opens(_appHost);
@@ -403,14 +414,20 @@
     private bool PumpActive => View is BestView or TripView || (View is CarsView or PlacesView && !OverSettings);
 
     /// <summary>
-    /// My cars, the saved places or the price alerts were opened from Settings, over it: closing them goes back there, the
-    /// saved places are their list, and the map doesn't show Best near you under them.
+    /// My cars, the cards and memberships, the saved places or the price alerts were opened from Settings, over it: closing
+    /// them goes back there, the saved places are their list, and the map doesn't show Best near you under them.
     /// </summary>
-    private bool OverSettings => Over == SettingsView && View is CarsView or PlacesView or AlertsView;
+    private bool OverSettings => Over == SettingsView && View is CarsView or MembershipsView or PlacesView or AlertsView;
 
     /// <summary>What's over Settings was pushed by this page, so closing it goes back to Settings.</summary>
     private bool OverSettingsPushed =>
-        OverSettings && (View == CarsView ? _carsPushed : View == PlacesView ? _placesPushed : _alertsPushed);
+        OverSettings && View switch
+        {
+            CarsView => _carsPushed,
+            MembershipsView => _membershipsPushed,
+            PlacesView => _placesPushed,
+            _ => _alertsPushed,
+        };
 
     /// <summary>The gear's pane is open: Settings, or what was opened from it.</summary>
     private bool SettingsActive => Station is null && (View == SettingsView || OverSettings);
@@ -547,6 +564,11 @@
             _placesPurpose = PlacePurpose.Manage;
         }
 
+        if (View != MembershipsView)
+        {
+            _membershipsPushed = false;
+        }
+
         if (View != AlertsView)
         {
             _alertsPushed = false;
@@ -676,6 +698,7 @@
             _carsOverTrip = saved.CarsOverTrip && View == CarsView;
             _tripPushed = saved.TripPushed && (View == TripView || _carsOverTrip);
             _placesPushed = saved.PlacesPushed && View == PlacesView;
+            _membershipsPushed = saved.MembershipsPushed && View == MembershipsView;
             _alertsPushed = saved.AlertsPushed && View == AlertsView;
             _keepView = BestOpen || View == TripView || _carsOverTrip;
         }
@@ -1018,8 +1041,8 @@
         {
             await _map!.ReloadAsync(
                 new ReloadState(
-                    _fuel, _stationPushed, _listPushed, _carsPushed, _tripPushed, _carsOverTrip, _placesPushed, _alertsPushed,
-                    Best.SelectedId),
+                    _fuel, _stationPushed, _listPushed, _carsPushed, _tripPushed, _carsOverTrip, _placesPushed,
+                    _membershipsPushed, _alertsPushed, Best.SelectedId),
                 saveView: _placed, automatic);
         }
     }
@@ -1651,8 +1674,8 @@
     /// <summary>Best on the way in the place of the link that opened it, with nothing below to go back to: as a link opened cold.</summary>
     private void ShowLinkedTrip()
     {
-        (_stationPushed, _listPushed, _carsPushed, _carsOverTrip, _placesPushed, _tripPushed, _alertsPushed) =
-            (false, false, false, false, false, false, false);
+        (_stationPushed, _listPushed, _carsPushed, _carsOverTrip, _placesPushed, _tripPushed, _membershipsPushed, _alertsPushed) =
+            (false, false, false, false, false, false, false, false);
         Navigation.NavigateTo(
             Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
             {
@@ -1903,7 +1926,7 @@
 
         if (OverSettings)
         {
-            // The price alerts, opened from Settings.
+            // The cards and memberships or the price alerts, opened from Settings.
             await CloseOverSettingsAsync();
         }
         else if (InStack)
@@ -1925,8 +1948,8 @@
     }
 
     /// <summary>
-    /// Closes My cars, the saved places or the price alerts opened from Settings: back to Settings, or Settings in their
-    /// place when what's under them isn't known to be Settings (a link, or the app restored by Android).
+    /// Closes what was opened from Settings: back to Settings, or Settings in its place when what's under it isn't known to
+    /// be Settings (a link, or the app restored by Android).
     /// </summary>
     private async Task CloseOverSettingsAsync()
     {
@@ -1937,7 +1960,7 @@
 
         if (InStack || OverSettingsPushed)
         {
-            (_carsPushed, _placesPushed, _alertsPushed) = (false, false, false);
+            (_carsPushed, _membershipsPushed, _placesPushed, _alertsPushed) = (false, false, false, false);
             await StackBackAsync(1);
         }
         else
@@ -1963,7 +1986,8 @@
 
         if (StackEntry is { Depth: > 0 } at)
         {
-            (_stationPushed, _carsPushed, _placesPushed, _tripPushed, _alertsPushed) = (false, false, false, false, false);
+            (_stationPushed, _carsPushed, _membershipsPushed, _placesPushed, _tripPushed, _alertsPushed) =
+                (false, false, false, false, false, false);
             await StackBackAsync(at.Depth);
         }
         else if (OverSettings && Station is null)
@@ -1989,7 +2013,10 @@
         }
     }
 
-    /// <summary>A Settings row: My cars, the saved places or the price alerts open over it as a history entry of their own.</summary>
+    /// <summary>
+    /// A Settings row: My cars, the cards and memberships, the saved places or the price alerts open over it as a history
+    /// entry of their own.
+    /// </summary>
     private void ShowOverSettings(string view)
     {
         if (View != SettingsView || Station is not null)
@@ -2000,6 +2027,10 @@
         if (view == CarsView)
         {
             (_carsPushed, _carsOverTrip) = (true, false);
+        }
+        else if (view == MembershipsView)
+        {
+            _membershipsPushed = true;
         }
         else if (view == PlacesView)
         {

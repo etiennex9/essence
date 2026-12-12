@@ -1624,6 +1624,18 @@
   <data name="SettingsMembershipsNote" xml:space="preserve">
     <value>Best counts these discounts at the stations that take them. Prices on the map stay as posted.</value>
   </data>
+  <data name="SettingsMembershipsNone" xml:space="preserve">
+    <value>Costco, CAA and your bank cards</value>
+  </data>
+  <data name="MembershipsHelp" xml:space="preserve">
+    <value>Yours, whichever car you drive.</value>
+  </data>
+  <data name="MembershipsMembersOnly" xml:space="preserve">
+    <value>Members only</value>
+  </data>
+  <data name="MembershipsDiscounts" xml:space="preserve">
+    <value>Discounts at the pump</value>
+  </data>
   <data name="Discount_caa-quebec" xml:space="preserve">
     <value>I’m a CAA-Québec member</value>
   </data>
