@@ -190,7 +190,11 @@ public sealed class AlertChecksTests : IDisposable
     public async Task Alerts_with_the_same_place_and_fuel_share_one_request_with_the_car_driven()
     {
         await SaveHomeAsync();
-        await new CarProfiles(_preferences).SaveAsync(new CarProfile(CarProfiles.TypicalId, "Mazda", "Super", 45, 7.2m, true, 40, 15));
+        await new CarProfiles(_preferences).SaveAsync(new CarProfile(CarProfiles.TypicalId, "Mazda", "Super", 45, 7.2m, 40, 15));
+        // Costco as the driver says; their discounts aren't asked for: an alert's price is the pump's.
+        var memberships = new Memberships(_preferences);
+        await memberships.SetCostcoAsync(true);
+        await memberships.SetDiscountAsync(RewardPrograms.CaaQuebec, true);
         await AddAsync(AlertKind.Price, Home, 160m);
         await AddAsync(AlertKind.Price, Home, 165m);
         _answers["/stations/best?lat=45.5017&lon=-73.5673&fuel=R%C3%A9gulier&fillL=45&per100Km=7.2&costco=true&maxDetourMin=15"] =

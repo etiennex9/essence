@@ -65,7 +65,7 @@ public sealed class EssenceApiClient(HttpClient http)
                 CultureInfo.InvariantCulture,
                 $"stations/best?lat={query.Latitude:0.######}&lon={query.Longitude:0.######}&fuel={Uri.EscapeDataString(query.Fuel)}"
                 + $"&fillL={query.FillLitres:0.##}&per100Km={query.LitresPer100Km:0.##}&costco={(query.CostcoMember ? "true" : "false")}"
-                + $"&maxDetourMin={query.MaxDetourMinutes}{IgnoreHours(ignoreHours)}"),
+                + $"&maxDetourMin={query.MaxDetourMinutes}{DiscountsParameter(query.Discounts)}{IgnoreHours(ignoreHours)}"),
             EssenceJsonContext.Default.BestNearby,
             cancellationToken);
 
@@ -112,9 +112,13 @@ public sealed class EssenceApiClient(HttpClient http)
                 + $"&toLat={query.ToLatitude:0.######}&toLon={query.ToLongitude:0.######}&fuel={Uri.EscapeDataString(query.Fuel)}"
                 + $"&fillL={query.FillLitres:0.##}&per100Km={query.LitresPer100Km:0.##}&costco={(query.CostcoMember ? "true" : "false")}"
                 + $"&maxDetourMin={query.MaxDetourMinutes}{(query.RangeKm is { } range ? $"&rangeKm={range}" : "")}&spareKm={query.SpareKm}"
-                + $"{IgnoreHours(ignoreHours)}"),
+                + $"{DiscountsParameter(query.Discounts)}{IgnoreHours(ignoreHours)}"),
             EssenceJsonContext.Default.TripPlan,
             cancellationToken);
+
+    /// <summary>"&amp;discounts=caa-quebec,cibc-journie"; "" for none, so an older server gets the same request as before.</summary>
+    private static string DiscountsParameter(IReadOnlyList<string> ids) =>
+        ids.Count == 0 ? "" : "&discounts=" + Uri.EscapeDataString(string.Join(',', ids));
 
     /// <summary>"&amp;ignoreHours=42,7", the ids once each, at most <see cref="MaxIgnoredHours"/>; "" for none.</summary>
     private static string IgnoreHours(IReadOnlyCollection<long> ids) =>
@@ -214,7 +218,8 @@ public sealed class EssenceApiClient(HttpClient http)
     }
 }
 
-/// <summary>What <see cref="EssenceApiClient.GetBestAsync"/> asks for: where, which fuel, and the car.</summary>
+/// <summary>What <see cref="EssenceApiClient.GetBestAsync"/> asks for: where, which fuel, the car, and the driver's memberships.</summary>
+/// <param name="Discounts">The discounts at the pump the driver has (<see cref="Memberships.Discounts"/>); none by default.</param>
 public sealed record BestQuery(
     double Latitude,
     double Longitude,
@@ -222,15 +227,33 @@ public sealed record BestQuery(
     decimal FillLitres,
     decimal LitresPer100Km,
     bool CostcoMember,
-    int MaxDetourMinutes)
+    int MaxDetourMinutes,
+    IReadOnlyList<string>? Discounts = null)
 {
+    /// <summary>Never null: none.</summary>
+    public IReadOnlyList<string> Discounts { get; init; } = Discounts ?? [];
+
     /// <summary>The question Best near you asks for a car from a point; the Android widgets ask the same.</summary>
-    public static BestQuery For(GeoPoint point, string fuel, CarProfile car) =>
-        new(point.Latitude, point.Longitude, fuel, car.FillLitres, car.LitresPer100Km, car.CostcoMember, car.MaxDetourMinutes);
+    /// <param name="memberships">Costco and the discounts the driver has; null for neither.</param>
+    /// <param name="time">Today's date, in Québec: a discount past its last day isn't asked for (<see cref="Memberships.InEffect"/>).</param>
+    public static BestQuery For(GeoPoint point, string fuel, CarProfile car, Memberships? memberships, TimeProvider time) =>
+        new(point.Latitude, point.Longitude, fuel, car.FillLitres, car.LitresPer100Km, memberships?.Costco ?? false, car.MaxDetourMinutes,
+            memberships?.InEffect(time));
+
+    /// <summary>The same question: the lists of discounts compare by their ids, not as the same list.</summary>
+    public bool Equals(BestQuery? other) =>
+        other is not null
+        && (Latitude, Longitude, Fuel, FillLitres, LitresPer100Km, CostcoMember, MaxDetourMinutes)
+        == (other.Latitude, other.Longitude, other.Fuel, other.FillLitres, other.LitresPer100Km, other.CostcoMember, other.MaxDetourMinutes)
+        && Discounts.SequenceEqual(other.Discounts);
+
+    public override int GetHashCode() =>
+        HashCode.Combine(Latitude, Longitude, Fuel, FillLitres, LitresPer100Km, CostcoMember, MaxDetourMinutes, string.Join(',', Discounts));
 }
 
 /// <summary>What <see cref="EssenceApiClient.GetTripAsync"/> asks for: from where, to where, which fuel, and the car.</summary>
 /// <param name="RangeKm">What the dashboard said was left; null when the driver didn't say.</param>
+/// <param name="Discounts">As <see cref="BestQuery.Discounts"/>.</param>
 public sealed record TripQuery(
     double FromLatitude,
     double FromLongitude,
@@ -242,15 +265,32 @@ public sealed record TripQuery(
     bool CostcoMember,
     int MaxDetourMinutes,
     int? RangeKm,
-    int SpareKm)
+    int SpareKm,
+    IReadOnlyList<string>? Discounts = null)
 {
+    /// <summary>Never null: none.</summary>
+    public IReadOnlyList<string> Discounts { get; init; } = Discounts ?? [];
+
+    /// <summary>The same question: the lists of discounts compare by their ids, not as the same list.</summary>
+    public bool Equals(TripQuery? other) =>
+        other is not null
+        && (FromLatitude, FromLongitude, ToLatitude, ToLongitude, Fuel, FillLitres, LitresPer100Km, CostcoMember, MaxDetourMinutes, RangeKm, SpareKm)
+        == (other.FromLatitude, other.FromLongitude, other.ToLatitude, other.ToLongitude, other.Fuel, other.FillLitres, other.LitresPer100Km,
+            other.CostcoMember, other.MaxDetourMinutes, other.RangeKm, other.SpareKm)
+        && Discounts.SequenceEqual(other.Discounts);
+
+    public override int GetHashCode() =>
+        HashCode.Combine(
+            HashCode.Combine(FromLatitude, FromLongitude, ToLatitude, ToLongitude, Fuel, FillLitres, LitresPer100Km),
+            CostcoMember, MaxDetourMinutes, RangeKm, SpareKm, string.Join(',', Discounts));
+
     /// <summary>
     /// The question Best on the way asks for a car. <paramref name="rangeKm"/> is what the dashboard said was left: the car's
     /// <see cref="CarProfile.RangeKm"/> in the app; the widgets leave it out, as one reading doesn't last the hours they show.
     /// </summary>
-    public static TripQuery For(GeoPoint from, GeoPoint to, string fuel, CarProfile car, int? rangeKm) =>
-        new(from.Latitude, from.Longitude, to.Latitude, to.Longitude, fuel, car.FillLitres, car.LitresPer100Km, car.CostcoMember,
-            car.MaxDetourMinutes, rangeKm, car.SpareKm);
+    public static TripQuery For(GeoPoint from, GeoPoint to, string fuel, CarProfile car, Memberships? memberships, TimeProvider time, int? rangeKm) =>
+        new(from.Latitude, from.Longitude, to.Latitude, to.Longitude, fuel, car.FillLitres, car.LitresPer100Km, memberships?.Costco ?? false,
+            car.MaxDetourMinutes, rangeKm, car.SpareKm, memberships?.InEffect(time));
 }
 
 /// <summary>Source-generated (trim-safe) serialization of the API's responses, with the API's web defaults (camelCase).</summary>

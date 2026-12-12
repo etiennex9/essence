@@ -111,6 +111,13 @@
                         </li>
                     }
                 </ul>
+                @* The rewards programs its brand's stations take: the discounts at the pump first ("CAA-Québec −3¢"), then the points. *@
+                @if (RewardPrograms.TakenAt(_station.Brand, _station.Name, RewardTexts.Today(Time)) is { Count: > 0 } programs)
+                {
+                    <p class="rewards">
+                        @L["StationRewards", string.Join(" · ", programs.Select(p => p.Kind == RewardKind.Discount ? RewardTexts.Short(p, L) : RewardTexts.Name(p, L)))]
+                    </p>
+                }
             </section>
 
             <section aria-labelledby="ess-hours">

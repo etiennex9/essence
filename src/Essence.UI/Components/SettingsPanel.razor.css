@@ -186,6 +186,22 @@ button.row:hover {
     color: var(--ess-text-muted);
 }
 
+/* A membership's row: its help in full, and its switch. */
+.row.is-switch {
+    padding-right: 4px;
+}
+
+.row.is-switch .value {
+    white-space: normal;
+}
+
+/* Under a group: what its settings do. */
+.group-note {
+    margin: 6px 2px 0;
+    font-size: 13px;
+    color: var(--ess-text-muted);
+}
+
 /* A row whose choices go under its label, lined up with it, across the row. */
 .row.wraps {
     flex-wrap: wrap;

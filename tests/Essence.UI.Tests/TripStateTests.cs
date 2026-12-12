@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
+using Essence.Contracts;
 using Essence.UI.Services;
 using Microsoft.Extensions.Time.Testing;
 
@@ -39,8 +40,61 @@ public class TripStateTests
 
     public TripStateTests() => _cars = new CarProfiles(_preferences);
 
-    private TripState NewTrip(CarProfiles? cars = null) =>
-        new(new EssenceApiClient(new HttpClient(new StubHandler(this)) { BaseAddress = new Uri("http://api.test/") }), cars ?? _cars, _session, _time);
+    private TripState NewTrip(CarProfiles? cars = null, Memberships? memberships = null) =>
+        new(new EssenceApiClient(new HttpClient(new StubHandler(this)) { BaseAddress = new Uri("http://api.test/") }), cars ?? _cars, _session, _time,
+            memberships: memberships);
+
+    [Fact]
+    public async Task The_drivers_memberships_go_with_the_trip_and_a_change_plans_it_again()
+    {
+        var memberships = new Memberships(_preferences);
+        await memberships.SetCostcoAsync(true);
+        var trip = NewTrip(memberships: memberships);
+        await trip.StartAsync(Montreal, Quebec);
+
+        await memberships.SetDiscountAsync(RewardPrograms.RbcPetroPoints, true);
+
+        Assert.Equal(2, _requests.Count);
+        Assert.Contains("&costco=true&maxDetourMin=10&spareKm=30", _requests[0].Query);
+        Assert.DoesNotContain("discounts", _requests[0].Query);
+        Assert.EndsWith("&spareKm=30&discounts=rbc-petro-points", _requests[1].Query);
+        Assert.Equal([RewardPrograms.RbcPetroPoints], trip.PlanQuery!.Discounts);
+    }
+
+    [Fact]
+    public async Task A_discount_past_its_last_day_is_not_asked_for()
+    {
+        var memberships = new Memberships(_preferences);
+        await memberships.SetDiscountAsync(RewardPrograms.CaaQuebec, true);
+        await memberships.SetDiscountAsync(RewardPrograms.CibcJournie, true);
+        // March 1, 2027 in Montréal: CAA-Québec's Shell discount ended the day before.
+        _time.SetUtcNow(new DateTimeOffset(2027, 3, 1, 12, 0, 0, TimeSpan.Zero));
+
+        await NewTrip(memberships: memberships).StartAsync(Montreal, Quebec);
+
+        Assert.EndsWith("&discounts=cibc-journie", Assert.Single(_requests).Query);
+        Assert.Equal([RewardPrograms.CaaQuebec, RewardPrograms.CibcJournie], memberships.Discounts);
+    }
+
+    [Fact]
+    public async Task A_trip_kept_by_the_version_before_discounts_is_restored_as_the_same_question()
+    {
+        var memberships = new Memberships(_preferences);
+        await NewTrip(memberships: memberships).StartAsync(Montreal, Quebec);
+        // As the previous version kept it: its question had no discounts.
+        var kept = JsonNode.Parse((await _session.GetAsync(TripState.StorageKey))!)!;
+        kept["query"]!.AsObject().Remove("discounts");
+        await _session.SetAsync(TripState.StorageKey, kept.ToJsonString());
+
+        var restored = NewTrip(memberships: memberships);
+        await restored.LoadAsync();
+
+        Assert.Equal(3, restored.Plan!.PickId);
+        Assert.Empty(restored.PlanQuery!.Discounts);
+        // Restored, the same question isn't asked again: naming the car changes nothing it asks.
+        await _cars.SaveAsync(_cars.Active with { Name = "Civic" });
+        Assert.Single(_requests);
+    }
 
     [Fact]
     public async Task A_trip_is_planned_from_the_start_for_the_car()

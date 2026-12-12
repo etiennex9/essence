@@ -49,6 +49,7 @@ public sealed class BestNearYou : IDisposable
     private readonly CarProfiles _cars;
     private readonly TimeProvider _time;
     private readonly StationHoursOverrides? _overrides;
+    private readonly Memberships? _memberships;
     private CancellationTokenSource? _fetchCts;
     private CancellationTokenSource? _refreshCts;
     private (BestQuery Query, IReadOnlyList<long> IgnoreHours, DateTimeOffset At)? _lastFetch;
@@ -57,13 +58,21 @@ public sealed class BestNearYou : IDisposable
     private bool _hidden;
 
     /// <param name="overrides">The hours corrected on the device; none when null (the tests').</param>
-    public BestNearYou(EssenceApiClient api, CarProfiles cars, TimeProvider time, StationHoursOverrides? overrides = null)
+    /// <param name="memberships">Costco and the discounts the driver has; none when null (the tests').</param>
+    public BestNearYou(
+        EssenceApiClient api, CarProfiles cars, TimeProvider time, StationHoursOverrides? overrides = null, Memberships? memberships = null)
     {
         _api = api;
         _cars = cars;
         _time = time;
         _overrides = overrides;
+        _memberships = memberships;
         _cars.Changed += OnCarsChanged;
+        if (_memberships is not null)
+        {
+            _memberships.Changed += OnCarsChanged;
+        }
+
         if (_overrides is not null)
         {
             _overrides.Changed += OnOverridesChanged;
@@ -172,9 +181,14 @@ public sealed class BestNearYou : IDisposable
         }
 
         await _cars.LoadAsync();
+        if (_memberships is not null)
+        {
+            await _memberships.LoadAsync();
+        }
+
         var ignoreHours = await IgnoreHoursAsync();
         var car = _cars.Active;
-        var query = BestQuery.For(origin.Point, Fuel, car);
+        var query = BestQuery.For(origin.Point, Fuel, car, _memberships, _time);
         var now = _time.GetUtcNow();
         var fresh = _lastFetch is { } last && last.Query == query && last.IgnoreHours.SequenceEqual(ignoreHours)
                     && (Loading || (now - last.At < Freshness && Error == ApiError.None));
@@ -310,6 +324,11 @@ public sealed class BestNearYou : IDisposable
     public void Dispose()
     {
         _cars.Changed -= OnCarsChanged;
+        if (_memberships is not null)
+        {
+            _memberships.Changed -= OnCarsChanged;
+        }
+
         if (_overrides is not null)
         {
             _overrides.Changed -= OnOverridesChanged;

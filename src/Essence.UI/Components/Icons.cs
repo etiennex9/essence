@@ -32,7 +32,7 @@ internal static class Icons
 
     public const string Plus = "M12 5v14M5 12h14";
 
-    /// <summary>A building: an address, in the address search.</summary>
+    /// <summary>A building: an address, in the address search; Costco's membership, in Settings.</summary>
     public const string Building = "M4 21V5l8-3 8 3v16M9 21v-4h6v4M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01";
 
     /// <summary>A road: a street, in the address search.</summary>
@@ -54,6 +54,9 @@ internal static class Icons
     public const string Car =
         "M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11M3 16v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1H4"
         + "a1 1 0 0 1-1-1zM6.5 17v2M17.5 17v2M7 14h.01M17 14h.01";
+
+    /// <summary>A payment or membership card: the discounts, in Settings.</summary>
+    public const string Card = "M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM2 10h20M6 15h4";
 
     /// <summary>A bell (Feather's, MIT): the price alerts, in Settings.</summary>
     public const string Bell = "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0";

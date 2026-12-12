@@ -74,6 +74,8 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
             var quiet = (await PriceAlerts.ReadQuietAsync(preferences)).Covers(now, time.LocalTimeZone);
             var cars = new CarProfiles(preferences);
             await cars.LoadAsync();
+            var memberships = new Memberships(preferences);
+            await memberships.LoadAsync();
             var places = new SavedPlaces(preferences);
             await places.LoadAsync();
             var overrides = new StationHoursOverrides(preferences, time);
@@ -94,7 +96,8 @@ public sealed class AlertChecks(IPreferenceStore preferences, EssenceApiClient a
                     continue;
                 }
 
-                var query = BestQuery.For(point, first.Fuel, cars.Active);
+                // Costco as the driver says, but the prices as posted: an alert's price is the pump's, not less a discount.
+                var query = BestQuery.For(point, first.Fuel, cars.Active, memberships, time) with { Discounts = [] };
                 Task<ApiResult<BestNearby>>? best = null;
                 Task<ApiResult<BestNearby>> Best() => best ??= api.GetBestAsync(query, overrides.StationIds, cancellationToken);
                 var name = first.Place.NameIn(places, l);

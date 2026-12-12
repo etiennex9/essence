@@ -321,6 +321,14 @@
     color: var(--ess-text-muted);
 }
 
+/* Under the price, when the driver's discounts are counted: the price posted, and what's taken off. */
+.discounted {
+    margin: 6px 0 0;
+    text-align: right;
+    font-size: 12px;
+    color: var(--ess-text-muted);
+}
+
 .saves {
     margin: 10px 0 2px;
     font-size: 20px;
@@ -559,6 +567,15 @@
     font-size: 16px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+}
+
+/* After a row's price, or a tile's line: the discount counted there. */
+.row .price .off,
+.tile .sub .off {
+    margin-left: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ess-good);
 }
 
 .row-saves {

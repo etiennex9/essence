@@ -16,8 +16,7 @@ public class CarProfilesTests
 
         Assert.True(cars.IsTypical);
         Assert.Equal(CarProfile.Typical(CarProfiles.TypicalId, "", "Diesel"), cars.Active);
-        Assert.Equal((40m, 8.5m, false, 30, 10), (cars.Active.FillLitres, cars.Active.LitresPer100Km, cars.Active.CostcoMember,
-            cars.Active.SpareKm, cars.Active.MaxDetourMinutes));
+        Assert.Equal((40m, 8.5m, 30, 10), (cars.Active.FillLitres, cars.Active.LitresPer100Km, cars.Active.SpareKm, cars.Active.MaxDetourMinutes));
         Assert.Null(await _preferences.GetAsync(CarProfiles.StorageKey));
     }
 
@@ -26,13 +25,13 @@ public class CarProfilesTests
     {
         var cars = new CarProfiles(_preferences);
 
-        await cars.SaveAsync(cars.Active with { Name = "Mazda3", CostcoMember = true });
+        await cars.SaveAsync(cars.Active with { Name = "Mazda3", FillLitres = 45 });
 
         var reloaded = new CarProfiles(_preferences);
         await reloaded.LoadAsync();
         var car = Assert.Single(reloaded.Cars);
         Assert.Equal("Mazda3", car.Name);
-        Assert.True(car.CostcoMember);
+        Assert.Equal(45, car.FillLitres);
         Assert.NotEqual(CarProfiles.TypicalId, car.Id);
         Assert.Equal(car, reloaded.Active);
     }

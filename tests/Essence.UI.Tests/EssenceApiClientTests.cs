@@ -366,6 +366,34 @@ public class EssenceApiClientTests
     }
 
     [Fact]
+    public async Task Best_sends_the_discounts_and_reads_what_was_counted_or_nothing_from_an_older_API()
+    {
+        const string station = """
+            "id":1,"name":null,"brand":"Shell","address":"1 rue Principale","latitude":45.5,"longitude":-73.56,
+            "priceCents":151.9,"distanceKm":1.2,"durationMin":3.1,"costDollars":61.01,"savesDollars":0,"membersOnly":false,
+            "overDetourLimit":false,"savingUncertain":false
+            """;
+        var newer = $$"""
+            {"pick":{{{station}},"postedPriceCents":154.9,"discounts":["caa-quebec"]},"referenceId":1,"closestId":1,"cheapestId":1,
+             "stations":[],"radiusKm":10,"byRoad":true,"discounts":["caa-quebec","cibc-journie"]}
+            """;
+        var older = $$"""{"pick":{{{station}}},"referenceId":1,"closestId":1,"cheapestId":1,"stations":[],"radiusKm":10,"byRoad":true}""";
+        var answers = new Queue<string>([newer, older]);
+        var (client, requests) = Client(_ => Json(answers.Dequeue()));
+        var query = new BestQuery(45.5, -73.56, "Régulier", 40, 8.5m, false, 10, [RewardPrograms.CaaQuebec, RewardPrograms.CibcJournie]);
+
+        var counted = (await client.GetBestAsync(query, TestContext.Current.CancellationToken)).Value!;
+        var ignored = (await client.GetBestAsync(query, TestContext.Current.CancellationToken)).Value!;
+
+        Assert.EndsWith("&maxDetourMin=10&discounts=caa-quebec%2Ccibc-journie", requests[0].RequestUri!.Query);
+        Assert.Equal((151.9m, (decimal?)154.9m, "caa-quebec"), (counted.Pick!.PriceCents, counted.Pick.PostedPriceCents, string.Join(',', counted.Pick.Discounts!)));
+        Assert.Equal(["caa-quebec", "cibc-journie"], counted.Discounts!);
+        Assert.Equal((151.9m, (decimal?)null), (ignored.Pick!.PriceCents, ignored.Pick.PostedPriceCents));
+        Assert.Null(ignored.Pick.Discounts);
+        Assert.Null(ignored.Discounts);
+    }
+
+    [Fact]
     public async Task Best_reads_the_hours_the_ETA_and_the_stations_left_out()
     {
         var json = $$"""

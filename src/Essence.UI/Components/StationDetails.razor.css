@@ -73,6 +73,13 @@
     padding: 10px 12px;
 }
 
+/* Under the prices: the rewards programs the station takes. */
+.rewards {
+    margin: 8px 2px 0;
+    font-size: 13px;
+    color: var(--ess-text-muted);
+}
+
 .prices li + li {
     border-top: 0.5px solid var(--ess-border);
 }

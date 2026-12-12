@@ -222,6 +222,14 @@
     text-overflow: ellipsis;
 }
 
+/* After the pick's price: the discount counted there (Best's price, the map's others being posted). */
+.best-chip .name .off {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ess-good);
+}
+
 .best-chip .saves {
     flex: none;
     display: flex;

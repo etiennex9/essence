@@ -292,9 +292,12 @@ public static class StationEndpoints
         [Description("The longest detour: how many minutes longer than the closest's a station's round trip may take to be picked.")]
         double maxDetourMin = 10,
         [Description("Search radius in kilometres (max 25).")] double radiusKm = SearchArea.DefaultRadiusKm,
-        [Description(IgnoreHoursDescription)] string? ignoreHours = null)
+        [Description(IgnoreHoursDescription)] string? ignoreHours = null,
+        [Description(StationDiscounts.Description)] string? discounts = null)
     {
         var ignored = IgnoredHours.Parse(ignoreHours);
+        var now = time.GetUtcNow();
+        var off = StationDiscounts.Parse(discounts, now);
         var errors = new QueryErrors()
             .Require(lat is >= -90 and <= 90, nameof(lat), "Must be between -90 and 90.")
             .Require(lon is >= -180 and <= 180, nameof(lon), "Must be between -180 and 180.")
@@ -303,22 +306,23 @@ public static class StationEndpoints
             .Require(per100Km is > 0 and <= MaxLitresPer100Km, nameof(per100Km), $"Must be more than 0 and at most {MaxLitresPer100Km}.")
             .Require(maxDetourMin is >= 0 and <= MaxDetourMinutes, nameof(maxDetourMin), $"Must be between 0 and {MaxDetourMinutes}.")
             .Require(radiusKm is > 0 and <= SearchArea.MaxRadiusKm, nameof(radiusKm), $"Must be more than 0 and at most {SearchArea.MaxRadiusKm}.")
-            .Require(ignored is not null, nameof(ignoreHours), IgnoredHours.Error);
+            .Require(ignored is not null, nameof(ignoreHours), IgnoredHours.Error)
+            .Require(off is not null, nameof(discounts), $"At most {RewardPrograms.MaxDiscounts}.");
         var fuelType = await ResolveFuelAsync(db, fuel, errors, cancellationToken);
-        if (errors.Any || fuelType is null || ignored is null)
+        if (errors.Any || fuelType is null || ignored is null || off is null)
         {
             return errors.ToProblem();
         }
 
+        // Each station at its price less the driver's discounts there: the ranking, the closest and the cheapest by it.
         var current = await snapshot.GetAsync(db, cancellationToken);
-        var stations = Eligible(current.Stations, fuelType.Id, costco, lat, lon);
+        var stations = Eligible(current.Stations, fuelType.Id, costco, lat, lon, off);
         var (area, areaRadiusKm) = SearchArea.Select(stations, s => s.Km, radiusKm);
 
         // By road when the routing server answers; road and estimated figures are never mixed in one ranking.
         // Stations closed when the driver gets there are left out first: the closest the savings are counted against is
         // then one that's open. Those likely closed at the estimate's arrival don't count among the nearest measured by
         // road, so the open ones beyond them are measured too.
-        var now = time.GetUtcNow();
         bool LikelyLeftOut((SnapshotStation Station, decimal PriceCents, double Km) s) =>
             !ignored.Contains(s.Station.Id)
             && Arrivals.IsClosed(
@@ -336,19 +340,20 @@ public static class StationEndpoints
         var ranking = NearYou.Rank(kept, car, maxDetourMin, byRoad: roadCandidates is not null);
         if (ranking is null)
         {
-            return TypedResults.Ok(new BestNearby(null, null, null, null, [], areaRadiusKm, ByRoad: false));
+            return TypedResults.Ok(new BestNearby(null, null, null, null, [], areaRadiusKm, ByRoad: false, Discounts: off.Counted));
         }
 
         var byId = area.ToDictionary(s => s.Station.Id, s => s.Station);
         RankedStation ToRanked(RankedCandidate ranked)
         {
             var station = byId[ranked.Id];
+            var (posted, counted) = off.Describe(station, ranked.Candidate.PriceCents);
             return new RankedStation(
                 station.Id, station.Name, station.Brand, station.Address, station.Latitude, station.Longitude,
                 ranked.Candidate.PriceCents, Math.Round(ranked.Candidate.DistanceKm, 2),
                 ranked.Candidate.DurationMinutes is { } minutes ? Math.Round(minutes, 1) : null, ranked.Cost, ranked.Saves,
                 station.MembersOnly, ranked.OverDetourLimit, ranked.SavingUncertain, current.Hours.GetValueOrDefault(station.Id)?.Dto,
-                Math.Round(EtaMinutes(ranked.Candidate), 1));
+                Math.Round(EtaMinutes(ranked.Candidate), 1), posted, counted);
         }
 
         var pick = ToRanked(ranking.Pick);
@@ -358,22 +363,25 @@ public static class StationEndpoints
             LeftOutStations.Of(
                 leftOut.Select(c => new LeftOutCandidate(byId[c.Id], c.PriceCents, Costs.Fill(c.PriceCents, car, c.ExtraKm), EtaMinutes(c))),
                 current.Hours,
-                pick.PriceCents)));
+                pick.PriceCents),
+            off.Counted));
     }
 
     /// <summary>
     /// The snapshot's stations Best near you may rank for the fuel, each with its price and how far it is from the driver
     /// in a straight line: from where the station is, a correction's point when one applies.
     /// </summary>
+    /// <param name="discounts">The driver's: each station's price is less what it takes off. None: the prices posted.</param>
     public static List<(SnapshotStation Station, decimal PriceCents, double Km)> Eligible(
-        IReadOnlyList<SnapshotStation> stations, short fuelId, bool costco, double latitude, double longitude) =>
+        IReadOnlyList<SnapshotStation> stations, short fuelId, bool costco, double latitude, double longitude,
+        StationDiscounts? discounts = null) =>
         [.. stations
             .Select(s => (Station: s, Price: s.Prices.FirstOrDefault(p => p.FuelTypeId == fuelId)))
             .Where(x => x.Price is { } price
                 && Eligibility.IsEligible(x.Station.Status, price.IsAvailable, price.PriceCents, x.Station.MembersOnly, costco))
             .Select(x => (
                 x.Station,
-                PriceCents: x.Price!.PriceCents!.Value,
+                PriceCents: x.Price!.PriceCents!.Value - (discounts?.CentsAt(x.Station) ?? 0),
                 Km: Geo.DistanceKm(latitude, longitude, x.Station.Latitude, x.Station.Longitude)))];
 
     /// <summary>How long getting to the station takes, one way: by road, or the estimate's (half its round trip).</summary>

@@ -7,7 +7,6 @@ namespace Essence.UI.Services;
 /// <param name="Name">Empty for the typical car shown until one is set up (the UI names it).</param>
 /// <param name="Fuel">Kept the same as the map's: picking the car switches the map to it, and the map's fuel updates it.</param>
 /// <param name="FillLitres">What the driver buys at a stop.</param>
-/// <param name="CostcoMember">Costco sells to members only: without, it's left out.</param>
 /// <param name="SpareKm">On trips, the range never counted on.</param>
 /// <param name="MaxDetourMinutes">The longest detour: how much longer than the closest's a station's drive may take to be picked.</param>
 /// <param name="RangeKm">On trips, the range the dashboard showed when the driver last typed it; null until then.</param>
@@ -18,7 +17,6 @@ public sealed record CarProfile(
     string Fuel,
     decimal FillLitres,
     decimal LitresPer100Km,
-    bool CostcoMember,
     int SpareKm,
     int MaxDetourMinutes,
     int? RangeKm = null,
@@ -32,8 +30,8 @@ public sealed record CarProfile(
     public const int MaxDetourLimit = 120;
     public const int MaxRangeKm = 2000;
 
-    /// <summary>A typical car: 40 L at 8.5 L/100 km, not a Costco member, 30 km spare, 10 min longest detour.</summary>
-    public static CarProfile Typical(string id, string name, string fuel) => new(id, name, Fuels.Normalize(fuel), 40, 8.5m, false, 30, 10);
+    /// <summary>A typical car: 40 L at 8.5 L/100 km, 30 km spare, 10 min longest detour.</summary>
+    public static CarProfile Typical(string id, string name, string fuel) => new(id, name, Fuels.Normalize(fuel), 40, 8.5m, 30, 10);
 
     /// <summary>The same car with every setting in range: a known fuel, and numbers clamped to what the API accepts.</summary>
     public CarProfile Normalized() => this with
@@ -51,7 +49,8 @@ public sealed record CarProfile(
 
 /// <summary>
 /// The cars set up on this device and the one being driven, kept through <see cref="IPreferenceStore"/>: no accounts.
-/// Until one is set up, <see cref="Active"/> is a typical car on the map's fuel.
+/// Until one is set up, <see cref="Active"/> is a typical car on the map's fuel. Costco and the discounts are the driver's,
+/// not a car's (<see cref="Memberships"/>).
 /// </summary>
 public sealed class CarProfiles(IPreferenceStore preferences)
 {
@@ -193,6 +192,8 @@ public sealed class CarProfiles(IPreferenceStore preferences)
 
     private async Task LoadCoreAsync()
     {
+        // Costco was kept on each car: the driver's now, read from the cars before they're written again without it.
+        await Memberships.MigrateAsync(preferences);
         if (await preferences.GetAsync(StorageKey) is { Length: > 0 } json)
         {
             List<CarProfile?>? saved;

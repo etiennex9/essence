@@ -1618,4 +1618,58 @@
   <data name="ThemeDark" xml:space="preserve">
     <value>Dark</value>
   </data>
+  <data name="SettingsMemberships" xml:space="preserve">
+    <value>Cards and memberships</value>
+  </data>
+  <data name="SettingsMembershipsNote" xml:space="preserve">
+    <value>Best counts these discounts at the stations that take them. Prices on the map stay as posted.</value>
+  </data>
+  <data name="Discount_caa-quebec" xml:space="preserve">
+    <value>I’m a CAA-Québec member</value>
+  </data>
+  <data name="DiscountHelp_caa-quebec" xml:space="preserve">
+    <value>3¢/L off at Shell, with your card at the pump.</value>
+  </data>
+  <data name="Discount_rbc-petro-points" xml:space="preserve">
+    <value>My RBC card is linked to Petro-Points</value>
+  </data>
+  <data name="DiscountHelp_rbc-petro-points" xml:space="preserve">
+    <value>3¢/L off at Petro-Canada when you pay with it.</value>
+  </data>
+  <data name="Discount_cibc-journie" xml:space="preserve">
+    <value>My CIBC card is linked to Journie</value>
+  </data>
+  <data name="DiscountHelp_cibc-journie" xml:space="preserve">
+    <value>3¢/L off at Ultramar when you pay with it, except where the store is a Couche-Tard.</value>
+  </data>
+  <data name="DiscountShort" xml:space="preserve">
+    <value>{0} −{1}¢</value>
+  </data>
+  <data name="PriceWithDiscount" xml:space="preserve">
+    <value>{0} posted, {1}</value>
+  </data>
+  <data name="RowDiscount" xml:space="preserve">
+    <value>−{0}¢</value>
+  </data>
+  <data name="FooterDiscounts" xml:space="preserve">
+    <value>Counts your discounts: {0}.</value>
+  </data>
+  <data name="StationRewards" xml:space="preserve">
+    <value>Rewards: {0}</value>
+  </data>
+  <data name="Reward_irving-rewards" xml:space="preserve">
+    <value>Irving Rewards</value>
+  </data>
+  <data name="Reward_sonic" xml:space="preserve">
+    <value>Sonic rewards</value>
+  </data>
+  <data name="DiscountOff" xml:space="preserve">
+    <value>{0}¢ off</value>
+  </data>
+  <data name="DiscountOffWith" xml:space="preserve">
+    <value>{0}¢ off with {1}</value>
+  </data>
+  <data name="PriceWithNames" xml:space="preserve">
+    <value>{0} with {1}</value>
+  </data>
 </root>

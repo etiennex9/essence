@@ -4,6 +4,7 @@
 @inject AreaTrends Area
 @inject UsuallyCheap Cheap
 @inject CarProfiles Cars
+@inject Memberships Members
 @inject TripState Trips
 @inject SavedPlaces Places
 @inject ServicesStatus Services
@@ -244,6 +245,7 @@
                                     </div>
                                     <span class="big">@Price(shown.PriceCents)<small> ¢/L</small></span>
                                 </div>
+                                @Discounted(shown.PostedPriceCents, shown.PriceCents, shown.Discounts)
                                 @if (saves is not null)
                                 {
                                     <p class="saves @tone">@saves</p>
@@ -270,18 +272,20 @@
                             var cheapest = stations.Where(s => s.Reachable).OrderBy(s => s.PriceCents).ThenBy(s => s.CostDollars).First();
                             <div class="tiles" role="group" aria-label="@L["StationShownLabel"]">
                                 @Tile(plan.ReferenceOnTheWay ? L["NoDetour"] : L["SmallestDetour"], reference.Id, reference.Brand, reference.PriceCents,
-                                    reference.Id == shown?.Id, TripSub(reference), tag: HoursOnly(Arrival(reference).Tag))
-                                @Tile(L["BestValue"], pick.Id, pick.Brand, pick.PriceCents, pick.Id == shown?.Id, TripSub(pick), tag: HoursOnly(Arrival(pick).Tag))
+                                    reference.Id == shown?.Id, TripSub(reference), tag: HoursOnly(Arrival(reference).Tag), postedCents: reference.PostedPriceCents)
+                                @Tile(L["BestValue"], pick.Id, pick.Brand, pick.PriceCents, pick.Id == shown?.Id, TripSub(pick), tag: HoursOnly(Arrival(pick).Tag),
+                                    postedCents: pick.PostedPriceCents)
                                 @if (third is not null)
                                 {
                                     @Tile(L["BiggestSaving"], third.Id, third.Brand, third.PriceCents, third.Id == shown?.Id, TripSub(third),
                                         third.OverDetourLimit ? L["OverMinutes", query.MaxDetourMinutes] : L["Saves", Money(third.SavesDollars)],
-                                        HoursOnly(Arrival(third).Tag))
+                                        HoursOnly(Arrival(third).Tag), third.PostedPriceCents)
                                 }
                                 else
                                 {
                                     @Tile(L["Cheapest"], cheapest.Id, cheapest.Brand, cheapest.PriceCents, cheapest.Id == shown?.Id,
-                                        cheapest.Id == pick.Id ? L["SameAsBest"] : TripSub(cheapest), tag: HoursOnly(Arrival(cheapest).Tag))
+                                        cheapest.Id == pick.Id ? L["SameAsBest"] : TripSub(cheapest), tag: HoursOnly(Arrival(cheapest).Tag),
+                                        postedCents: cheapest.PostedPriceCents)
                                 }
                             </div>
                         }
@@ -316,7 +320,7 @@
                                                     @RowTag(HoursOnly(Arrival(station).Tag), station.Id, query.Fuel)
                                                 </span>
                                                 <span class="address">@station.Address</span>
-                                                <span class="price">@Price(station.PriceCents)</span>
+                                                <span class="price">@Price(station.PriceCents)@Off(station.PostedPriceCents, station.PriceCents)</span>
                                                 <span class="row-saves @statusClass">@statusText</span>
                                             </button>
                                         </li>
@@ -453,6 +457,7 @@
                                 </div>
                                 <span class="big">@Price(shown.PriceCents)<small> ¢/L</small></span>
                             </div>
+                            @Discounted(shown.PostedPriceCents, shown.PriceCents, shown.Discounts)
                             @if (saves is not null)
                             {
                                 <p class="saves @tone">@saves</p>
@@ -477,11 +482,12 @@
                         {
                             <div class="tiles" role="group" aria-label="@L["StationShownLabel"]">
                                 @Tile(L["Closest"], reference.Id, reference.Brand, reference.PriceCents, reference.Id == shown.Id, NearSub(reference),
-                                    tag: TagOf(reference, trends))
+                                    tag: TagOf(reference, trends), postedCents: reference.PostedPriceCents)
                                 @Tile(L["BestValue"], pick.Id, pick.Brand, pick.PriceCents, pick.Id == shown.Id,
-                                    pick.Id == reference.Id ? L["SameAsClosest"] : NearSub(pick), tag: TagOf(pick, trends))
+                                    pick.Id == reference.Id ? L["SameAsClosest"] : NearSub(pick), tag: TagOf(pick, trends), postedCents: pick.PostedPriceCents)
                                 @Tile(L["Cheapest"], cheapest.Id, cheapest.Brand, cheapest.PriceCents, cheapest.Id == shown.Id,
-                                    cheapest.Id == pick.Id ? L["SameAsBest"] : NearSub(cheapest), tag: TagOf(cheapest, trends))
+                                    cheapest.Id == pick.Id ? L["SameAsBest"] : NearSub(cheapest), tag: TagOf(cheapest, trends),
+                                    postedCents: cheapest.PostedPriceCents)
                             </div>
                         }
 
@@ -511,7 +517,7 @@
                                                 @RowTag(TagOf(station, trends), station.Id, query.Fuel)
                                             </span>
                                             <span class="address">@station.Address · @Away(station)</span>
-                                            <span class="price">@Price(station.PriceCents)</span>
+                                            <span class="price">@Price(station.PriceCents)@Off(station.PostedPriceCents, station.PriceCents)</span>
                                             @if (station.OverDetourLimit)
                                             {
                                                 <span class="row-saves is-blocked">@L["SavesOverDetour", Money(station.SavesDollars), query.MaxDetourMinutes]</span>
@@ -702,12 +708,14 @@
         Area.Changed += OnChanged;
         Cheap.Changed += OnChanged;
         Cars.Changed += OnChanged;
+        Members.Changed += OnChanged;
         Trips.Changed += OnChanged;
         Places.Changed += OnChanged;
         Services.Changed += OnChanged;
         // Corrected hours change what's said of the stations' arrivals at once, before Best and the trip ask again.
         Overrides.Changed += OnChanged;
         await Cars.LoadAsync();
+        await Members.LoadAsync();
         await Places.LoadAsync();
         await Overrides.LoadAsync();
 
@@ -858,7 +866,7 @@
             yield return Trips.OriginName is { } from ? L["TripFromPlace", from]
                 : Trips.FromMapCenter || Trips.PlannedAt is not { } plannedAt ? L["TripFromMapCenter"]
                 : L["TripPlannedAt", Formatting.TimeOfDay(plannedAt, TimeZoneInfo.Local, CultureInfo.CurrentCulture)];
-            yield return CarFooter(trip.FillLitres, trip.LitresPer100Km, trip.CostcoMember);
+            yield return CarFooter(trip.FillLitres, trip.LitresPer100Km, trip.CostcoMember, Trips.Plan?.Discounts ?? []);
         }
         else if (!Trip && Best.Result is { } result && Best.ResultQuery is { } query)
         {
@@ -867,7 +875,7 @@
                 yield return radiusKm > DefaultRadiusKm ? L["FooterWidened", radiusKm] : L["FooterWithin", radiusKm];
             }
 
-            yield return CarFooter(query.FillLitres, query.LitresPer100Km, query.CostcoMember);
+            yield return CarFooter(query.FillLitres, query.LitresPer100Km, query.CostcoMember, result.Discounts ?? []);
             if (!result.ByRoad)
             {
                 yield return L["FooterEstimated"];
@@ -876,7 +884,7 @@
         else
         {
             var car = Cars.Active;
-            yield return CarFooter(car.FillLitres, car.LitresPer100Km, car.CostcoMember);
+            yield return CarFooter(car.FillLitres, car.LitresPer100Km, Members.Costco, Members.InEffect(Time));
         }
     }
 
@@ -1038,7 +1046,7 @@
     /// </summary>
     private (string Text, bool Good)? TagOf(RankedStation station, PriceTrends? trends) =>
         Arrival(station).Tag is { } hours ? (hours, false)
-        : AreaTrendsView.HasntGoneUp(trends, station.Id, station.PriceCents, Time.GetUtcNow()) ? (L["NotUpYet"], true)
+        : AreaTrendsView.HasntGoneUp(trends, station.Id, station.PostedPriceCents ?? station.PriceCents, Time.GetUtcNow()) ? (L["NotUpYet"], true)
         : null;
 
     /// <summary>
@@ -1092,7 +1100,7 @@
         var reference = Find(result, result.ReferenceId) ?? pick;
         string Compared() =>
             L["BestWhy", Litres(query.FillLitres), Distance(2 * station.DistanceKm), NameOf(reference.Brand), Distance(reference.DistanceKm),
-                Price(reference.PriceCents)];
+                RewardTexts.PriceWith(reference.PriceCents, reference.PostedPriceCents, reference.Discounts, L)];
         return StationChoice.CaseOf(station, result) switch
         {
             HeroCase.Saves => (L["Saves", Money(station.SavesDollars)], null, Compared()),
@@ -1123,7 +1131,7 @@
             reference is null
                 ? null
                 : (string)L[plan.ReferenceOnTheWay ? "TripWhy" : "TripWhySmallestDetour", Litres(query.FillLitres), NameOf(reference.Brand),
-                    Math.Round(reference.KmAlong), Price(reference.PriceCents)];
+                    Math.Round(reference.KmAlong), RewardTexts.PriceWith(reference.PriceCents, reference.PostedPriceCents, reference.Discounts, L)];
         return StationChoice.CaseOf(station, plan) switch
         {
             // What the range counts on: all of it with low fuel (the stations within it are offered), else less the spare.
@@ -1249,11 +1257,17 @@
     /// <summary>A tile: it puts its station on top, and it's pressed while that station is there.</summary>
     /// <param name="note">A last line, for what makes the station stand out: what it saves, or that it's past the longest detour.</param>
     /// <param name="tag">As rows have it (<see cref="TagOf"/>): the station's hours when the driver gets there, or "Not up yet".</param>
-    private RenderFragment Tile(string label, long id, string? brand, decimal priceCents, bool on, string sub, string? note = null, (string Text, bool Good)? tag = null) =>
+    /// <param name="postedCents">
+    /// The price posted, when <paramref name="priceCents"/> is less a discount: "−3¢" ends the line under the name, which a
+    /// long brand's name and price can fill.
+    /// </param>
+    private RenderFragment Tile(
+        string label, long id, string? brand, decimal priceCents, bool on, string sub, string? note = null, (string Text, bool Good)? tag = null,
+        decimal? postedCents = null) =>
         @<button type="button" class="tile @(on ? "is-on" : null)" aria-pressed="@(on ? "true" : "false")" @onclick="() => SelectAsync(id)">
             <span class="label">@label</span>
             <span class="name">@($"{NameOf(brand)} {Price(priceCents)}")</span>
-            <span class="sub">@sub</span>
+            <span class="sub">@sub@Off(postedCents, priceCents)</span>
             @if (note is not null)
             {
                 <span class="note">@note</span>
@@ -1264,14 +1278,32 @@
     /// <summary>A near-you tile's line under the name: the distance and the fill-up's cost.</summary>
     private string NearSub(RankedStation station) => $"{Distance(station.DistanceKm)} · {Money(station.CostDollars)}";
 
-    /// <summary>What the savings were worked out for: the car, and Costco when it's counted.</summary>
-    private string CarFooter(decimal fillLitres, decimal litresPer100Km, bool costcoMember)
+    /// <summary>
+    /// What the savings were worked out for: the car, Costco when it's counted, and the discounts the answer says it counted
+    /// (none from an older server, which ignores them), before one: those that will be asked for.
+    /// </summary>
+    private string CarFooter(decimal fillLitres, decimal litresPer100Km, bool costcoMember, IReadOnlyList<string> discounts)
     {
         string car = Cars.IsTypical
             ? L["FooterTypicalCar", Litres(fillLitres), Litres(litresPer100Km)]
             : L["FooterCar", Litres(fillLitres), Litres(litresPer100Km), CarName];
-        return costcoMember ? $"{car} {L["FooterCostco"]}" : car;
+        var costco = costcoMember ? $" {L["FooterCostco"]}" : "";
+        var off = discounts.Count > 0 ? $" {L["FooterDiscounts", RewardTexts.Names(discounts, L)]}" : "";
+        return car + costco + off;
     }
+
+    /// <summary>
+    /// Under the hero's price, when the driver's discounts are counted there: "154.9 posted, 3¢ off with CAA-Québec", what the
+    /// server took off. Nothing from an older API, which counts none.
+    /// </summary>
+    private RenderFragment Discounted(decimal? postedCents, decimal netCents, IReadOnlyList<string>? discounts) =>
+        postedCents is { } posted && RewardTexts.OffText(postedCents, netCents, discounts, L) is { } off
+            ? @<p class="discounted">@L["PriceWithDiscount", Price(posted), off]</p>
+            : _ => { };
+
+    /// <summary>After a price, when a discount is counted there: " −3¢", what the server took off.</summary>
+    private RenderFragment Off(decimal? postedCents, decimal netCents) =>
+        RewardTexts.OffCents(postedCents, netCents) is { } off ? @<small class="off">@L["RowDiscount", off]</small> : _ => { };
 
     private static RenderFragment Logo(string? brand, string cssClass)
     {
@@ -1325,6 +1357,7 @@
         Cheap.Changed -= OnChanged;
         FollowTrends(false);
         Cars.Changed -= OnChanged;
+        Members.Changed -= OnChanged;
         Trips.Changed -= OnChanged;
         Places.Changed -= OnChanged;
         Services.Changed -= OnChanged;

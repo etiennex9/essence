@@ -33,8 +33,9 @@ sur un plein de 40 L par rapport à la station la plus proche, en comptant les 3
   à votre arrivée n'est pas proposée. Des heures erronées peuvent être corrigées sur l'appareil, et envoyées à
   OpenStreetMap.
 - **Favoris et comparaison.** Ajoutez vos stations en favoris; comparez-en jusqu'à 8 sur un même graphique.
-- **Votre voiture, vos lieux.** Combien vous achetez à un arrêt, votre consommation, un abonnement Costco, le plus long
-  détour que vous acceptez; Maison, Travail et vos autres lieux, à portée de main.
+- **Votre voiture, vos lieux, vos cartes.** Combien vous achetez à un arrêt, votre consommation, le plus long détour que
+  vous acceptez; Maison, Travail et vos autres lieux, à portée de main; un abonnement Costco, et les cents par litre que
+  votre carte CAA-Québec, RBC ou CIBC vous fait économiser à la pompe, comptés dans le classement.
 - **L'application Android.** Tout ce qui précède, plus trois widgets pour l'écran d'accueil et des alertes de prix, et
   elle se met à jour toute seule.
 - **En français et en anglais**, selon la langue de votre navigateur ou de votre téléphone.
@@ -137,7 +138,7 @@ compter, et c'est ce que Meilleur choix près de vous soupèse.
 <p align="center"><img src="docs/images/fr/map-montreal.webp" width="900"
      alt="La carte autour du centre-ville de Montréal, chaque station avec son prix"></p>
 <p align="center"><sub>Le <i>C</i> à 156,9 ¢ est un Costco, réservé à ses membres : Meilleur choix près de vous l'écarte,
-sauf si votre voiture indique que vous en êtes membre.</sub></p>
+sauf si vos réglages indiquent que vous en êtes membre.</sub></p>
 
 ### Quand faire le plein
 
@@ -240,6 +241,7 @@ de ce nom ci-dessous.
 - **[Opening hours](docs/opening-hours.md)** : d'où viennent les heures, leur jumelage aux stations, celles qui sont
   affichées, et les corrections envoyées à OpenStreetMap.
 - **[Position corrections](docs/position-corrections.md)** : les stations que la Régie place au mauvais endroit.
+- **[Rewards programs](docs/rewards-programs.md)** : les rabais à la pompe que le meilleur choix compte, et les programmes de points.
 - **[API](docs/api.md)** : chaque point d'accès, le classement des stations, les tendances, la mise en cache et
   [la compatibilité](docs/api.md#api-compatibility).
 - **[Deploy](docs/deployment.md)** : les images, TrueNAS,

@@ -76,7 +76,13 @@
                         @L["BestChipKicker"]
                         <span class="distance">@($"· {L[Best.Result?.ByRoad == true ? "DistanceByRoad" : "DistanceApprox", Formatting.Km(pick.DistanceKm, CultureInfo.CurrentCulture)]}")</span>
                     </span>
-                    <span class="name">@($"{brand.Name ?? L["Independent"]} {Formatting.Price(pick.PriceCents, CultureInfo.CurrentCulture)}")</span>
+                    <span class="name">
+                        @($"{brand.Name ?? L["Independent"]} {Formatting.Price(pick.PriceCents, CultureInfo.CurrentCulture)}")
+                        @if (RewardTexts.OffCents(pick.PostedPriceCents, pick.PriceCents) is { } off)
+                        {
+                            <small class="off">@L["RowDiscount", off]</small>
+                        }
+                    </span>
                 </span>
                 @if (pick.Id != Best.Result?.ReferenceId)
                 {
@@ -1034,19 +1040,22 @@
             [.. visible.Select(v => (ToMarker(v, emphasis, now), v.HasPrice ? v.Price!.PriceCents : null))];
 
         // A ranked station 9 km away, or one along a trip zoomed out, is usually not among the stations fetched around the
-        // view, which setMarkers would drop. Its hours are the cached station's, when it was fetched before.
+        // view, which setMarkers would drop. Its hours are the cached station's, when it was fetched before. Its price is the
+        // one posted, as the map's others: the price less the driver's discounts is Best's.
         var shown = markers.Select(m => m.Marker.Id).ToHashSet();
         var prices = visible.Where(v => v.HasPrice).Select(v => v.Price!.PriceCents!.Value).Order().ToList();
         if (MapBest is { } best)
         {
             markers.AddRange(best.Stations.Where(s => shown.Add(s.Id)).Select(s =>
-                (ToMarker(s.Id, s.Brand, s.Address, s.Latitude, s.Longitude, s.PriceCents, emphasis, prices, now), (decimal?)s.PriceCents)));
+                (ToMarker(s.Id, s.Brand, s.Address, s.Latitude, s.Longitude, s.PostedPriceCents ?? s.PriceCents, emphasis, prices, now),
+                    (decimal?)(s.PostedPriceCents ?? s.PriceCents))));
         }
 
         if (MapTrip is { } trip)
         {
             markers.AddRange(trip.Stations.Where(s => shown.Add(s.Id)).Select(s =>
-                (ToMarker(s.Id, s.Brand, s.Address, s.Latitude, s.Longitude, s.PriceCents, emphasis, prices, now), (decimal?)s.PriceCents)));
+                (ToMarker(s.Id, s.Brand, s.Address, s.Latitude, s.Longitude, s.PostedPriceCents ?? s.PriceCents, emphasis, prices, now),
+                    (decimal?)(s.PostedPriceCents ?? s.PriceCents))));
         }
 
         await SetEmphasisAsync(emphasis);

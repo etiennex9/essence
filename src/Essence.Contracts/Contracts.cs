@@ -156,6 +156,10 @@ public sealed record ImportDto(
 /// they're closed for now: at most 2, only those cheaper per litre than the pick, lowest fill-up cost first. Null when none
 /// was, and from an older API.
 /// </param>
+/// <param name="Discounts">
+/// The driver's discounts this answer counted (<c>discounts</c>, those still offered and known to the server), whether or not
+/// a station listed takes one. Null when none was, and from an older API, which counts none.
+/// </param>
 public sealed record BestNearby(
     RankedStation? Pick,
     long? ReferenceId,
@@ -164,9 +168,10 @@ public sealed record BestNearby(
     IReadOnlyList<RankedStation> Stations,
     double? RadiusKm,
     bool ByRoad,
-    IReadOnlyList<LeftOutStation>? LeftOut = null);
+    IReadOnlyList<LeftOutStation>? LeftOut = null,
+    IReadOnlyList<string>? Discounts = null);
 
-/// <param name="PriceCents">Cents per litre of the fuel asked for.</param>
+/// <param name="PriceCents">Cents per litre of the fuel asked for, less the driver's discounts there (<paramref name="Discounts"/>).</param>
 /// <param name="DistanceKm">One way, by road or estimated (<see cref="BestNearby.ByRoad"/>).</param>
 /// <param name="DurationMin">One way, by road; null when distances are estimated.</param>
 /// <param name="CostDollars">The fill-up with the gas burned getting there and back.</param>
@@ -179,6 +184,11 @@ public sealed record BestNearby(
 /// How long getting there takes, one way: by road (<paramref name="DurationMin"/>), or estimated like the distance. Its
 /// hours were checked at the time of the answer plus this. Null from an older API.
 /// </param>
+/// <param name="PostedPriceCents">
+/// The price posted, when the station takes some of the driver's discounts (<c>discounts</c>): <paramref name="PriceCents"/>
+/// is then that less them. Null when it takes none, and from an older API.
+/// </param>
+/// <param name="Discounts">The ids of the driver's discounts counted at this station (<see cref="RewardPrograms"/>); null for none.</param>
 public sealed record RankedStation(
     long Id,
     string? Name,
@@ -195,7 +205,9 @@ public sealed record RankedStation(
     bool OverDetourLimit,
     bool SavingUncertain,
     StationHours? Hours = null,
-    double? EtaMin = null);
+    double? EtaMin = null,
+    decimal? PostedPriceCents = null,
+    IReadOnlyList<string>? Discounts = null);
 
 /// <summary>Where to fill up on the way to a destination (<c>/trips/best</c>), counting the gas the detour burns.</summary>
 /// <param name="Path">The route to draw, simplified: [longitude, latitude] pairs from the start.</param>
@@ -222,6 +234,7 @@ public sealed record RankedStation(
 /// they're closed for now: at most 2, only those cheaper per litre than the pick, lowest fill-up cost first. Null when none
 /// was, and from an older API.
 /// </param>
+/// <param name="Discounts">As <see cref="BestNearby.Discounts"/>: the driver's discounts this answer counted; null for none.</param>
 public sealed record TripPlan(
     double[][] Path,
     double DistanceKm,
@@ -235,9 +248,10 @@ public sealed record TripPlan(
     long? ReferenceId,
     bool ReferenceOnTheWay,
     long? BiggestSavingId,
-    IReadOnlyList<LeftOutStation>? LeftOut = null);
+    IReadOnlyList<LeftOutStation>? LeftOut = null,
+    IReadOnlyList<string>? Discounts = null);
 
-/// <param name="PriceCents">Cents per litre of the fuel asked for.</param>
+/// <param name="PriceCents">Cents per litre of the fuel asked for, less the driver's discounts there (<paramref name="Discounts"/>).</param>
 /// <param name="KmAlong">How far along the route the station is.</param>
 /// <param name="DistanceKm">From the start to the station, by road.</param>
 /// <param name="DetourKm">What stopping there adds to the trip; 0 when it's on the way.</param>
@@ -248,6 +262,8 @@ public sealed record TripPlan(
 /// <param name="OverDetourLimit">Its detour takes longer than the longest detour: not picked.</param>
 /// <param name="Hours">Its opening hours; null when no source has them, and from an older API.</param>
 /// <param name="ToMin">From the start to the station, by road: its hours were checked at the time of the answer plus this. Null from an older API.</param>
+/// <param name="PostedPriceCents">As <see cref="RankedStation.PostedPriceCents"/>: the price posted, when a discount is counted.</param>
+/// <param name="Discounts">As <see cref="RankedStation.Discounts"/>.</param>
 public sealed record TripStation(
     long Id,
     string? Name,
@@ -266,13 +282,17 @@ public sealed record TripStation(
     bool Reachable,
     bool OverDetourLimit,
     StationHours? Hours = null,
-    double? ToMin = null);
+    double? ToMin = null,
+    decimal? PostedPriceCents = null,
+    IReadOnlyList<string>? Discounts = null);
 
 /// <summary>
 /// A station Best near you or Best on the way left out (<see cref="BestNearby.LeftOut"/>, <see cref="TripPlan.LeftOut"/>):
 /// its trusted hours say it'll be closed when the driver gets there, or its source that it's closed for now.
 /// </summary>
-/// <param name="PriceCents">Cents per litre of the fuel asked for, cheaper than the pick's.</param>
+/// <param name="PriceCents">
+/// Cents per litre of the fuel asked for, less the driver's discounts there (<c>discounts</c>), as the pick's: cheaper than it.
+/// </param>
 /// <param name="Hours">The hours it was left out by.</param>
 /// <param name="EtaMin">How long getting there would take, one way (from the start, on a trip): it's closed at the time of the answer plus this.</param>
 public sealed record LeftOutStation(

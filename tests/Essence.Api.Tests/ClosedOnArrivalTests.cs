@@ -171,6 +171,11 @@ public sealed class ClosedOnArrivalTests
         var ignoreHours = get.GetProperty("parameters").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "ignoreHours");
         Assert.False(ignoreHours.TryGetProperty("required", out var required) && required.GetBoolean());
         Assert.Contains("leftOut", get.GetProperty("description").GetString());
+
+        // And the driver's discounts at the pump (RewardDiscountsTests), optional too.
+        var discounts = get.GetProperty("parameters").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "discounts");
+        Assert.False(discounts.TryGetProperty("required", out var discountsRequired) && discountsRequired.GetBoolean());
+        Assert.Contains("caa-quebec", discounts.GetProperty("description").GetString());
     }
 
     private static WebApplicationFactory<Program> Factory(string environment, string? now) =>

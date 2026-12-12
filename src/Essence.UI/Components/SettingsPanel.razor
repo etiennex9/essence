@@ -1,6 +1,8 @@
 @implements IAsyncDisposable
 @inject ReleaseNotes Notes
 @inject CarProfiles Cars
+@inject Memberships Members
+@inject TimeProvider Time
 @inject SavedPlaces Places
 @inject PriceAlerts Alerts
 @inject OsmAccount Osm
@@ -11,7 +13,7 @@
 
 @* Settings (?view=settings&tab=…), from the gear in the map's corner. A newer version of the Android app shows above the
    tabs, whichever is open. Features: My cars, the saved places and the price alerts, each opening its own pane over this
-   one (MapPage pushes it, so Back comes back here). App: the theme, chosen here; the Android app's server and widgets,
+   one (MapPage pushes it, so Back comes back here), and the driver's cards and memberships, switched in their rows. App: the theme, chosen here; the Android app's server and widgets,
    and the OpenStreetMap account the hours corrections can go to (on the web, only that account, when the server has an
    OpenStreetMap application). About: the version, and what changed in each, newest first; older months load as the list
    scrolls (essenceSettings.js). *@
@@ -78,6 +80,18 @@
                     @Row(Icons.Car, L["MyCars"], CarsSummary, () => OnOpenCars.InvokeAsync())
                     @Row(Icons.Place, L["SettingsSavedPlaces"], PlacesSummary, () => OnOpenPlaces.InvokeAsync())
                 </div>
+
+                @* The driver's, for every car: Costco, and the discounts at the pump Best counts. One that has ended goes. *@
+                <h3 class="group-title" id="ess-settings-memberships">@L["SettingsMemberships"]</h3>
+                <div class="group" role="group" aria-labelledby="ess-settings-memberships" aria-describedby="ess-settings-memberships-note">
+                    @Switch("costco", Icons.Building, L["CostcoMember"], L["CostcoMemberHelp"], Members.Costco, Members.SetCostcoAsync)
+                    @foreach (var discount in RewardPrograms.Discounts.Where(d => d.IsCurrent(RewardTexts.Today(Time))))
+                    {
+                        @Switch(discount.Id, Icons.Card, L[$"Discount_{discount.Id}"], L[$"DiscountHelp_{discount.Id}"], Members.Has(discount.Id),
+                            on => Members.SetDiscountAsync(discount.Id, on))
+                    }
+                </div>
+                <p class="group-note" id="ess-settings-memberships-note">@L["SettingsMembershipsNote"]</p>
 
                 @if (PriceAlerts.Opens(_host))
                 {
@@ -245,11 +259,13 @@
         }
 
         Cars.Changed += OnChanged;
+        Members.Changed += OnChanged;
         Places.Changed += OnChanged;
         Osm.Changed += OnChanged;
         Theme.Changed += OnChanged;
         _ = Theme.LoadAsync();
         _ = Cars.LoadAsync();
+        _ = Members.LoadAsync();
         _ = Places.LoadAsync();
         _ = Osm.LoadAsync();
 
@@ -435,6 +451,7 @@
     {
         _disposed = true;
         Cars.Changed -= OnChanged;
+        Members.Changed -= OnChanged;
         Places.Changed -= OnChanged;
         Osm.Changed -= OnChanged;
         Theme.Changed -= OnChanged;
@@ -491,6 +508,19 @@
             <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round"><path d="@Icons.ChevronRight" /></svg>
         </button>;
+
+    /// <summary>A membership or card the driver has, or not: switched in its row, it applies at once.</summary>
+    private RenderFragment Switch(string id, string icon, string label, string help, bool on, Func<bool, Task> set) =>
+        @<div class="row is-static is-switch">
+            <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="@icon" /></svg>
+            <span class="text">
+                <span class="label" id="ess-member-@id">@label</span>
+                <span class="value" id="ess-member-@id-help">@help</span>
+            </span>
+            <button type="button" class="switch @(on ? "is-on" : null)" role="switch" aria-checked="@(on ? "true" : "false")"
+                    aria-labelledby="ess-member-@id" aria-describedby="ess-member-@id-help" @onclick="() => set(!on)"></button>
+        </div>;
 
     /// <summary>One of the themes, as My cars draws a radio group's segments; chosen, it applies at once.</summary>
     private RenderFragment ThemeChoice(ColorTheme theme, string text)
