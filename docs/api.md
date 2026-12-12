@@ -8,10 +8,10 @@
 | `GET /stations/{id}` | One station with its current prices, opening hours (`hours`, null when unknown) and OpenStreetMap element (`osmElement`: `node/123`, `way/456`, `relation/789`, its hours or not; null when it wasn't matched to one), with `osmBrandDiffers` (true when it was matched by location only, being of another brand or none on OpenStreetMap; null without an element) and `osmBrand` (its brand there as the last run read it, its `brand`, else `operator`, else `name`, when a feed station has that brand: `Sonic`; null for none, or without an element). |
 | `GET /stations/nearby?lat&lon&radiusKm=5&fuel&limit=20` | Active stations within a radius, closest first, with their opening hours. |
 | `GET /stations/positions` | The reviewed position corrections and what became of each (`applied`, `expired`, `station gone`), and the stations the ingest found whose Régie point may be wrong, with their evidence and the entry to paste (see [Position corrections](position-corrections.md)). |
-| `GET /stations/best?lat&lon&fuel&fillL=40&per100Km=8.5&costco=false&maxDetourMin=10&radiusKm=10&ignoreHours` | Where to fill up near a point: the pick, the closest, the cheapest and a few others that save, and the stations left out because they'd be closed on arrival (see below). |
+| `GET /stations/best?lat&lon&fuel&fillL=40&per100Km=8.5&costco=false&maxDetourMin=10&radiusKm=10&ignoreHours&discounts` | Where to fill up near a point: the pick, the closest, the cheapest and a few others that save, and the stations left out because they'd be closed on arrival (see below). |
 | `GET /stations/trends?lat&lon&fuel&costco=false&radiusKm=10` | How prices are moving around a point, among the stations Best near you would look at: the lowest and median now, against the same time yesterday and a week ago, the lowest of the last 24 hours, every 15 minutes of them, a rise going through the area with the stations that usually follow and haven't gone up yet, and when prices usually go up and are lowest there (see below). |
 | `GET /stations/usually-cheap?fuel` | The stations whose price for the fuel is usually among the cheapest around them, by id (see below). |
-| `GET /trips/best?fromLat&fromLon&toLat&toLon&fuel&fillL=40&per100Km=8.5&costco=false&maxDetourMin=10&rangeKm&spareKm=30&ignoreHours` | Where to fill up on the way to a destination: the route, where to stop, the stations along it ranked by detour, and those left out because they'd be closed on arrival (see below). |
+| `GET /trips/best?fromLat&fromLon&toLat&toLon&fuel&fillL=40&per100Km=8.5&costco=false&maxDetourMin=10&rangeKm&spareKm=30&ignoreHours&discounts` | Where to fill up on the way to a destination: the route, where to stop, the stations along it ranked by detour, and those left out because they'd be closed on arrival (see below). |
 | `GET /places/search?q&lat&lon&lang=fr` | Places in Québec matching what was typed, at most 5, those near `lat`,`lon` first (see below). |
 | `GET /places/reverse?lat&lon&lang=fr` | What a point in Québec is called: the nearest address, street or named place. |
 | `GET /services` | Whether trips and the address search are ready, how far their data is (`state`, `stage`, `percent`), or when a failed build tries again (`lastError`, `nextAttemptAt`). 60 a minute per client IP, apart from the rest. |
@@ -56,6 +56,15 @@ Both leave out, before ranking, the stations that will be closed when the driver
 most 2 of those left out, only those cheaper per litre than the pick, lowest fill-up cost first, each with its `hours`
 and `etaMin`; it's null when none was. `ignoreHours` takes the ids of stations whose hours the device corrected (at most
 50, separated by commas): they're never left out for the server's hours.
+
+Both take `discounts`: the ids of the discounts at the pump the driver has (`caa-quebec`, `rbc-petro-points`,
+`cibc-journie`; see [Rewards programs](rewards-programs.md)), separated by commas. A station that takes one is ranked at
+its price less the discount: its `priceCents` is that price, `postedPriceCents` the one posted, and `discounts` the ids
+counted (both null where none is, as from an older API). The answer's `discounts` lists those counted at all (known to the
+server and still offered), null for none, so a client can say which it counted. The closest, the cheapest and the left out
+are by that price too.
+An id the server doesn't know is skipped, so a newer app can name one an older server hasn't heard of; more than 16 get
+400. A discount past its last day (in Québec) isn't counted.
 
 `/stations/trends` reads the price history of the last 56 days, kept in memory like the stations (about 13 MB, loaded
 in about a second at the first request, then each import adds its rows): it doesn't grow with the number of requests.

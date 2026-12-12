@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Essence.Contracts;
 using Essence.UI.Services;
 using Microsoft.Extensions.Time.Testing;
 
@@ -29,6 +30,7 @@ public class BestNearYouTests
     private string _json = BestJson;
     private DateTimeOffset _importedAt;
     private readonly CarProfiles _cars;
+    private readonly Memberships _memberships;
     private readonly BestNearYou _best;
 
     public BestNearYouTests()
@@ -36,7 +38,8 @@ public class BestNearYouTests
         _importedAt = _time.GetUtcNow().AddMinutes(-1);
         var http = new HttpClient(new StubHandler(this)) { BaseAddress = new Uri("http://api.test/") };
         _cars = new CarProfiles(_preferences);
-        _best = new BestNearYou(new EssenceApiClient(http), _cars, _time);
+        _memberships = new Memberships(_preferences);
+        _best = new BestNearYou(new EssenceApiClient(http), _cars, _time, memberships: _memberships);
     }
 
     [Fact]
@@ -68,10 +71,42 @@ public class BestNearYouTests
     {
         await _best.SetOriginAsync(Montreal);
 
-        await _cars.SaveAsync(_cars.Active with { CostcoMember = true, MaxDetourMinutes = 15 });
+        await _cars.SaveAsync(_cars.Active with { MaxDetourMinutes = 15 });
 
         Assert.Equal(2, _requests.Count);
-        Assert.Contains("costco=true&maxDetourMin=15", _requests[1].Query);
+        Assert.Contains("costco=false&maxDetourMin=15", _requests[1].Query);
+    }
+
+    [Fact]
+    public async Task The_drivers_memberships_rank_again()
+    {
+        await _best.SetOriginAsync(Montreal);
+
+        await _memberships.SetCostcoAsync(true);
+        await _memberships.SetDiscountAsync(RewardPrograms.CibcJournie, true);
+        await _memberships.SetDiscountAsync(RewardPrograms.CaaQuebec, true);
+
+        Assert.Equal(4, _requests.Count);
+        Assert.EndsWith("costco=true&maxDetourMin=10", _requests[1].Query);
+        Assert.EndsWith("costco=true&maxDetourMin=10&discounts=cibc-journie", _requests[2].Query);
+        Assert.EndsWith("costco=true&maxDetourMin=10&discounts=caa-quebec%2Ccibc-journie", _requests[3].Query);
+        Assert.Equal([RewardPrograms.CaaQuebec, RewardPrograms.CibcJournie], _best.ResultQuery!.Discounts);
+    }
+
+    [Fact]
+    public async Task The_same_discounts_are_the_same_question()
+    {
+        await _memberships.SetDiscountAsync(RewardPrograms.CaaQuebec, true);
+        await _best.SetOriginAsync(Montreal);
+        await _best.SetOriginAsync(Montreal);
+
+        Assert.Single(_requests);
+        Assert.Equal(
+            new BestQuery(45.5, -73.5, "Super", 40, 8.5m, false, 10, [RewardPrograms.CaaQuebec]),
+            new BestQuery(45.5, -73.5, "Super", 40, 8.5m, false, 10, new List<string> { RewardPrograms.CaaQuebec }));
+        Assert.NotEqual(
+            new BestQuery(45.5, -73.5, "Super", 40, 8.5m, false, 10, [RewardPrograms.CaaQuebec]),
+            new BestQuery(45.5, -73.5, "Super", 40, 8.5m, false, 10));
     }
 
     [Fact]

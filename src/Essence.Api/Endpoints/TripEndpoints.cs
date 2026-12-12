@@ -53,9 +53,12 @@ public static class TripEndpoints
         double maxDetourMin = 10,
         [Description("The range the dashboard shows, in km. Counted on trips of 100 km or more.")] double? rangeKm = null,
         [Description("The km of range never counted on.")] double spareKm = 30,
-        [Description(StationEndpoints.IgnoreHoursDescription)] string? ignoreHours = null)
+        [Description(StationEndpoints.IgnoreHoursDescription)] string? ignoreHours = null,
+        [Description(StationDiscounts.Description)] string? discounts = null)
     {
         var ignored = IgnoredHours.Parse(ignoreHours);
+        var now = time.GetUtcNow();
+        var off = StationDiscounts.Parse(discounts, now);
         var errors = new QueryErrors()
             .Require(fromLat is >= -90 and <= 90, nameof(fromLat), "Must be between -90 and 90.")
             .Require(fromLon is >= -180 and <= 180, nameof(fromLon), "Must be between -180 and 180.")
@@ -69,9 +72,10 @@ public static class TripEndpoints
                 $"Must be between 0 and {StationEndpoints.MaxDetourMinutes}.")
             .Require(rangeKm is null or (>= 0 and <= MaxRangeKm), nameof(rangeKm), $"Must be between 0 and {MaxRangeKm}.")
             .Require(spareKm is >= 0 and <= MaxSpareKm, nameof(spareKm), $"Must be between 0 and {MaxSpareKm}.")
-            .Require(ignored is not null, nameof(ignoreHours), IgnoredHours.Error);
+            .Require(ignored is not null, nameof(ignoreHours), IgnoredHours.Error)
+            .Require(off is not null, nameof(discounts), $"At most {RewardPrograms.MaxDiscounts}.");
         var fuelType = await StationEndpoints.ResolveFuelAsync(db, fuel, errors, cancellationToken);
-        if (errors.Any || fuelType is null || ignored is null)
+        if (errors.Any || fuelType is null || ignored is null || off is null)
         {
             return errors.ToProblem();
         }
@@ -130,15 +134,15 @@ public static class TripEndpoints
                     continue;
                 }
 
+                // At its price less the driver's discounts there.
                 byId[station.Id] = station;
-                near.Add(new RouteStation(station.Id, price.PriceCents!.Value, position.KmAlong, position.OffKm));
+                near.Add(new RouteStation(station.Id, price.PriceCents!.Value - off.CentsAt(station), position.KmAlong, position.OffKm));
             }
 
             // 3. At most 100 candidates; past the range (the whole of it, for the low-fuel case), only the first ones.
             var range = rangeKm is { } km ? new FuelRange(km, spareKm) : null;
             var maxKmAlong = range is not null && tripKm >= OnTheWay.LongTripKm ? range.RangeKm + halfWidthKm : (double?)null;
             // Those likely closed when the car gets there (at the route's pace) aren't a stretch's closest: open ones are.
-            var now = time.GetUtcNow();
             var routeMinutes = route.DurationSeconds / 60;
             bool LikelyLeftOut(RouteStation s) =>
                 !ignored.Contains(s.Id)
@@ -180,11 +184,13 @@ public static class TripEndpoints
                 .Select(r =>
                 {
                     var station = byId[r.Id];
+                    var (posted, counted) = off.Describe(station, r.Candidate.PriceCents);
                     return new TripStation(
                         station.Id, station.Name, station.Brand, station.Address, station.Latitude, station.Longitude,
                         r.Candidate.PriceCents, Math.Round(r.Candidate.KmAlong, 1), Math.Round(r.Candidate.ToKm, 1),
                         Math.Round(r.DetourKm, 1), Math.Round(r.DetourMinutes, 1), r.Cost, r.Saves, station.MembersOnly, r.Reachable,
-                        r.OverDetourLimit, current.Hours.GetValueOrDefault(station.Id)?.Dto, Math.Round(r.Candidate.ToMinutes, 1));
+                        r.OverDetourLimit, current.Hours.GetValueOrDefault(station.Id)?.Dto, Math.Round(r.Candidate.ToMinutes, 1),
+                        posted, counted);
                 })
                 .ToList();
 
@@ -198,7 +204,8 @@ public static class TripEndpoints
                     leftOut.Select(c => new LeftOutCandidate(
                         byId[c.Id], c.PriceCents, Costs.Fill(c.PriceCents, car, Math.Max(0, c.ToKm + c.OnwardKm - directKm)), c.ToMinutes)),
                     current.Hours,
-                    ranking.Pick?.Candidate.PriceCents)));
+                    ranking.Pick?.Candidate.PriceCents),
+                off.Counted));
         }
         catch (OsrmException ex)
         {

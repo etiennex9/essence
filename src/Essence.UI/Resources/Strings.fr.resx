@@ -1618,4 +1618,70 @@
   <data name="ThemeDark" xml:space="preserve">
     <value>Sombre</value>
   </data>
+  <data name="SettingsMemberships" xml:space="preserve">
+    <value>Cartes et adhésions</value>
+  </data>
+  <data name="SettingsMembershipsNote" xml:space="preserve">
+    <value>Le meilleur choix compte ces rabais aux stations qui les acceptent. Les prix sur la carte restent ceux affichés.</value>
+  </data>
+  <data name="SettingsMembershipsNone" xml:space="preserve">
+    <value>Costco, CAA et vos cartes bancaires</value>
+  </data>
+  <data name="MembershipsHelp" xml:space="preserve">
+    <value>Les vôtres, peu importe la voiture.</value>
+  </data>
+  <data name="MembershipsMembersOnly" xml:space="preserve">
+    <value>Réservé aux membres</value>
+  </data>
+  <data name="MembershipsDiscounts" xml:space="preserve">
+    <value>Rabais à la pompe</value>
+  </data>
+  <data name="Discount_caa-quebec" xml:space="preserve">
+    <value>Je suis membre CAA-Québec</value>
+  </data>
+  <data name="DiscountHelp_caa-quebec" xml:space="preserve">
+    <value>3 ¢/L de rabais chez Shell, sur présentation de votre carte.</value>
+  </data>
+  <data name="Discount_rbc-petro-points" xml:space="preserve">
+    <value>Ma carte RBC est liée à Petro-Points</value>
+  </data>
+  <data name="DiscountHelp_rbc-petro-points" xml:space="preserve">
+    <value>3 ¢/L de rabais chez Petro-Canada en payant avec.</value>
+  </data>
+  <data name="Discount_cibc-journie" xml:space="preserve">
+    <value>Ma carte CIBC est liée à Journie</value>
+  </data>
+  <data name="DiscountHelp_cibc-journie" xml:space="preserve">
+    <value>3 ¢/L de rabais chez Ultramar en payant avec, sauf où le dépanneur est un Couche-Tard.</value>
+  </data>
+  <data name="DiscountShort" xml:space="preserve">
+    <value>{0} −{1} ¢</value>
+  </data>
+  <data name="PriceWithDiscount" xml:space="preserve">
+    <value>{0} affiché, {1}</value>
+  </data>
+  <data name="RowDiscount" xml:space="preserve">
+    <value>−{0} ¢</value>
+  </data>
+  <data name="FooterDiscounts" xml:space="preserve">
+    <value>Vos rabais sont comptés : {0}.</value>
+  </data>
+  <data name="StationRewards" xml:space="preserve">
+    <value>Récompenses : {0}</value>
+  </data>
+  <data name="Reward_irving-rewards" xml:space="preserve">
+    <value>Récompenses Irving</value>
+  </data>
+  <data name="Reward_sonic" xml:space="preserve">
+    <value>Mes Récompenses Sonic</value>
+  </data>
+  <data name="DiscountOff" xml:space="preserve">
+    <value>{0} ¢ de rabais</value>
+  </data>
+  <data name="DiscountOffWith" xml:space="preserve">
+    <value>{0} ¢ de rabais avec {1}</value>
+  </data>
+  <data name="PriceWithNames" xml:space="preserve">
+    <value>{0} avec {1}</value>
+  </data>
 </root>

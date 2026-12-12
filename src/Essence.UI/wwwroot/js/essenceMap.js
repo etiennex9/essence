@@ -224,6 +224,7 @@ export function takeSavedView() {
         tripPushed: view.tripPushed === true,
         carsOverTrip: view.carsOverTrip === true,
         placesPushed: view.placesPushed === true,
+        membershipsPushed: view.membershipsPushed === true,
         alertsPushed: view.alertsPushed === true,
         bestSelectedId: Number.isSafeInteger(view.bestSelectedId) ? view.bestSelectedId : null,
     };

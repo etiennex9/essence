@@ -37,6 +37,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<FavoriteStations>();
         services.AddScoped<ComparedStations>();
         services.AddScoped<CarProfiles>();
+        services.AddScoped<Memberships>();
         services.AddScoped<BestNearYou>();
         services.AddScoped<AreaTrends>();
         services.AddScoped<UsuallyCheap>();

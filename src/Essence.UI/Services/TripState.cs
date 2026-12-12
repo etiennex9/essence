@@ -35,6 +35,7 @@ public sealed class TripState : IDisposable
     private readonly CarProfiles _cars;
     private readonly ISessionStore _session;
     private readonly TimeProvider _time;
+    private readonly Memberships? _memberships;
     private readonly StationHoursOverrides? _overrides;
     private CancellationTokenSource? _planCts;
 
@@ -47,14 +48,23 @@ public sealed class TripState : IDisposable
     private Task? _loading;
 
     /// <param name="overrides">The hours corrected on the device; none when null (the tests').</param>
-    public TripState(EssenceApiClient api, CarProfiles cars, ISessionStore session, TimeProvider time, StationHoursOverrides? overrides = null)
+    /// <param name="memberships">Costco and the discounts the driver has; none when null (the tests').</param>
+    public TripState(
+        EssenceApiClient api, CarProfiles cars, ISessionStore session, TimeProvider time, StationHoursOverrides? overrides = null,
+        Memberships? memberships = null)
     {
         _api = api;
         _cars = cars;
         _session = session;
         _time = time;
         _overrides = overrides;
+        _memberships = memberships;
         _cars.Changed += OnCarsChanged;
+        if (_memberships is not null)
+        {
+            _memberships.Changed += OnCarsChanged;
+        }
+
         if (_overrides is not null)
         {
             _overrides.Changed += OnOverridesChanged;
@@ -194,9 +204,14 @@ public sealed class TripState : IDisposable
         }
 
         await _cars.LoadAsync();
+        if (_memberships is not null)
+        {
+            await _memberships.LoadAsync();
+        }
+
         var ignoreHours = await IgnoreHoursAsync();
         var car = _cars.Active;
-        var query = TripQuery.For(origin, destination.Point, Fuel, car, car.RangeKm);
+        var query = TripQuery.For(origin, destination.Point, Fuel, car, _memberships, _time, car.RangeKm);
         var sameIgnored = ignoreHours.SequenceEqual(_plannedIgnoreHours);
         if (!force && sameIgnored
                    && ((Loading && query == _pendingQuery) || (!Loading && query == PlanQuery && Plan is not null && Error == ApiError.None)))
@@ -318,6 +333,11 @@ public sealed class TripState : IDisposable
     public void Dispose()
     {
         _cars.Changed -= OnCarsChanged;
+        if (_memberships is not null)
+        {
+            _memberships.Changed -= OnCarsChanged;
+        }
+
         if (_overrides is not null)
         {
             _overrides.Changed -= OnOverridesChanged;

@@ -62,15 +62,6 @@
 
         <section aria-labelledby="ess-car-stations">
             <h3 id="ess-car-stations">@L["CarStations"]</h3>
-            <div class="field">
-                <div class="label">
-                    <span id="ess-car-costco">@L["CostcoMember"]</span>
-                    <span class="help">@L["CostcoMemberHelp"]</span>
-                </div>
-                <button type="button" class="switch @(car.CostcoMember ? "is-on" : null)" role="switch"
-                        aria-checked="@(car.CostcoMember ? "true" : "false")" aria-labelledby="ess-car-costco"
-                        @onclick="() => SaveAsync(car with { CostcoMember = !car.CostcoMember })"></button>
-            </div>
             @(Number("ess-car-detour", L["LongestDetour"], L["LongestDetourHelp"], car.MaxDetourMinutes, "min", 0, CarProfile.MaxDetourLimit,
                 "1", value => car with { MaxDetourMinutes = (int)Math.Round(value) }))
         </section>

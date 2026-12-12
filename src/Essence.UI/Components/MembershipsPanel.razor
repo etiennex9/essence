@@ -1,0 +1,63 @@
+@implements IDisposable
+@inject Memberships Members
+@inject TimeProvider Time
+@inject IStringLocalizer<Strings> L
+
+@* Cards and memberships (?view=memberships, opened from Settings): the driver's, the same for every car. Costco, whose
+   stations Best leaves out unless the driver is a member, and the discounts at the pump Best counts; one that has ended
+   goes. Each switch is saved at once (Memberships); Done and Back return to Settings. *@
+<Pane TitleId="ess-memberships-title" OnClose="OnClose">
+    <Header>
+        <div class="title">
+            <h2 id="ess-memberships-title">@L["SettingsMemberships"]</h2>
+            <p class="subtitle">@L["MembershipsHelp"]</p>
+        </div>
+    </Header>
+    <ChildContent>
+        <section aria-labelledby="ess-memberships-members">
+            <h3 id="ess-memberships-members">@L["MembershipsMembersOnly"]</h3>
+            @Switch("costco", L["CostcoMember"], L["CostcoMemberHelp"], Members.Costco, Members.SetCostcoAsync)
+        </section>
+
+        <section aria-labelledby="ess-memberships-discounts" aria-describedby="ess-memberships-note">
+            <h3 id="ess-memberships-discounts">@L["MembershipsDiscounts"]</h3>
+            @foreach (var discount in RewardPrograms.Discounts.Where(d => d.IsCurrent(RewardTexts.Today(Time))))
+            {
+                @Switch(discount.Id, L[$"Discount_{discount.Id}"], L[$"DiscountHelp_{discount.Id}"], Members.Has(discount.Id),
+                    on => Members.SetDiscountAsync(discount.Id, on))
+            }
+            <p class="note" id="ess-memberships-note">@L["SettingsMembershipsNote"]</p>
+        </section>
+
+        <div class="end">
+            <button type="button" class="done" @onclick="OnClose">@L["Done"]</button>
+        </div>
+    </ChildContent>
+</Pane>
+
+@code {
+    /// <summary>The Close button, Done, or the sheet dragged away: back to Settings.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Members.Changed += OnChanged;
+        await Members.LoadAsync();
+    }
+
+    /// <summary>A membership or card the driver has, or not: its label and help, and its switch, which applies at once.</summary>
+    private RenderFragment Switch(string id, string label, string help, bool on, Func<bool, Task> set) =>
+        @<div class="field">
+            <div class="label">
+                <span id="ess-member-@id">@label</span>
+                <span class="help" id="ess-member-@id-help">@help</span>
+            </div>
+            <button type="button" class="switch @(on ? "is-on" : null)" role="switch" aria-checked="@(on ? "true" : "false")"
+                    aria-labelledby="ess-member-@id" aria-describedby="ess-member-@id-help" @onclick="() => set(!on)"></button>
+        </div>;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Members.Changed -= OnChanged;
+}

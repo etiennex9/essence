@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using Essence.Contracts;
 using Essence.UI.App;
 using Essence.UI.App.Widgets;
 using Essence.UI.Resources;
@@ -53,9 +54,14 @@ public sealed class WidgetFeedsTests : IDisposable
     public async Task Best_near_a_place_asks_what_best_near_you_asks_for_the_car_driven()
     {
         await _preferences.SetAsync(Fuels.PreferenceKey, "Super");
-        await new CarProfiles(_preferences).SaveAsync(new CarProfile(CarProfiles.TypicalId, "Mazda", "Super", 45, 7.2m, true, 40, 15));
+        await new CarProfiles(_preferences).SaveAsync(new CarProfile(CarProfiles.TypicalId, "Mazda", "Super", 45, 7.2m, 40, 15));
+        var memberships = new Memberships(_preferences);
+        await memberships.SetCostcoAsync(true);
+        await memberships.SetDiscountAsync(RewardPrograms.CaaQuebec, true);
         await new SavedPlaces(_preferences).SaveAsync(PlaceKind.Home, HomePoint);
-        Answer("/stations/best?lat=45.5017&lon=-73.5673&fuel=Super&fillL=45&per100Km=7.2&costco=true&maxDetourMin=15", Best(pick: 2, reference: 1, "3.10"));
+        Answer(
+            "/stations/best?lat=45.5017&lon=-73.5673&fuel=Super&fillL=45&per100Km=7.2&costco=true&maxDetourMin=15&discounts=caa-quebec",
+            Best(pick: 2, reference: 1, "3.10", more: ""","postedPriceCents":169.9,"discounts":["caa-quebec"]"""));
 
         var view = await _feeds.BestNearAsync(new WidgetPlaceRef(PlaceKind.Home), TestContext.Current.CancellationToken);
 
@@ -63,7 +69,8 @@ public sealed class WidgetFeedsTests : IDisposable
         Assert.Equal("Best near Home", view.Title);
         Assert.Equal("Super", view.Fuel);
         var line = Assert.Single(view.Lines);
-        Assert.Equal(("Shell", "Saves $3.10 · 2.0 km", "166.9", "/?station=2"), (line.Name, line.Detail, line.Price, line.Tap));
+        // Its price less CAA-Québec's 3¢, said so it isn't taken for another price than the favorites widget's.
+        Assert.Equal(("Shell", "Saves $3.10 · 2.0 km · 3¢ off with CAA-Québec", "166.9", "/?station=2"), (line.Name, line.Detail, line.Price, line.Tap));
         Assert.Equal($"Updated {Formatting.TimeOfDay(_time.GetUtcNow(), _time.LocalTimeZone, CultureInfo.CurrentCulture)}", view.Updated);
     }
 
@@ -257,6 +264,20 @@ public sealed class WidgetFeedsTests : IDisposable
         Assert.Equal(detail, Plain(Assert.Single(view.Lines).Detail));
     }
 
+    [Fact]
+    public async Task A_discount_comes_after_the_hours_which_a_narrow_widget_mustnt_cut()
+    {
+        _time.SetUtcNow(new DateTimeOffset(2026, 11, 11, 21, 45, 0, TimeSpan.FromHours(-5)));
+        _time.SetLocalTimeZone(TimeZoneInfo.Utc);
+        await new SavedPlaces(_preferences).SaveAsync(PlaceKind.Home, HomePoint);
+        Answer(BestPath(HomePoint), Best(pick: 2, reference: 1, "3.10",
+            $$""","hours":{{CostcoHours}},"etaMin":8,"postedPriceCents":169.9,"discounts":["caa-quebec"]"""));
+
+        var view = await _feeds.BestNearAsync(new WidgetPlaceRef(PlaceKind.Home), TestContext.Current.CancellationToken);
+
+        Assert.Equal("Saves $3.10 · 2.0 km · Closed · opens 6:00 a.m. · 3¢ off with CAA-Québec", Plain(Assert.Single(view.Lines).Detail));
+    }
+
     [Theory]
     [InlineData("en-CA", 19, 30, 130, "Saves $1.26 · No detour · Closes 9:30 p.m.")]
     [InlineData("fr-CA", 19, 30, 130, "1,26 $ de moins · Sans détour · Ferme à 21 h 30")]
@@ -403,7 +424,7 @@ public sealed class WidgetFeedsTests : IDisposable
     public async Task A_route_asks_without_the_range_and_shows_the_pick()
     {
         var cars = new CarProfiles(_preferences);
-        await cars.SaveAsync(new CarProfile(CarProfiles.TypicalId, "Corolla", "Régulier", 40, 8.5m, false, 30, 10, RangeKm: 120, RangeAt: _time.GetUtcNow()));
+        await cars.SaveAsync(new CarProfile(CarProfiles.TypicalId, "Corolla", "Régulier", 40, 8.5m, 30, 10, RangeKm: 120, RangeAt: _time.GetUtcNow()));
         var places = new SavedPlaces(_preferences);
         await places.SaveAsync(PlaceKind.Home, HomePoint);
         await places.SaveAsync(PlaceKind.Work, WorkPoint);

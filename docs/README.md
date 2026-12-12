@@ -15,6 +15,7 @@ These pages are for running it, building it and working on it.
 | [How ingestion works](ingestion.md) | How the Régie's file is fetched every 5 minutes, backfilled, archived and diffed, and its data rules. |
 | [Opening hours](opening-hours.md) | Where the stations' hours come from, how they're matched, which ones show, and corrections. |
 | [Position corrections](position-corrections.md) | The stations the Régie puts in the wrong place, how they're found and corrected. |
+| [Rewards programs](rewards-programs.md) | The discounts at the pump Best counts, the points programs, and when to look at them again. |
 | [API](api.md) | Every endpoint, how Best near you and Best on the way rank stations, trends, caching, and compatibility. |
 | [Deploy](deployment.md) | The published images, TrueNAS, rolling out each push automatically, routing and address search. |
 | [Alerts](alerts.md) | Being told when a source keeps failing, or the app slows down, with Uptime Kuma. |

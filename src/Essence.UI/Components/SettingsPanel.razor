@@ -1,6 +1,8 @@
 @implements IAsyncDisposable
 @inject ReleaseNotes Notes
 @inject CarProfiles Cars
+@inject Memberships Members
+@inject TimeProvider Time
 @inject SavedPlaces Places
 @inject PriceAlerts Alerts
 @inject OsmAccount Osm
@@ -10,11 +12,11 @@
 @inject IServiceProvider Services
 
 @* Settings (?view=settings&tab=…), from the gear in the map's corner. A newer version of the Android app shows above the
-   tabs, whichever is open. Features: My cars, the saved places and the price alerts, each opening its own pane over this
-   one (MapPage pushes it, so Back comes back here). App: the theme, chosen here; the Android app's server and widgets,
-   and the OpenStreetMap account the hours corrections can go to (on the web, only that account, when the server has an
-   OpenStreetMap application). About: the version, and what changed in each, newest first; older months load as the list
-   scrolls (essenceSettings.js). *@
+   tabs, whichever is open. Features: My cars, the driver's cards and memberships, the saved places and the price alerts,
+   each opening its own pane over this one (MapPage pushes it, so Back comes back here). App: the theme, chosen here; the
+   Android app's server and widgets, and the OpenStreetMap account the hours corrections can go to (on the web, only that
+   account, when the server has an OpenStreetMap application). About: the version, and what changed in each, newest first;
+   older months load as the list scrolls (essenceSettings.js). *@
 <Pane TitleId="ess-settings-title" OnClose="OnClose">
     <Header>
         <div class="title">
@@ -76,6 +78,7 @@
                 <h3 class="group-title" id="ess-settings-best">@L["BestNearYou"]</h3>
                 <div class="group" role="group" aria-labelledby="ess-settings-best">
                     @Row(Icons.Car, L["MyCars"], CarsSummary, () => OnOpenCars.InvokeAsync())
+                    @Row(Icons.Card, L["SettingsMemberships"], MembershipsSummary, () => OnOpenMemberships.InvokeAsync())
                     @Row(Icons.Place, L["SettingsSavedPlaces"], PlacesSummary, () => OnOpenPlaces.InvokeAsync())
                 </div>
 
@@ -194,6 +197,9 @@
     public EventCallback OnOpenCars { get; set; }
 
     [Parameter]
+    public EventCallback OnOpenMemberships { get; set; }
+
+    [Parameter]
     public EventCallback OnOpenPlaces { get; set; }
 
     /// <summary>The price alerts' row, in the Android app only (<see cref="PriceAlerts.Opens"/>).</summary>
@@ -216,6 +222,22 @@
         Cars.IsTypical
             ? L["SettingsCarsTypical"]
             : string.Join(", ", Cars.Cars.OrderBy(c => c.Id != Cars.Active.Id).Select(c => string.IsNullOrWhiteSpace(c.Name) ? (string)L["MyCar"] : c.Name));
+
+    /// <summary>Costco and the discounts the driver has, still running: "Costco, CAA-Québec, RBC".</summary>
+    private string MembershipsSummary
+    {
+        get
+        {
+            var discounts = RewardTexts.Names(Members.InEffect(Time), L);
+            return (Members.Costco, discounts) switch
+            {
+                (true, "") => "Costco",
+                (true, _) => $"Costco, {discounts}",
+                (false, "") => L["SettingsMembershipsNone"],
+                _ => discounts,
+            };
+        }
+    }
 
     private string PlacesSummary =>
         Places.Places.Count == 0
@@ -245,11 +267,13 @@
         }
 
         Cars.Changed += OnChanged;
+        Members.Changed += OnChanged;
         Places.Changed += OnChanged;
         Osm.Changed += OnChanged;
         Theme.Changed += OnChanged;
         _ = Theme.LoadAsync();
         _ = Cars.LoadAsync();
+        _ = Members.LoadAsync();
         _ = Places.LoadAsync();
         _ = Osm.LoadAsync();
 
@@ -435,6 +459,7 @@
     {
         _disposed = true;
         Cars.Changed -= OnChanged;
+        Members.Changed -= OnChanged;
         Places.Changed -= OnChanged;
         Osm.Changed -= OnChanged;
         Theme.Changed -= OnChanged;

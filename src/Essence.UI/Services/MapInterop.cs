@@ -41,11 +41,12 @@ public sealed record PlaceMarkerModel(string Id, double Lat, double Lon, string 
 /// <param name="TripPushed">The same for <c>?view=trip</c>, pushed over Best near you.</param>
 /// <param name="CarsOverTrip">My cars is open over a trip, which the map keeps showing.</param>
 /// <param name="PlacesPushed">The same as <paramref name="CarsPushed"/> for <c>?view=places</c>, pushed over Best near you.</param>
+/// <param name="MembershipsPushed">The same as <paramref name="CarsPushed"/> for <c>?view=memberships</c>, pushed over Settings.</param>
 /// <param name="AlertsPushed">The same as <paramref name="CarsPushed"/> for <c>?view=alerts</c>, pushed over Settings.</param>
 /// <param name="BestSelectedId">The station Best near you shows on top (<see cref="BestNearYou.SelectedId"/>); null for the pick.</param>
 public sealed record ReloadState(
     string Fuel, bool StationPushed, bool ListPushed, bool CarsPushed, bool TripPushed, bool CarsOverTrip, bool PlacesPushed,
-    bool AlertsPushed, long? BestSelectedId);
+    bool MembershipsPushed, bool AlertsPushed, long? BestSelectedId);
 
 /// <summary>The view and state a reload for a new release left for the page it reloaded into.</summary>
 /// <param name="UserLat">Where the user's dot was, if it was shown.</param>
@@ -62,6 +63,7 @@ public sealed record SavedView(
     bool TripPushed,
     bool CarsOverTrip,
     bool PlacesPushed,
+    bool MembershipsPushed,
     bool AlertsPushed,
     long? BestSelectedId);
 

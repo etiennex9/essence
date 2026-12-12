@@ -30,8 +30,9 @@ a 40 L fill-up compared with the closest station, after the 3.7 km there and bac
   the brands and OpenStreetMap: when its brand publishes them, a station that will be closed when you get there isn't
   suggested. Wrong hours can be corrected on the device, and sent to OpenStreetMap.
 - **Favorites and comparison.** Star the stations you use; compare up to 8 on one chart.
-- **Your car, your places.** How much you buy at a stop, your consumption, a Costco membership, the longest detour
-  you'll take; Home, Work and your other places, one tap away.
+- **Your car, your places, your cards.** How much you buy at a stop, your consumption, the longest detour you'll take;
+  Home, Work and your other places, one tap away; a Costco membership, and the cents off a litre your CAA-Québec, RBC or
+  CIBC card gets at the pump, counted in the ranking.
 - **The Android app.** All of the above, plus three home-screen widgets and price alerts, and it updates itself.
 - **In English and French**, as your browser or phone is set.
 
@@ -129,8 +130,8 @@ weighs.
 
 <p align="center"><img src="docs/images/map-montreal.webp" width="900"
      alt="The map around downtown Montréal, each station with its price"></p>
-<p align="center"><sub>The <i>C</i> at 156.9 ¢ is a Costco, for members only: Best near you leaves it out unless your car
-says you're a member.</sub></p>
+<p align="center"><sub>The <i>C</i> at 156.9 ¢ is a Costco, for members only: Best near you leaves it out unless your settings
+say you're a member.</sub></p>
 
 ### When to fill up
 
@@ -225,6 +226,7 @@ that points to *README → Versions* (or another section) means the page of that
   stations, which ones show, and corrections sent to OpenStreetMap.
 - <a id="position-corrections"></a>**[Position corrections](docs/position-corrections.md)**: the stations the Régie puts
   in the wrong place.
+- **[Rewards programs](docs/rewards-programs.md)**: the discounts at the pump Best counts, and the points programs.
 - <a id="api"></a><a id="api-compatibility"></a>**[API](docs/api.md)**: every endpoint, how stations are ranked, the
   trends, caching, and [API compatibility](docs/api.md#api-compatibility).
 - <a id="deploy"></a><a id="rolling-out-each-push-automatically"></a><a id="routing-and-address-search"></a>**[Deploy](docs/deployment.md)**:

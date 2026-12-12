@@ -29,6 +29,7 @@ public class AppLinksTests
     [Theory]
     [InlineData("?view=settings&tab=about")]
     [InlineData("?view=settings&tab=app")]
+    [InlineData("?view=memberships&over=settings")]
     [InlineData("?view=places&over=settings")]
     [InlineData("?view=cars&over=settings&station=12")]
     public void Settings_and_what_it_opened_are_restored_on_their_tab(string query) =>

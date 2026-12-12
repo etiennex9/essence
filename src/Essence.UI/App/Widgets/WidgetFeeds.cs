@@ -8,7 +8,9 @@ namespace Essence.UI.App.Widgets;
 
 /// <summary>
 /// What the Android app's home-screen widgets show, asked the way the page asks: the map's fuel, the car being driven
-/// (CarProfiles), the saved places and favorites, all read from the app's preferences and never written. Best near a place
+/// (CarProfiles), the driver's memberships, the saved places and favorites, all read from the app's preferences and never
+/// written, but for the memberships' one-time move off the cars (<see cref="Memberships.MigrateAsync"/>), which any reader
+/// makes the same way. Best near a place
 /// and Best on a frequent route send the same questions as Best near you and Best on the way (<see cref="BestQuery.For"/>,
 /// <see cref="TripQuery.For"/>). Where you are is the device's latest fix (<see cref="LastLocation"/>), whose time shows once
 /// it's old; <c>access</c> and <c>locationOn</c> (the device's location setting) only say what to ask for when there's none,
@@ -50,7 +52,7 @@ public sealed class WidgetFeeds(
     /// <summary>The station Best near you would pick from <paramref name="origin"/>, with what it saves.</summary>
     public async Task<WidgetView> BestNearAsync(WidgetPlaceRef origin, CancellationToken cancellationToken)
     {
-        var (fuel, car, places) = await LoadAsync();
+        var (fuel, car, memberships, places) = await LoadAsync();
         var title = l["WidgetBestNear", origin.IsYou ? l["WidgetYou"] : PlaceName(origin, places)];
         const string tap = "/?view=best";
         if (await StartOfAsync(origin, places) is not { } start)
@@ -58,7 +60,7 @@ public sealed class WidgetFeeds(
             return Problem(title, fuel, NotFound(origin), tap);
         }
 
-        var result = await api.GetBestAsync(BestQuery.For(start.Point, fuel, car), _overrides.StationIds, cancellationToken);
+        var result = await api.GetBestAsync(BestQuery.For(start.Point, fuel, car, memberships, time), _overrides.StationIds, cancellationToken);
         if (!result.IsSuccess || result.Value is not { } best)
         {
             return Problem(title, fuel, WidgetProblem.Failed, tap, start.Fix);
@@ -74,15 +76,20 @@ public sealed class WidgetFeeds(
             ? l["Closest"].Value
             : l["WidgetSaves", Formatting.Money(pick.SavesDollars, culture)].Value;
         var distance = l[best.ByRoad ? "DistanceByRoad" : "DistanceApprox", Formatting.Km(pick.DistanceKm, culture)];
-        // The saving first: on a narrow widget the line's end is what's cut, and the amount is what matters.
-        var detail = WithHours(pick.Id == best.ReferenceId || pick.SavesDollars <= 0 ? $"{distance} · {saving}" : $"{saving} · {distance}", ArrivalNote(Hours.HoursOf(pick.Id, pick.Hours), pick.Latitude, pick.Longitude, pick.EtaMin));
+        // A narrow widget cuts the line's end: the saving first, as the amount is what matters; the discount last, after
+        // the hours, as whether it's open matters more.
+        var detail = WithDiscount(
+            WithHours(
+                pick.Id == best.ReferenceId || pick.SavesDollars <= 0 ? $"{distance} · {saving}" : $"{saving} · {distance}",
+                ArrivalNote(Hours.HoursOf(pick.Id, pick.Hours), pick.Latitude, pick.Longitude, pick.EtaMin)),
+            pick.PostedPriceCents, pick.PriceCents, pick.Discounts);
         return View(title, fuel, [Line(pick.Id, pick.Brand, detail, pick.PriceCents, $"/?station={pick.Id}")], tap, start.Fix);
     }
 
     /// <summary>The starred stations with their price of the fuel: cheapest first, those without one after, in list order.</summary>
     public async Task<WidgetView> FavoritesAsync(CancellationToken cancellationToken)
     {
-        var (fuel, _, _) = await LoadAsync();
+        var (fuel, _, _, _) = await LoadAsync();
         var title = l["Favorites"].Value;
         const string tap = "/?view=favorites";
         var favorites = new FavoriteStations(preferences);
@@ -183,7 +190,7 @@ public sealed class WidgetFeeds(
     /// </summary>
     public async Task<WidgetView> TripAsync(WidgetPlaceRef? from, WidgetPlaceRef? to, CancellationToken cancellationToken)
     {
-        var (fuel, car, places) = await LoadAsync();
+        var (fuel, car, memberships, places) = await LoadAsync();
         if (from is null || to is null)
         {
             return Problem(l["BestOnTheWay"], fuel, WidgetProblem.NoPlace, "/?view=places");
@@ -208,7 +215,7 @@ public sealed class WidgetFeeds(
         }
 
         var result = await api.GetTripAsync(
-            TripQuery.For(start.Point, destination.Point, fuel, car, rangeKm: null), _overrides.StationIds, cancellationToken);
+            TripQuery.For(start.Point, destination.Point, fuel, car, memberships, time, rangeKm: null), _overrides.StationIds, cancellationToken);
         if (!result.IsSuccess || result.Value is not { } plan)
         {
             return Problem(title, fuel, result.Error switch
@@ -231,7 +238,9 @@ public sealed class WidgetFeeds(
         var detail = pick.Id == plan.ReferenceId || pick.SavesDollars <= 0
             ? where
             : $"{l["WidgetSaves", Formatting.Money(pick.SavesDollars, culture)]} · {where}";
-        detail = WithHours(detail, ArrivalNote(Hours.HoursOf(pick.Id, pick.Hours), pick.Latitude, pick.Longitude, pick.ToMin));
+        detail = WithDiscount(
+            WithHours(detail, ArrivalNote(Hours.HoursOf(pick.Id, pick.Hours), pick.Latitude, pick.Longitude, pick.ToMin)),
+            pick.PostedPriceCents, pick.PriceCents, pick.Discounts);
         var line = TripLink(from, to, places, pick.Id);
         return View(title, fuel, [Line(pick.Id, pick.Brand, detail, pick.PriceCents, line)], line, start.Fix);
     }
@@ -279,15 +288,17 @@ public sealed class WidgetFeeds(
     /// <inheritdoc cref="WidgetPlaceRef.NameIn"/>
     public string PlaceName(WidgetPlaceRef place, SavedPlaces places) => place.NameIn(places, l);
 
-    private async Task<(string Fuel, CarProfile Car, SavedPlaces Places)> LoadAsync()
+    private async Task<(string Fuel, CarProfile Car, Memberships Memberships, SavedPlaces Places)> LoadAsync()
     {
         var fuel = Fuels.Normalize(await preferences.GetAsync(Fuels.PreferenceKey));
         var cars = new CarProfiles(preferences);
         await cars.LoadAsync();
+        var memberships = new Memberships(preferences);
+        await memberships.LoadAsync();
         var places = new SavedPlaces(preferences);
         await places.LoadAsync();
         await _overrides.LoadAsync();
-        return (fuel, cars.Active, places);
+        return (fuel, cars.Active, memberships, places);
     }
 
     /// <summary>Where a widget ranks from: a saved place's point, or for where you are, the latest fix.</summary>
@@ -310,6 +321,14 @@ public sealed class WidgetFeeds(
         : access == WidgetLocationAccess.NotAllowed ? WidgetProblem.LocationNotAllowed
         : !locationOn ? WidgetProblem.LocationOff
         : WidgetProblem.NoLocationYet;
+
+    /// <summary>
+    /// The line's detail, and the discount counted when its price is less one: "Saves $1.20 · 2.0 km · 3¢ off with CAA-Québec",
+    /// so it doesn't look like another price than the favorites' widget's. At the end, after the hours: it's what goes first
+    /// when the line doesn't fit.
+    /// </summary>
+    private string WithDiscount(string detail, decimal? postedCents, decimal netCents, IReadOnlyList<string>? discounts) =>
+        RewardTexts.OffText(postedCents, netCents, discounts, l) is { } off ? $"{detail} · {off}" : detail;
 
     private WidgetLine Line(long id, string? brand, string detail, decimal? cents, string tap)
     {
