@@ -52,8 +52,8 @@ and a new JDK for the Android build, which .NET for Android decides.
 
 ## MapLibre and Photon
 
-Renovate can only change a version where it's written: MapLibre's is in the licence comment at the top of
-`maplibre-gl.mjs`, and Photon's is `PHOTON_VERSION`. [.github/scripts/refresh-pinned.sh](../.github/scripts/refresh-pinned.sh)
+Renovate can only change a version where it's written: MapLibre's is `maplibre_version` in
+[.github/scripts/refresh-pinned.sh](../.github/scripts/refresh-pinned.sh), and Photon's is `PHOTON_VERSION`. The script
 does the rest:
 
 ```bash

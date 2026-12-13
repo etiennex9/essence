@@ -124,10 +124,10 @@
   ],
   customManagers: [
     {
-      description: "MapLibre GL JS, kept as the npm package's files in src/Essence.UI/wwwroot/lib/maplibre-gl: its version is the one its licence comment names.",
+      description: "MapLibre GL JS, kept as the npm package's files in src/Essence.UI/wwwroot/lib/maplibre-gl: its version is the script's maplibre_version. Not the licence comment in maplibre-gl.mjs: the bundle holds a zero-width space, which Renovate would report as hidden Unicode.",
       customType: "regex",
-      managerFilePatterns: ["/^src/Essence\\.UI/wwwroot/lib/maplibre-gl/maplibre-gl\\.mjs$/"],
-      matchStrings: ["maplibre-gl-js/blob/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/LICENSE\\.txt"],
+      managerFilePatterns: ["/^\\.github/scripts/refresh-pinned\\.sh$/"],
+      matchStrings: ["maplibre_version=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       depNameTemplate: "maplibre-gl",
       datasourceTemplate: "npm",
     },
