@@ -83,7 +83,7 @@
     },
     {
       description: "nginx's stable lines only (even minors): an odd one is its mainline.",
-      matchPackageNames: ["nginxinc/nginx-unprivileged"],
+      matchPackageNames: ["nginx/nginx-unprivileged"],
       allowedVersions: "/^\\d+\\.\\d*[02468]-alpine$/",
     },
     {
