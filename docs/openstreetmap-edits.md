@@ -18,10 +18,11 @@ proves itself with PKCE), so only its client id is configured, and the token eac
 
 **To test** without touching the real map, do the same on OpenStreetMap's development server,
 <https://master.apis.dev.openstreetmap.org> (an account of its own; its data is a sandbox), and set `Osm__AuthUrl` and
-`Osm__ApiUrl` to `https://master.apis.dev.openstreetmap.org` as well as its client id. Set both: the api doesn't start
-with one on the development server and the other on OpenStreetMap's, nor with an address that isn't https (plain http
-only on the machine itself), since the apps send a token only to its own OpenStreetMap's API and refuse a server that
-names another. A token is kept with the OpenStreetMap and the API it's for, so switching the api between the two asks
+`Osm__ApiUrl` to `https://master.apis.dev.openstreetmap.org` as well as its client id, and the web container's
+`ESSENCE_CSP_CONNECT_SRC` to the same address, which its Content-Security-Policy then lets the browser reach. Set both
+OpenStreetMap addresses: the api doesn't start with one on the development server and the other on OpenStreetMap's, nor
+with an address that isn't https (plain http only on the machine itself), since the apps send a token only to its own
+OpenStreetMap's API and refuse a server that names another. A token is kept with the OpenStreetMap and the API it's for, so switching the api between the two asks
 each device to link again. Production OpenStreetMap is never used for tests.
 
 To link from the web app on your machine, add its local redirect URIs too: `http://127.0.0.1:5173/osm-auth.html` for

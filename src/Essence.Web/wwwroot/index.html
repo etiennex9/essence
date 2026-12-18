@@ -25,7 +25,10 @@
         <span class="dismiss" aria-label="Close">✕</span>
         Something went wrong. <a href="." class="reload">Reload</a>
     </div>
-    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <!-- Since .NET 11 this file keeps its plain name (the fingerprint is optional and left out), so the server has it
+         revalidated (nginx/default.conf). ?v=2 gave it a new address once, for the browsers that had kept the plain name
+         as never changing from the first .NET 11 release. -->
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js?v=2"></script>
 </body>
 
 </html>

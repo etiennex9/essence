@@ -26,6 +26,7 @@ FROM nginx/nginx-unprivileged:1.30-alpine AS final
 COPY --from=build /app/wwwroot /usr/share/nginx/html
 COPY --from=release / /usr/share/nginx/html/release/
 COPY src/Essence.Web/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY src/Essence.Web/nginx/headers.conf /etc/nginx/essence/headers.conf
 COPY --chmod=755 src/Essence.Web/nginx/40-essence-config.sh /docker-entrypoint.d/
 # The image listens on 8080.
 EXPOSE 8080
