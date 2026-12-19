@@ -32,6 +32,9 @@ public sealed class WidgetConfigActivity : AppCompatActivity
 {
     private const int AskLocation = 1;
 
+    /// <summary>The choices on the screen, kept while Android makes it again (turned, dark mode, the process gone).</summary>
+    private const string ChoicesKey = "choices";
+
     private int _widgetId = AppWidgetManager.InvalidAppwidgetId;
     private WidgetKind _kind;
     private IStringLocalizer<Strings> _l = null!;
@@ -73,7 +76,9 @@ public sealed class WidgetConfigActivity : AppCompatActivity
         _preferences = services.GetRequiredService<IPreferenceStore>();
         _places = new SavedPlaces(_preferences);
         _places.LoadAsync().GetAwaiter().GetResult();
-        var config = WidgetConfigs.ReadAsync(_preferences, _widgetId).AsTask().GetAwaiter().GetResult();
+        var config = savedInstanceState?.GetString(ChoicesKey) is { } kept
+            ? WidgetConfigs.FromJson(kept)
+            : WidgetConfigs.ReadAsync(_preferences, _widgetId).AsTask().GetAwaiter().GetResult();
         var fuel = Fuels.Normalize(_preferences.GetAsync(Fuels.PreferenceKey).AsTask().GetAwaiter().GetResult());
 
         _screen = new SettingsScreen(this);
@@ -120,6 +125,16 @@ public sealed class WidgetConfigActivity : AppCompatActivity
 
         Update();
         _screen.Show();
+    }
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        if (_from is not null)
+        {
+            // The place to go once there as chosen, even while it isn't offered: choosing Where I am again shows it.
+            outState.PutString(ChoicesKey, WidgetConfigs.ToJson(Chosen(_otherwise?.Selected)));
+        }
     }
 
     /// <summary>Back from turning Follow on, or from Android's settings: the note says what's true now.</summary>
@@ -236,15 +251,16 @@ public sealed class WidgetConfigActivity : AppCompatActivity
 
     private void SaveAndClose()
     {
-        var config = _kind == WidgetKind.BestNear
-            ? new WidgetConfig(Origin: _from?.Selected)
-            : new WidgetConfig(From: _from?.Selected, To: _to?.Selected, Otherwise: Otherwise());
-        WidgetConfigs.WriteAsync(_preferences, _widgetId, config).AsTask().GetAwaiter().GetResult();
+        WidgetConfigs.WriteAsync(_preferences, _widgetId, Chosen(Otherwise())).AsTask().GetAwaiter().GetResult();
         SetResult(Result.Ok, ResultIntent());
         WidgetUpdates.Schedule(this);
         WidgetUpdates.RefreshNow(this);
         Finish();
     }
+
+    private WidgetConfig Chosen(WidgetPlaceRef? otherwise) => _kind == WidgetKind.BestNear
+        ? new WidgetConfig(Origin: _from?.Selected)
+        : new WidgetConfig(From: _from?.Selected, To: _to?.Selected, Otherwise: otherwise);
 
     private void OpenPlaces()
     {

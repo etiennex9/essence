@@ -73,11 +73,7 @@ internal sealed class SettingsScreen
             {
                 // Android 15 and later draw the screen under them already, and ignore their colors.
                 window.SetStatusBarColor(Color.Transparent);
-                if (OperatingSystem.IsAndroidVersionAtLeast(27))
-                {
-                    // Android 8.0 has no dark icons for the navigation bar: it keeps its own color.
-                    window.SetNavigationBarColor(Color.Transparent);
-                }
+                window.SetNavigationBarColor(Color.Transparent);
             }
 
             if (WindowCompat.GetInsetsController(window, window.DecorView) is { } bars)
@@ -131,7 +127,9 @@ internal sealed class SettingsScreen
     /// </summary>
     public ChoiceCard<T> Choices<T>(IEnumerable<ChoiceItem<T>> items, T selected)
     {
-        var group = new RadioGroup(_activity) { Id = View.GenerateViewId(), Orientation = Orientation.Vertical };
+        // Android doesn't restore the choices by id: generated ids differ once the screen is made again, and after the
+        // process is gone may land on views of another kind. The screens keep the choices themselves.
+        var group = new RadioGroup(_activity) { Id = View.GenerateViewId(), Orientation = Orientation.Vertical, SaveEnabled = false };
         group.Background = CardBackground();
         group.ClipToOutline = true;
         group.ShowDividers = ShowDividers.Middle;
@@ -215,10 +213,13 @@ internal sealed class SettingsScreen
         more.Visibility = ViewStates.Gone;
         card.AddView(more);
         Content.AddView(card, new LinearLayout.LayoutParams(MatchParent, WrapContent) { TopMargin = Dp(20) });
-        return new Preview(card, title, more);
+        return new Preview(card, title, more, fuel);
     }
 
-    /// <summary>What's wrong with the choices, hidden until there's something.</summary>
+    /// <summary>
+    /// What's wrong with the choices, hidden until there's something: above the main button, so that it shows where the
+    /// button was pressed, however far the choices are scrolled.
+    /// </summary>
     public TextView Problem()
     {
         var problem = Text("", 15, ColorOf(Resource.Color.settings_warning_text));
@@ -226,7 +227,7 @@ internal sealed class SettingsScreen
         problem.Background = Rounded(ColorOf(Resource.Color.settings_warning_bg), Dp(12));
         problem.Visibility = ViewStates.Gone;
         problem.AccessibilityLiveRegion = AccessibilityLiveRegion.Polite;
-        Content.AddView(problem, new LinearLayout.LayoutParams(MatchParent, WrapContent) { TopMargin = Dp(16) });
+        Bottom.AddView(problem, new LinearLayout.LayoutParams(MatchParent, WrapContent) { BottomMargin = Dp(12) });
         return problem;
     }
 
@@ -234,7 +235,7 @@ internal sealed class SettingsScreen
     public Button Done(string text, Action onClick)
     {
         var button = PrimaryButton(text, onClick);
-        Bottom.AddView(button, new LinearLayout.LayoutParams(MatchParent, Dp(52)));
+        Bottom.AddView(button, new LinearLayout.LayoutParams(MatchParent, WrapContent));
         Bottom.Visibility = ViewStates.Visible;
         return button;
     }
@@ -262,8 +263,9 @@ internal sealed class SettingsScreen
     {
         var button = BaseButton(text, onClick, Accent);
         button.SetPadding(Dp(12), 0, Dp(12), 0);
-        button.SetMinHeight(Dp(40));
-        button.SetMinimumHeight(Dp(40));
+        // Android's smallest touch target.
+        button.SetMinHeight(Dp(48));
+        button.SetMinimumHeight(Dp(48));
         button.Background = new RippleDrawable(Ripple(), null, Rounded(Color.Black.ToArgb(), Dp(999)));
         return button;
     }
@@ -271,7 +273,7 @@ internal sealed class SettingsScreen
     /// <summary>A button in the scrolling content, under what's above it.</summary>
     public Button AddButton(Button button, ViewGroup? into = null)
     {
-        (into ?? Content).AddView(button, new LinearLayout.LayoutParams(MatchParent, Dp(52)) { TopMargin = Dp(12) });
+        (into ?? Content).AddView(button, new LinearLayout.LayoutParams(MatchParent, WrapContent) { TopMargin = Dp(12) });
         return button;
     }
 
@@ -279,7 +281,7 @@ internal sealed class SettingsScreen
 
     private RadioButton ChoiceRow(string label, int icon)
     {
-        var row = new RadioButton(_activity) { Id = View.GenerateViewId(), Text = label, TextSize = 16 };
+        var row = new RadioButton(_activity) { Id = View.GenerateViewId(), Text = label, TextSize = 16, SaveEnabled = false };
         row.SetTextColor(new Color(TextColor));
         row.SetButtonDrawable((Drawable?)null);
         row.SetCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, Resource.Drawable.settings_radio, 0);
@@ -306,7 +308,10 @@ internal sealed class SettingsScreen
         button.SetTypeface(Typeface.Create("sans-serif-medium", TypefaceStyle.Normal), TypefaceStyle.Normal);
         button.StateListAnimator = null;
         button.Elevation = 0;
-        button.SetPadding(Dp(20), 0, Dp(20), 0);
+        // 52dp tall, and taller when its words wrap in large text.
+        button.SetPadding(Dp(20), Dp(12), Dp(20), Dp(12));
+        button.SetMinHeight(Dp(52));
+        button.SetMinimumHeight(Dp(52));
         button.Click += (_, _) => onClick();
         return button;
     }
@@ -404,13 +409,14 @@ internal sealed class ChoiceCard<T>(RadioGroup group)
 internal sealed record Note(LinearLayout Box, TextView Text, Button Action);
 
 /// <summary>The widget's top as it will show (<see cref="SettingsScreen.Preview"/>).</summary>
-internal sealed record Preview(LinearLayout Card, TextView Title, TextView More)
+internal sealed record Preview(LinearLayout Card, TextView Title, TextView More, string Fuel)
 {
     public void Show(string title, string? more)
     {
         Title.Text = title;
         More.Text = more ?? "";
         More.Visibility = more is null ? ViewStates.Gone : ViewStates.Visible;
-        Card.ContentDescription = more is null ? title : $"{title}. {more}";
+        // TalkBack reads the card as one: all of it.
+        Card.ContentDescription = more is null ? $"{title}, {Fuel}" : $"{title}, {Fuel}. {more}";
     }
 }

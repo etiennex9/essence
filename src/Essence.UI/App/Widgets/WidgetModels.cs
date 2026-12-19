@@ -81,9 +81,18 @@ public static class WidgetConfigs
 {
     public static string KeyFor(int widgetId) => $"essence.widget.{widgetId}";
 
-    public static async ValueTask<WidgetConfig> ReadAsync(IPreferenceStore preferences, int widgetId)
+    public static async ValueTask<WidgetConfig> ReadAsync(IPreferenceStore preferences, int widgetId) =>
+        FromJson(await preferences.GetAsync(KeyFor(widgetId)));
+
+    public static ValueTask WriteAsync(IPreferenceStore preferences, int widgetId, WidgetConfig config) =>
+        preferences.SetAsync(KeyFor(widgetId), ToJson(config));
+
+    /// <summary>As stored; also how the settings screen keeps the choices while Android makes it again.</summary>
+    public static string ToJson(WidgetConfig config) => JsonSerializer.Serialize(config, WidgetJsonContext.Default.WidgetConfig);
+
+    /// <summary>What <see cref="ToJson"/> wrote; nothing set up when there's nothing, or it can't be read.</summary>
+    public static WidgetConfig FromJson(string? json)
     {
-        var json = await preferences.GetAsync(KeyFor(widgetId));
         if (string.IsNullOrEmpty(json))
         {
             return new WidgetConfig();
@@ -98,9 +107,6 @@ public static class WidgetConfigs
             return new WidgetConfig();
         }
     }
-
-    public static ValueTask WriteAsync(IPreferenceStore preferences, int widgetId, WidgetConfig config) =>
-        preferences.SetAsync(KeyFor(widgetId), JsonSerializer.Serialize(config, WidgetJsonContext.Default.WidgetConfig));
 }
 
 /// <summary>
