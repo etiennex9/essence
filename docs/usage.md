@@ -35,7 +35,8 @@ nothing is counted.
 - **Android app**: active installations today and in the last 7 days, the newest build seen and the share of active
   installations on it, new installations in the last 30 days, and those gone quiet (not seen for 14 days); active
   installations per day by version (filter with **Version**), the versions in use, active installations per day, and
-  new installations per week.
+  new installations per week. Only releases count, whose version is the day they were built (`2026.11.18.2`):
+  debug builds, pull requests' test APKs and the self-update tests' builds (`0.0.0`, `0.0.2`…) are left out.
 - **Web app**: visitors today, and per day over the last 7 and 30 days; visitors per day by system, and the systems over
   the last 30 days.
 
