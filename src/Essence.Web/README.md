@@ -79,14 +79,17 @@ When location isn't available or allowed, the map shows Montréal.
 reaches the app and the API at one origin. Behind a reverse proxy on a private network, it takes the client's address from
 the proxy's `X-Forwarded-For`.
 
-The image is the same for every environment: at container start, `nginx/40-essence-config.sh` writes `appsettings.json` from
-these variables.
+The image is the same for every environment: at container start, `nginx/40-essence-config.sh` writes `appsettings.json` and
+the app's Content-Security-Policy from these variables. The other security headers are in `nginx/headers.conf`
+([Deploy](../../docs/deployment.md)).
 
 | Variable | Default | |
 |---|---|---|
-| `ESSENCE_API_BASE_URL` | `/api/` | The API as the **browser** reaches it: a path on this origin, or a URL whose origin is in the API's `Cors:AllowedOrigins`. |
-| `ESSENCE_MAP_STYLE_URL` | OpenFreeMap `positron` | MapLibre style for the light theme. |
-| `ESSENCE_MAP_DARK_STYLE_URL` | OpenFreeMap `dark` | MapLibre style when the device prefers dark. |
+| `ESSENCE_API_BASE_URL` | `/api/` | The API as the **browser** reaches it: a path on this origin, or a URL whose origin is in the API's `Cors:AllowedOrigins`. A URL's origin goes into the policy's `connect-src`. |
+| `ESSENCE_MAP_STYLE_URL` | OpenFreeMap `positron` | MapLibre style for the light theme. Its origin goes into `connect-src`; a style whose tiles, sprites or glyphs are on other servers needs them in `ESSENCE_CSP_CONNECT_SRC`. |
+| `ESSENCE_MAP_DARK_STYLE_URL` | OpenFreeMap `dark` | MapLibre style when the device prefers dark, the same way. |
+| `ESSENCE_CSP` | `report` | `report` sends the policy as `Content-Security-Policy-Report-Only` (browsers only report, in their console, what it would block); `enforce` as `Content-Security-Policy`. Anything else stops the container. |
+| `ESSENCE_CSP_CONNECT_SRC` | none | More `connect-src` sources, separated by spaces: OpenStreetMap's development server, or a map style's other servers. |
 
 ## Brand logos
 

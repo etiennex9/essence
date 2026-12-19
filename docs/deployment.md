@@ -26,12 +26,24 @@ offered it.
 Only the web container publishes a port for users; a reverse proxy in front of it serves the whole app, API included, at one
 HTTPS address. The api publishes its metrics' port (30182) for Prometheus and Uptime Kuma at home, which the proxy must not
 serve ([Monitoring](monitoring.md)).
-Leave asset caching off on that proxy: the web app's files under `_content/` aren't fingerprinted, and a new release reaches
-open tabs only if they're revalidated ([Versions](versions.md)). The web container doesn't log `/api/stations/best`,
+Leave asset caching off on that proxy: the web app's files under `_content/` and `_framework/blazor.webassembly.js` aren't
+fingerprinted, and a new release reaches open tabs only if they're revalidated ([Versions](versions.md)). The web container
+doesn't log `/api/stations/best`,
 `/api/stations/nearby`, `/api/stations/trends`, `/api/trips/` and `/api/places/`, whose query strings say where users are, where they're going
 and what they typed, and logs only critical errors under `/api/` (an upstream error names the request); the routing and
 geocoding servers log no requests, and the api logs their failures without the request. A proxy in front logs
 query strings too unless told not to.
+
+The web container sends the security headers itself ([headers.conf](../src/Essence.Web/nginx/headers.conf)), so the proxy
+shouldn't add them again: `X-Content-Type-Options`, `X-Frame-Options`, a `Content-Security-Policy` that keeps the app out of
+other sites' frames, and `Strict-Transport-Security` (a year) when the proxy says the request came over HTTPS
+(`X-Forwarded-Proto: https`). It also sends the app's own Content-Security-Policy, written at start by
+[40-essence-config.sh](../src/Essence.Web/nginx/40-essence-config.sh): `ESSENCE_CSP` is `report` (the default for now:
+browsers only report, in their console, what it would block) or `enforce`. Its `connect-src` follows `ESSENCE_API_BASE_URL`
+and the map style URLs (`ESSENCE_MAP_STYLE_URL`, `ESSENCE_MAP_DARK_STYLE_URL`), plus OpenStreetMap; `ESSENCE_CSP_CONNECT_SRC`
+adds sources, separated by spaces, for another OpenStreetMap (the api's `Osm__AuthUrl` and `Osm__ApiUrl`) or a map style's
+other servers. The container compresses what it serves (Brotli under `_framework/` but for `blazor.webassembly.js`, gzip
+elsewhere and for the api's JSON): the proxy shouldn't compress again.
 
 ## Rolling out each push automatically
 

@@ -20,11 +20,13 @@ RUN dotnet publish src/Essence.Web/Essence.Web.csproj --configuration Release --
 # app's Settings → About says it's a development version.
 FROM scratch AS release
 
-# A static site: nginx serves the published wwwroot, running as the image's non-root user.
-FROM nginxinc/nginx-unprivileged:1.30-alpine AS final
+# A static site: nginx serves the published wwwroot, running as the image's non-root user. nginx/nginx-unprivileged, not the
+# archived nginxinc/ copy of it, which stopped at 1.30.6.
+FROM nginx/nginx-unprivileged:1.30-alpine AS final
 COPY --from=build /app/wwwroot /usr/share/nginx/html
 COPY --from=release / /usr/share/nginx/html/release/
 COPY src/Essence.Web/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY src/Essence.Web/nginx/headers.conf /etc/nginx/essence/headers.conf
 COPY --chmod=755 src/Essence.Web/nginx/40-essence-config.sh /docker-entrypoint.d/
 # The image listens on 8080.
 EXPOSE 8080
