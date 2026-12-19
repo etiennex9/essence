@@ -11,7 +11,6 @@ using Essence.UI.Resources;
 using Essence.UI.Services;
 using Microsoft.Extensions.Localization;
 using Manifest = Android.Manifest;
-using ScrollView = Android.Widget.ScrollView;
 
 namespace Essence.Mobile.Widgets;
 
@@ -33,6 +32,7 @@ public sealed class WidgetLocationActivity : AppCompatActivity
 
     private IStringLocalizer<Strings> _l = null!;
     private IPreferenceStore _preferences = null!;
+    private SettingsScreen _screen = null!;
     private LinearLayout _state = null!;
 
     /// <summary>Turn on was pressed: back from Android's settings with the permission, Follow turns on.</summary>
@@ -53,15 +53,15 @@ public sealed class WidgetLocationActivity : AppCompatActivity
         _preferences = services.GetRequiredService<IPreferenceStore>();
         _turningOn = savedInstanceState?.GetBoolean(nameof(_turningOn)) ?? false;
 
-        var root = new LinearLayout(this) { Orientation = Orientation.Vertical };
-        root.SetPadding(Dp(24), Dp(24), Dp(24), Dp(24));
-        root.AddView(Text(_l["WidgetFollowTitle"], 22, bold: true));
-        root.AddView(Paragraph(_l["WidgetFollowDisclosure"], 16));
-        root.AddView(Paragraph(_l["WidgetFollowHow"], 15));
-        root.AddView(Paragraph(_l["WidgetFollowPrivacy"], 15));
+        _screen = new SettingsScreen(this);
+        _screen.Title(_l["WidgetFollowTitle"]);
+        _screen.Paragraph(_l["WidgetFollowDisclosure"], 16);
+        _screen.Paragraph(_l["WidgetFollowHow"]);
+        _screen.Paragraph(_l["WidgetFollowPrivacy"]);
         _state = new LinearLayout(this) { Orientation = Orientation.Vertical };
-        root.AddView(_state);
-        SetContentView(new ScrollView(this) { FillViewport = true }.With(root));
+        _state.SetPadding(0, _screen.Dp(8), 0, 0);
+        _screen.Content.AddView(_state);
+        _screen.Show();
     }
 
     protected override void OnSaveInstanceState(Bundle outState)
@@ -89,42 +89,42 @@ public sealed class WidgetLocationActivity : AppCompatActivity
         var hasBackground = WidgetLocator.HasBackground(this);
         if (follow && hasBackground)
         {
-            _state.AddView(Paragraph(_l["WidgetFollowOn"], 16, bold: true));
-            _state.AddView(ActionButton(_l["WidgetFollowTurnOff"], TurnOff));
+            Paragraph(_l["WidgetFollowOn"], 16, bold: true);
+            Add(_screen.SecondaryButton(_l["WidgetFollowTurnOff"], TurnOff));
         }
         else if (!follow && hasBackground && OperatingSystem.IsAndroidVersionAtLeast(29))
         {
             // Off, with "Allow all the time" still granted: Android's settings take it back.
-            _state.AddView(ActionButton(_l["WidgetFollowTurnOn"], AskForBackground));
-            _state.AddView(ActionButton(_l["WidgetFollowOpenSettings"], OpenSettings));
+            Add(_screen.PrimaryButton(_l["WidgetFollowTurnOn"], AskForBackground));
+            Add(_screen.SecondaryButton(_l["WidgetFollowOpenSettings"], OpenSettings));
         }
         else
         {
             if (follow)
             {
-                _state.AddView(Paragraph(_l["WidgetFollowPaused"], 16, bold: true));
+                Paragraph(_l["WidgetFollowPaused"], 16, bold: true);
             }
 
             if (!hasLocation)
             {
-                _state.AddView(Paragraph(_l["WidgetFollowStep1"], 15));
-                _state.AddView(ActionButton(_l["WidgetFollowAllowLocation"], AllowLocation));
+                Paragraph(_l["WidgetFollowStep1"]);
+                Add(_screen.PrimaryButton(_l["WidgetFollowAllowLocation"], AllowLocation));
                 if (_locationRefused)
                 {
-                    _state.AddView(ActionButton(_l["WidgetFollowOpenSettings"], OpenSettings));
+                    Add(_screen.SecondaryButton(_l["WidgetFollowOpenSettings"], OpenSettings));
                 }
             }
             else
             {
                 if (!hasBackground)
                 {
-                    _state.AddView(Paragraph(_l["WidgetFollowStep2", AllTheTimeLabel()], 15));
+                    Paragraph(_l["WidgetFollowStep2", AllTheTimeLabel()]);
                 }
 
-                _state.AddView(ActionButton(_l["WidgetFollowTurnOn"], AskForBackground));
+                Add(_screen.PrimaryButton(_l["WidgetFollowTurnOn"], AskForBackground));
                 if (_refused)
                 {
-                    _state.AddView(ActionButton(_l["WidgetFollowOpenSettings"], () =>
+                    Add(_screen.SecondaryButton(_l["WidgetFollowOpenSettings"], () =>
                     {
                         _turningOn = true;
                         OpenSettings();
@@ -134,23 +134,23 @@ public sealed class WidgetLocationActivity : AppCompatActivity
 
             if (follow)
             {
-                _state.AddView(ActionButton(_l["WidgetFollowTurnOff"], TurnOff));
+                Add(_screen.SecondaryButton(_l["WidgetFollowTurnOff"], TurnOff));
             }
         }
 
         if (hasLocation && !WidgetLocator.HasPrecise(this))
         {
-            _state.AddView(Paragraph(_l["WidgetFollowApproximate"], 15));
-            _state.AddView(ActionButton(_l["WidgetFollowOpenSettings"], OpenSettings));
+            Paragraph(_l["WidgetFollowApproximate"]);
+            Add(_screen.SecondaryButton(_l["WidgetFollowOpenSettings"], OpenSettings));
         }
 
         if (string.Equals(Build.Manufacturer, "samsung", StringComparison.OrdinalIgnoreCase))
         {
-            _state.AddView(Paragraph(_l["WidgetFollowSamsung"], 15));
-            _state.AddView(ActionButton(_l["WidgetFollowSamsungOpen"], OpenNeverSleeping));
+            Paragraph(_l["WidgetFollowSamsung"]);
+            Add(_screen.SecondaryButton(_l["WidgetFollowSamsungOpen"], OpenNeverSleeping));
         }
 
-        _state.AddView(ActionButton(follow && hasBackground ? _l["Close"] : _l["WidgetFollowNotNow"], Finish));
+        Add(_screen.TextButton(follow && hasBackground ? _l["Close"] : _l["WidgetFollowNotNow"], Finish));
     }
 
     private void AllowLocation() =>
@@ -238,34 +238,7 @@ public sealed class WidgetLocationActivity : AppCompatActivity
         }
     }
 
-    private TextView Paragraph(string text, float size, bool bold = false)
-    {
-        var view = Text(text, size, bold);
-        view.SetPadding(0, Dp(16), 0, 0);
-        return view;
-    }
+    private void Paragraph(string text, float size = 15, bool bold = false) => _screen.Paragraph(text, size, bold, into: _state);
 
-    private TextView Text(string text, float size, bool bold = false)
-    {
-        var view = new TextView(this) { Text = text, TextSize = size };
-        if (bold)
-        {
-            view.SetTypeface(view.Typeface, Android.Graphics.TypefaceStyle.Bold);
-        }
-
-        return view;
-    }
-
-    private Android.Widget.Button ActionButton(string text, Action onClick)
-    {
-        var button = new Android.Widget.Button(this) { Text = text };
-        button.LayoutParameters = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent)
-        {
-            TopMargin = Dp(12),
-        };
-        button.Click += (_, _) => onClick();
-        return button;
-    }
-
-    private int Dp(int dp) => (int)(dp * (Resources?.DisplayMetrics?.Density ?? 1));
+    private void Add(Android.Widget.Button button) => _screen.AddButton(button, into: _state);
 }

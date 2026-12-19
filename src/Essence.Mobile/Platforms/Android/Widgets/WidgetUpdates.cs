@@ -263,7 +263,9 @@ internal static class WidgetRefresher
                 else
                 {
                     var (from, to) = DefaultRoute(config, places);
-                    view = await Ask(asked, $"trip:{from}:{to}", () => feeds.TripAsync(from, to, cancellationToken));
+                    var otherwise = from?.IsYou == true ? config.Otherwise : null;
+                    view = await Ask(
+                        asked, $"trip:{from}:{to}:{otherwise}", () => feeds.TripAsync(from, to, cancellationToken, otherwise));
                 }
             }
 

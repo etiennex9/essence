@@ -11,4 +11,20 @@
     <color name="widget_accent">#FF185FA5</color>
     <color name="widget_chip">#12185FA5</color>
     <color name="widget_ripple">#14000000</color>
+
+    <!-- The widgets' own screens (their settings, Follow where I am), in essence.css's light colors; values-night has the
+         dark ones. -->
+    <color name="settings_bg">#FFF2F0EA</color>
+    <color name="settings_surface">#FFFFFFFF</color>
+    <color name="settings_text">#FF1D1D1B</color>
+    <color name="settings_muted">#FF5F5E5A</color>
+    <color name="settings_accent">#FF185FA5</color>
+    <color name="settings_on_accent">#FFFFFFFF</color>
+    <color name="settings_selected">#12185FA5</color>
+    <!-- A note: the accent faintly over the surface. -->
+    <color name="settings_note">#FFE8EFF6</color>
+    <color name="settings_border">#1F000000</color>
+    <color name="settings_ripple">#14000000</color>
+    <color name="settings_warning_bg">#FFFAEEDA</color>
+    <color name="settings_warning_text">#FF633806</color>
 </resources>

@@ -66,7 +66,15 @@ public sealed record WidgetPlaceRef(PlaceKind? Kind = null, string? PlaceId = nu
 /// <param name="Origin">Best near a place: where it ranks from.</param>
 /// <param name="From">Best on a frequent route: where it starts.</param>
 /// <param name="To">Best on a frequent route: where it goes.</param>
-public sealed record WidgetConfig(WidgetPlaceRef? Origin = null, WidgetPlaceRef? From = null, WidgetPlaceRef? To = null);
+/// <param name="Otherwise">
+/// Best on a frequent route from where you are: where it goes instead when you're already at <paramref name="To"/> (to Home,
+/// and to Work once home). Left out, the widget says you're there. Added later: older versions ignore it.
+/// </param>
+public sealed record WidgetConfig(
+    WidgetPlaceRef? Origin = null,
+    WidgetPlaceRef? From = null,
+    WidgetPlaceRef? To = null,
+    WidgetPlaceRef? Otherwise = null);
 
 /// <summary>Each widget's <see cref="WidgetConfig"/>, by Android's widget id, in the app's preferences.</summary>
 public static class WidgetConfigs
@@ -163,7 +171,7 @@ public enum WidgetProblem
     /// <summary>Ranking from where you are, with no location kept and no permission to find one.</summary>
     LocationNotAllowed,
 
-    /// <summary>A trip from where you are, already at its destination.</summary>
+    /// <summary>A trip from where you are, already at its destination, with no other place set up for then, or there too.</summary>
     AtDestination,
 
     /// <summary>Ranking from where you are, with no location kept and the device's location turned off.</summary>

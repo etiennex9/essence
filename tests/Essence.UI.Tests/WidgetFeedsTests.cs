@@ -527,6 +527,58 @@ public sealed class WidgetFeedsTests : IDisposable
     }
 
     [Fact]
+    public async Task At_its_destination_a_route_from_where_you_are_goes_to_the_other_place_set_up()
+    {
+        // Home, and Work once home.
+        await LastLocation.WriteAsync(_preferences, new LastFix(HomePoint.Latitude, HomePoint.Longitude, 20, _time.GetUtcNow()));
+        var places = new SavedPlaces(_preferences);
+        await places.SaveAsync(PlaceKind.Home, HomePoint);
+        await places.SaveAsync(PlaceKind.Work, FarPoint);
+        Answer(TripPath(HomePoint, FarPoint), Trip(pick: 3, reference: 5, detourKm: 2.5, detourMin: 4, saves: "1.26"));
+
+        var view = await _feeds.TripAsync(
+            WidgetPlaceRef.You, new WidgetPlaceRef(PlaceKind.Home), TestContext.Current.CancellationToken, new WidgetPlaceRef(PlaceKind.Work));
+
+        Assert.Equal((WidgetProblem.None, "you → Work"), (view.Problem, view.Title));
+        Assert.Equal(("/?to=work&pick=3", "/?to=work&pick=3"), (Assert.Single(view.Lines).Tap, view.Tap));
+    }
+
+    [Fact]
+    public async Task Away_from_its_destination_a_route_from_where_you_are_goes_there_whatever_the_other_place()
+    {
+        // At Work: home.
+        await LastLocation.WriteAsync(_preferences, new LastFix(FarPoint.Latitude, FarPoint.Longitude, 20, _time.GetUtcNow()));
+        var places = new SavedPlaces(_preferences);
+        await places.SaveAsync(PlaceKind.Home, HomePoint);
+        await places.SaveAsync(PlaceKind.Work, FarPoint);
+        Answer(TripPath(FarPoint, HomePoint), Trip(pick: 3, reference: 3, detourKm: 0.4, detourMin: 1, saves: "0"));
+
+        var view = await _feeds.TripAsync(
+            WidgetPlaceRef.You, new WidgetPlaceRef(PlaceKind.Home), TestContext.Current.CancellationToken, new WidgetPlaceRef(PlaceKind.Work));
+
+        Assert.Equal((WidgetProblem.None, "you → Home", "/?to=home&pick=3"), (view.Problem, view.Title, view.Tap));
+    }
+
+    [Fact]
+    public async Task At_its_destination_with_the_other_place_forgotten_or_close_by_a_route_says_you_re_there()
+    {
+        // Work is about 250 m from Home: there too.
+        await LastLocation.WriteAsync(_preferences, new LastFix(HomePoint.Latitude, HomePoint.Longitude, 20, _time.GetUtcNow()));
+        var places = new SavedPlaces(_preferences);
+        await places.SaveAsync(PlaceKind.Home, HomePoint);
+        await places.SaveAsync(PlaceKind.Work, WorkPoint);
+
+        var closeBy = await _feeds.TripAsync(
+            WidgetPlaceRef.You, new WidgetPlaceRef(PlaceKind.Home), TestContext.Current.CancellationToken, new WidgetPlaceRef(PlaceKind.Work));
+        var forgotten = await _feeds.TripAsync(
+            WidgetPlaceRef.You, new WidgetPlaceRef(PlaceKind.Home), TestContext.Current.CancellationToken, new WidgetPlaceRef(PlaceKind.Other, "gone"));
+
+        Assert.Equal((WidgetProblem.AtDestination, "you → Home", "/?view=best"), (closeBy.Problem, closeBy.Title, closeBy.Tap));
+        Assert.Equal((WidgetProblem.AtDestination, "you → Home", "/?view=best"), (forgotten.Problem, forgotten.Title, forgotten.Tap));
+        Assert.Empty(_http.Requests);
+    }
+
+    [Fact]
     public async Task A_route_between_two_saved_places_close_together_is_still_asked()
     {
         var places = new SavedPlaces(_preferences);
@@ -555,12 +607,22 @@ public sealed class WidgetFeedsTests : IDisposable
     [Fact]
     public async Task A_widget_s_settings_are_kept_by_its_id()
     {
-        var config = new WidgetConfig(From: new WidgetPlaceRef(PlaceKind.Home), To: new WidgetPlaceRef(PlaceKind.Other, "abc123"));
+        var config = new WidgetConfig(
+            From: WidgetPlaceRef.You, To: new WidgetPlaceRef(PlaceKind.Other, "abc123"), Otherwise: new WidgetPlaceRef(PlaceKind.Work));
 
         await WidgetConfigs.WriteAsync(_preferences, 42, config);
 
         Assert.Equal(config, await WidgetConfigs.ReadAsync(_preferences, 42));
         Assert.Equal(new WidgetConfig(), await WidgetConfigs.ReadAsync(_preferences, 7));
+    }
+
+    [Fact]
+    public async Task Settings_from_before_the_other_place_still_read()
+    {
+        await _preferences.SetAsync(WidgetConfigs.KeyFor(42), """{"origin":null,"from":{},"to":{"kind":"Home"}}""");
+
+        Assert.Equal(
+            new WidgetConfig(From: WidgetPlaceRef.You, To: new WidgetPlaceRef(PlaceKind.Home)), await WidgetConfigs.ReadAsync(_preferences, 42));
     }
 
     [Fact]

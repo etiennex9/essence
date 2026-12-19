@@ -5,7 +5,8 @@ The Android app: a .NET MAUI Blazor Hybrid app that hosts `Essence.UI`, the same
 
 - the device's own location and storage (MAUI `Geolocation` and `Preferences`) in place of the browser's;
 - three home-screen widgets: Best near where you are (or a place you choose), your favorite stations' prices, and Best on
-  a route you drive often, which can follow where you are ([below](#widgets-that-follow-where-you-are));
+  a route you drive often, which can follow where you are ([below](#widgets-that-follow-where-you-are)) and go elsewhere
+  once you're there (to Home, and to Work once home);
 - API calls through .NET's `HttpClient`, so no CORS entry is needed, each saying which build asks
   (`Essence-Android/<version name> (<version code>)`, see [API compatibility](../../docs/api.md#api-compatibility)), and
   to the Essence server only, the installation's random id (`Essence-Install`, `Services/InstallId.cs`), by which the
@@ -58,7 +59,8 @@ preferences file of its own, `essence.location`, which Android's backups and tra
 gives its time ("Location as of 6:10 a.m."), and says when it's approximate or the location is turned off. Without any
 location permission, a fix kept from before still ranks; without one, the widget asks to allow it, or to turn the location
 on. A trip from where you are that's
-already at its destination says so, without asking the server.
+already at its destination goes to the place set up for then ("When I'm already there": to Home, and to Work once home),
+or says so without asking the server when there's none, or you're there too.
 
 On Samsung phones, One UI puts apps it thinks unused to sleep, which stops every background refresh: the Follow screen links
 to its *Never sleeping apps*. A build for Google Play would leave all-the-time location out

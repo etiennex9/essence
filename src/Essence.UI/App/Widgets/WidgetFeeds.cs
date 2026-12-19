@@ -185,10 +185,12 @@ public sealed class WidgetFeeds(
     private static string WithHours(string detail, string? note) => note is null ? detail : $"{detail} · {note}";
 
     /// <summary>
-    /// The station Best on the way would pick from <paramref name="from"/> to <paramref name="to"/>. The range is left out: a
-    /// widget shows for hours, longer than a dashboard reading lasts (and the API doesn't count it under 100 km).
+    /// The station Best on the way would pick from <paramref name="from"/> to <paramref name="to"/>, or, from where you are
+    /// and already at <paramref name="to"/>, to <paramref name="otherwise"/> (to Home, and to Work once home). The range is left
+    /// out: a widget shows for hours, longer than a dashboard reading lasts (and the API doesn't count it under 100 km).
     /// </summary>
-    public async Task<WidgetView> TripAsync(WidgetPlaceRef? from, WidgetPlaceRef? to, CancellationToken cancellationToken)
+    public async Task<WidgetView> TripAsync(
+        WidgetPlaceRef? from, WidgetPlaceRef? to, CancellationToken cancellationToken, WidgetPlaceRef? otherwise = null)
     {
         var (fuel, car, memberships, places) = await LoadAsync();
         if (from is null || to is null)
@@ -208,10 +210,18 @@ public sealed class WidgetFeeds(
             return Problem(title, fuel, WidgetProblem.NoPlace, "/?view=places");
         }
 
-        // No trip to plan: Best near you is what's left to open.
         if (start.Fix is { } fix && WidgetLocation.IsThere(fix, destination.Point))
         {
-            return Problem(title, fuel, WidgetProblem.AtDestination, "/?view=best", fix);
+            // Already there: the other place set up, unless it's forgotten or there too (close by). Without one, no trip to
+            // plan, and Best near you is what's left to open.
+            if (otherwise?.Find(places) is not { } other || WidgetLocation.IsThere(fix, other.Point))
+            {
+                return Problem(title, fuel, WidgetProblem.AtDestination, "/?view=best", fix);
+            }
+
+            (to, destination) = (otherwise, other);
+            title = l["WidgetRoute", PlaceName(from, places), PlaceName(to, places)].Value;
+            tap = TripLink(from, to, places, pick: null);
         }
 
         var result = await api.GetTripAsync(

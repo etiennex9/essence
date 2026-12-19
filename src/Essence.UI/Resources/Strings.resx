@@ -982,6 +982,21 @@
   <data name="WidgetKeepUpToDate" xml:space="preserve">
     <value>Keep it up to date</value>
   </data>
+  <data name="WidgetBestIntro" xml:space="preserve">
+    <value>Pick where this widget looks for the best station.</value>
+  </data>
+  <data name="WidgetTripIntro" xml:space="preserve">
+    <value>Pick the trip this widget shows.</value>
+  </data>
+  <data name="WidgetWhenThere" xml:space="preserve">
+    <value>When I’m already there</value>
+  </data>
+  <data name="WidgetWhenThereSay" xml:space="preserve">
+    <value>Say I’m there</value>
+  </data>
+  <data name="WidgetOnceThere" xml:space="preserve">
+    <value>Once there: {0}</value>
+  </data>
   <data name="WidgetLocatedAt" xml:space="preserve">
     <value>Location as of {0}</value>
   </data>
