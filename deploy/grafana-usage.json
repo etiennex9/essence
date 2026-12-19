@@ -25,7 +25,7 @@
   ],
   "uid": "essence-usage",
   "title": "Essence usage",
-  "description": "Who uses the Android app and the web app, from the API's usage counts (docs/usage.md). Days are Québec's.",
+  "description": "Who uses the Android app and the web app, from the API's usage counts (docs/usage.md). Days are Québec's. Only Android releases count, whose version is their day (2026.11.18.2): debug and other test builds (0.0.0, 0.0.1…) are left out.",
   "tags": [
     "essence"
   ],
@@ -57,8 +57,8 @@
           "type": "grafana-postgresql-datasource",
           "uid": "${DS_ESSENCE}"
         },
-        "query": "SELECT version FROM usage_android GROUP BY version ORDER BY max(version_code) DESC",
-        "definition": "SELECT version FROM usage_android GROUP BY version ORDER BY max(version_code) DESC",
+        "query": "SELECT version FROM usage_android WHERE version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}' GROUP BY version ORDER BY max(version_code) DESC",
+        "definition": "SELECT version FROM usage_android WHERE version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}' GROUP BY version ORDER BY max(version_code) DESC",
         "refresh": 2,
         "multi": true,
         "includeAll": true,
@@ -90,7 +90,7 @@
     {
       "type": "stat",
       "title": "Installations",
-      "description": "Active today: installations that called the server today, from the app or a widget. Active, 7 days: at least once in the last 7 days. Newest build: the highest version code that called the server. On newest: of those active in the last 7 days, the share whose latest build is the newest one. New, 30 days: first seen in the last 30 days; counting started with the build of 2026-11-22, so every installation updated to it shows as new at first. Gone quiet: last seen 14 days ago or more, most likely uninstalled or not opened since (a placed widget calls the server every 30 minutes).",
+      "description": "Active today: installations that called the server today, from the app or a widget. Active, 7 days: at least once in the last 7 days. Newest build: the highest version code that called the server. On newest: of those active in the last 7 days, the share whose latest build is the newest one. New, 30 days: first seen in the last 30 days; counting started with the build of 2026-11-22, so every installation updated to it shows as new at first. Gone quiet: last seen 14 days ago or more, most likely uninstalled or not opened since (a placed widget calls the server every 30 minutes). Only releases count, whose version is their day: debug and other test builds (0.0.0, 0.0.1…) don't.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "${DS_ESSENCE}"
@@ -148,7 +148,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT count(DISTINCT install) AS \"Active today\"\nFROM usage_android\nWHERE day = (now() AT TIME ZONE 'America/Toronto')::date"
+          "rawSql": "SELECT count(DISTINCT install) AS \"Active today\"\nFROM usage_android\nWHERE day = (now() AT TIME ZONE 'America/Toronto')::date AND version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}'"
         },
         {
           "refId": "B",
@@ -159,7 +159,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT count(DISTINCT install) AS \"Active, 7 days\"\nFROM usage_android\nWHERE day > (now() AT TIME ZONE 'America/Toronto')::date - 7"
+          "rawSql": "SELECT count(DISTINCT install) AS \"Active, 7 days\"\nFROM usage_android\nWHERE day > (now() AT TIME ZONE 'America/Toronto')::date - 7 AND version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}'"
         },
         {
           "refId": "C",
@@ -170,7 +170,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT version AS \"Newest build\"\nFROM usage_android\nORDER BY version_code DESC\nLIMIT 1"
+          "rawSql": "SELECT version AS \"Newest build\"\nFROM usage_android\nWHERE version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}'\nORDER BY version_code DESC\nLIMIT 1"
         },
         {
           "refId": "D",
@@ -181,7 +181,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "WITH latest AS (\n  SELECT install, max(version_code) AS code\n  FROM usage_android\n  WHERE day > (now() AT TIME ZONE 'America/Toronto')::date - 7\n  GROUP BY install\n)\nSELECT 100.0 * count(*) FILTER (WHERE code = (SELECT max(version_code) FROM usage_android)) / NULLIF(count(*), 0) AS \"On newest\"\nFROM latest"
+          "rawSql": "WITH latest AS (\n  SELECT install, max(version_code) AS code\n  FROM usage_android\n  WHERE day > (now() AT TIME ZONE 'America/Toronto')::date - 7 AND version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}'\n  GROUP BY install\n)\nSELECT 100.0 * count(*) FILTER (WHERE code = (SELECT max(version_code) FROM usage_android WHERE version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}')) / NULLIF(count(*), 0) AS \"On newest\"\nFROM latest"
         },
         {
           "refId": "E",
@@ -192,7 +192,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT count(*) AS \"New, 30 days\"\nFROM (SELECT install, min(day) AS first FROM usage_android GROUP BY install) f\nWHERE first > (now() AT TIME ZONE 'America/Toronto')::date - 30"
+          "rawSql": "SELECT count(*) AS \"New, 30 days\"\nFROM (SELECT install, min(day) AS first FROM usage_android WHERE version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}' GROUP BY install) f\nWHERE first > (now() AT TIME ZONE 'America/Toronto')::date - 30"
         },
         {
           "refId": "F",
@@ -203,7 +203,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT count(*) AS \"Gone quiet\"\nFROM (SELECT install, max(day) AS last FROM usage_android GROUP BY install) l\nWHERE last <= (now() AT TIME ZONE 'America/Toronto')::date - 14"
+          "rawSql": "SELECT count(*) AS \"Gone quiet\"\nFROM (SELECT install, max(day) AS last FROM usage_android WHERE version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}' GROUP BY install) l\nWHERE last <= (now() AT TIME ZONE 'America/Toronto')::date - 14"
         }
       ]
     },
@@ -261,7 +261,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "time_series",
-          "rawSql": "SELECT day::timestamp AS time, version AS metric, count(DISTINCT install) AS value\nFROM usage_android\nWHERE $__timeFilter(day) AND version IN ($version)\nGROUP BY day, version\nORDER BY 1"
+          "rawSql": "SELECT day::timestamp AS time, version AS metric, count(DISTINCT install) AS value\nFROM usage_android\nWHERE $__timeFilter(day) AND version IN ($version) AND version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}'\nGROUP BY day, version\nORDER BY 1"
         }
       ]
     },
@@ -301,7 +301,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "WITH latest AS (\n  SELECT DISTINCT ON (install) install, version_code, version\n  FROM usage_android\n  WHERE day > (now() AT TIME ZONE 'America/Toronto')::date - 7\n  ORDER BY install, version_code DESC\n),\nfirst_seen AS (\n  SELECT version_code, min(day) AS first_day FROM usage_android GROUP BY version_code\n)\nSELECT l.version AS \"Version\", count(*) AS \"Installs\",\n  round(100.0 * count(*) / sum(count(*)) OVER (), 0) AS \"Share %\",\n  to_char(f.first_day, 'YYYY-MM-DD') AS \"First seen\"\nFROM latest l JOIN first_seen f USING (version_code)\nGROUP BY l.version, l.version_code, f.first_day\nORDER BY l.version_code DESC"
+          "rawSql": "WITH latest AS (\n  SELECT DISTINCT ON (install) install, version_code, version\n  FROM usage_android\n  WHERE day > (now() AT TIME ZONE 'America/Toronto')::date - 7 AND version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}'\n  ORDER BY install, version_code DESC\n),\nfirst_seen AS (\n  SELECT version_code, min(day) AS first_day FROM usage_android GROUP BY version_code\n)\nSELECT l.version AS \"Version\", count(*) AS \"Installs\",\n  round(100.0 * count(*) / sum(count(*)) OVER (), 0) AS \"Share %\",\n  to_char(f.first_day, 'YYYY-MM-DD') AS \"First seen\"\nFROM latest l JOIN first_seen f USING (version_code)\nGROUP BY l.version, l.version_code, f.first_day\nORDER BY l.version_code DESC"
         }
       ]
     },
@@ -355,7 +355,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "time_series",
-          "rawSql": "SELECT day::timestamp AS time, count(DISTINCT install) AS \"Active installs\"\nFROM usage_android\nWHERE $__timeFilter(day)\nGROUP BY day\nORDER BY 1"
+          "rawSql": "SELECT day::timestamp AS time, count(DISTINCT install) AS \"Active installs\"\nFROM usage_android\nWHERE $__timeFilter(day) AND version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}'\nGROUP BY day\nORDER BY 1"
         }
       ]
     },
@@ -409,7 +409,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "time_series",
-          "rawSql": "SELECT date_trunc('week', first)::timestamp AS time, count(*) AS \"New installs\"\nFROM (SELECT install, min(day) AS first FROM usage_android GROUP BY install) f\nWHERE $__timeFilter(first)\nGROUP BY 1\nORDER BY 1"
+          "rawSql": "SELECT date_trunc('week', first)::timestamp AS time, count(*) AS \"New installs\"\nFROM (SELECT install, min(day) AS first FROM usage_android WHERE version ~ '^[0-9]{4}[.][0-9]{2}[.][0-9]{2}' GROUP BY install) f\nWHERE $__timeFilter(first)\nGROUP BY 1\nORDER BY 1"
         }
       ]
     },
