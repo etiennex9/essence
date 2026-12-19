@@ -6,4 +6,18 @@
     <color name="widget_accent">#FF85B7EB</color>
     <color name="widget_chip">#1A85B7EB</color>
     <color name="widget_ripple">#1FFFFFFF</color>
+
+    <color name="settings_bg">#FF1B1B1A</color>
+    <color name="settings_surface">#FF262624</color>
+    <color name="settings_text">#FFF1EFE8</color>
+    <color name="settings_muted">#FFB4B2A9</color>
+    <color name="settings_accent">#FF85B7EB</color>
+    <color name="settings_on_accent">#FF042C53</color>
+    <color name="settings_selected">#1A85B7EB</color>
+    <!-- A note: the accent faintly over the surface. -->
+    <color name="settings_note">#FF31373C</color>
+    <color name="settings_border">#1FFFFFFF</color>
+    <color name="settings_ripple">#1FFFFFFF</color>
+    <color name="settings_warning_bg">#FF412402</color>
+    <color name="settings_warning_text">#FFFAC775</color>
 </resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The choice taken, on the widgets' own screens (settings_radio); the screen tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2" />
+    <path
+        android:pathData="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"
+        android:fillColor="#FF000000" />
+</vector>

@@ -66,16 +66,33 @@ public sealed record WidgetPlaceRef(PlaceKind? Kind = null, string? PlaceId = nu
 /// <param name="Origin">Best near a place: where it ranks from.</param>
 /// <param name="From">Best on a frequent route: where it starts.</param>
 /// <param name="To">Best on a frequent route: where it goes.</param>
-public sealed record WidgetConfig(WidgetPlaceRef? Origin = null, WidgetPlaceRef? From = null, WidgetPlaceRef? To = null);
+/// <param name="Otherwise">
+/// Best on a frequent route from where you are: where it goes instead when you're already at <paramref name="To"/> (to Home,
+/// and to Work once home). Left out, the widget says you're there. Added later: older versions ignore it.
+/// </param>
+public sealed record WidgetConfig(
+    WidgetPlaceRef? Origin = null,
+    WidgetPlaceRef? From = null,
+    WidgetPlaceRef? To = null,
+    WidgetPlaceRef? Otherwise = null);
 
 /// <summary>Each widget's <see cref="WidgetConfig"/>, by Android's widget id, in the app's preferences.</summary>
 public static class WidgetConfigs
 {
     public static string KeyFor(int widgetId) => $"essence.widget.{widgetId}";
 
-    public static async ValueTask<WidgetConfig> ReadAsync(IPreferenceStore preferences, int widgetId)
+    public static async ValueTask<WidgetConfig> ReadAsync(IPreferenceStore preferences, int widgetId) =>
+        FromJson(await preferences.GetAsync(KeyFor(widgetId)));
+
+    public static ValueTask WriteAsync(IPreferenceStore preferences, int widgetId, WidgetConfig config) =>
+        preferences.SetAsync(KeyFor(widgetId), ToJson(config));
+
+    /// <summary>As stored; also how the settings screen keeps the choices while Android makes it again.</summary>
+    public static string ToJson(WidgetConfig config) => JsonSerializer.Serialize(config, WidgetJsonContext.Default.WidgetConfig);
+
+    /// <summary>What <see cref="ToJson"/> wrote; nothing set up when there's nothing, or it can't be read.</summary>
+    public static WidgetConfig FromJson(string? json)
     {
-        var json = await preferences.GetAsync(KeyFor(widgetId));
         if (string.IsNullOrEmpty(json))
         {
             return new WidgetConfig();
@@ -90,9 +107,6 @@ public static class WidgetConfigs
             return new WidgetConfig();
         }
     }
-
-    public static ValueTask WriteAsync(IPreferenceStore preferences, int widgetId, WidgetConfig config) =>
-        preferences.SetAsync(KeyFor(widgetId), JsonSerializer.Serialize(config, WidgetJsonContext.Default.WidgetConfig));
 }
 
 /// <summary>
@@ -163,7 +177,7 @@ public enum WidgetProblem
     /// <summary>Ranking from where you are, with no location kept and no permission to find one.</summary>
     LocationNotAllowed,
 
-    /// <summary>A trip from where you are, already at its destination.</summary>
+    /// <summary>A trip from where you are, already at its destination, with no other place set up for then, or there too.</summary>
     AtDestination,
 
     /// <summary>Ranking from where you are, with no location kept and the device's location turned off.</summary>
