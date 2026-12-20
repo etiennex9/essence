@@ -43,15 +43,23 @@
     @if (Hovering && Loaded)
     {
         <span class="price">@Formatting.Price(HoveredPriceCents, CultureInfo.CurrentCulture)</span>
+        @if (Detail is not null)
+        {
+            <span class="since">@Detail</span>
+        }
     }
     else if (Price is { IsAvailable: true, PriceCents: { } cents })
     {
         <span class="price">@Formatting.Price(cents, CultureInfo.CurrentCulture)</span>
-        <span class="since">@L["Changed", L.Ago(Price.Since, Now)]</span>
+        <span class="since">@(Detail ?? L["Changed", L.Ago(Price.Since, Now)])</span>
     }
     else if (Loaded)
     {
         <span class="price is-unavailable">@L["Unavailable"]</span>
+        @if (Detail is not null)
+        {
+            <span class="since">@Detail</span>
+        }
     }
     else if (Error != ApiError.None)
     {
@@ -93,6 +101,13 @@
 
     [Parameter]
     public decimal? HoveredPriceCents { get; set; }
+
+    /// <summary>
+    /// Said under the price in place of when it changed: the comparison's average over the period, or that the price shown
+    /// at a moment chosen on its chart is an average.
+    /// </summary>
+    [Parameter]
+    public string? Detail { get; set; }
 
     /// <summary>For "Changed … ago", and whether it's open.</summary>
     [Parameter]

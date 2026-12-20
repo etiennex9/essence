@@ -26,10 +26,12 @@ a 40 L fill-up compared with the closest station, after the 3.7 km there and bac
 - **Prices around here.** The lowest and median price near you, against yesterday and last week, the last 24 hours, and
   when prices usually go up and when they're lowest there. Stations that are *usually cheap* are tagged, and during a
   rise, those *not up yet*.
-- **Every station.** Its prices and when they changed, their history over 7, 30 or 90 days, and its opening hours, from
-  the brands and OpenStreetMap: when its brand publishes them, a station that will be closed when you get there isn't
-  suggested. Wrong hours can be corrected on the device, and sent to OpenStreetMap.
-- **Favorites and comparison.** Star the stations you use; compare up to 8 on one chart.
+- **Every station.** Its prices and when they changed, their history over 7, 30 or 90 days with their average if you
+  like, which shows the trend under the daily rises, and its opening hours, from the brands and OpenStreetMap: when its
+  brand publishes them, a station that will be closed when you get there isn't suggested. Wrong hours can be corrected
+  on the device, and sent to OpenStreetMap.
+- **Favorites and comparison.** Star the stations you use; compare up to 8 on one chart, by their average or their
+  prices.
 - **Your car, your places, your cards.** How much you buy at a stop, your consumption, the longest detour you'll take;
   Home, Work and your other places, one tap away; a Costco membership, and the cents off a litre your CAA-Québec, RBC or
   CIBC card gets at the pump, counted in the ranking.

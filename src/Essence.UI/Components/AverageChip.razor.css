@@ -1,0 +1,43 @@
+/* The fuel chips' look (StationDetails.razor.css). */
+.chip {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0.5px solid var(--ess-border-strong);
+    border-radius: 999px;
+    background: var(--ess-surface);
+    color: var(--ess-text-muted);
+    font: 500 12px/1.2 var(--ess-font);
+    cursor: pointer;
+}
+
+/* A 44 px target, without making the row taller. */
+.chip::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+}
+
+.chip:hover {
+    background: var(--ess-hover);
+}
+
+.chip.is-on {
+    border-color: var(--ess-accent);
+    background: var(--ess-selected);
+    color: var(--ess-text);
+}
+
+.chip:focus-visible {
+    outline: 2px solid var(--ess-accent);
+    outline-offset: 2px;
+}
+
+svg {
+    display: block;
+    flex: none;
+}

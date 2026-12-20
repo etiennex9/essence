@@ -386,6 +386,142 @@ public class HistorySeriesTests
         Assert.Null(scale.NearestChange(0.5));
     }
 
+    [Fact]
+    public void An_average_is_drawn_over_its_line_from_the_rows_before_the_chart_too()
+    {
+        PriceHistoryDto[] rows =
+        [
+            Row("Régulier", 170m, From.AddDays(-3), From),
+            Row("Régulier", 150m, From, null),
+            Row("Diesel", 190m, From, null),
+        ];
+        var chart = HistorySeries.Build(rows, From, To);
+
+        var averaged = HistorySeries.WithAverage(chart, "Régulier", rows, HistoryAverage.Day, "24 h avg");
+
+        var curve = Assert.Single(averaged.Curves);
+        Assert.Equal(("Régulier", "24 h avg", 0), (curve.Key, curve.Label, curve.Color));
+        Assert.Equal(new PricePoint(From, 170m), curve.Runs[0][0]);
+        Assert.Equal(150m, curve.At(To));
+        Assert.Equal(chart.Series, averaged.Series);
+        // The low and high stay the prices'.
+        Assert.Equal((150m, 190m), (averaged.MinPrice, averaged.MaxPrice));
+    }
+
+    [Fact]
+    public void No_average_is_drawn_for_a_line_the_chart_doesn_t_have()
+    {
+        var rows = new[] { Row("Régulier", 150m, From, null) };
+        var chart = HistorySeries.Build(rows, From, To);
+
+        Assert.Same(chart, HistorySeries.WithAverage(chart, "Diesel", rows, HistoryAverage.Day, ""));
+    }
+
+    [Fact]
+    public void Compared_averages_replace_the_prices_except_where_there_s_none_yet()
+    {
+        var data = HistorySeries.CompareAverages(
+            [
+                new SeriesSource("7", "Shell", 3, [Row("Régulier", 160m, From.AddDays(2), null)]),
+                new SeriesSource("9", "Esso", 0, [Row("régulier", 158m, From.AddDays(-2), null)]),
+                new SeriesSource("12", "Costco", 1, [Row("Diesel", 175m, From, null)]),
+                new SeriesSource("14", "Ultramar", 2, [Row("Régulier", 157m, To.AddHours(-2), null)]),
+            ],
+            "Régulier",
+            From,
+            To,
+            HistoryAverage.Day,
+            "24 h avg");
+
+        Assert.Equal(["7", "9"], data.Curves.Select(c => c.Key));
+        Assert.Equal([3, 0], data.Curves.Select(c => c.Color));
+        // Too new for an average: its prices are drawn.
+        var prices = Assert.Single(data.Series);
+        Assert.Equal(("14", 2), (prices.Key, prices.Color));
+        Assert.Equal(From, data.From);
+        Assert.Equal(From.AddDays(3), data.Curves[0].Runs[0][0].Time);
+        Assert.Equal((157m, 160m), (data.MinPrice, data.MaxPrice));
+        Assert.Equal(160m, data.At("7", To.AddHours(-1)));
+        Assert.Null(data.At("7", From.AddDays(1)));
+        Assert.Equal(157m, data.At("14", To.AddHours(-1)));
+        Assert.Null(data.At("12", To.AddHours(-1)));
+    }
+
+    [Fact]
+    public void Compared_averages_start_where_the_first_does()
+    {
+        var data = HistorySeries.CompareAverages(
+            [new SeriesSource("7", "Shell", 0, [Row("Régulier", 160m, From.AddDays(2), null)])], "Régulier", From, To, HistoryAverage.Day, "");
+
+        Assert.Equal(From.AddDays(3), data.From);
+    }
+
+    [Fact]
+    public void An_average_is_read_between_its_points_and_not_in_its_gaps()
+    {
+        var curve = new PriceCurve("Régulier", "", 0, [
+            [new PricePoint(From, 150m), new PricePoint(From.AddDays(2), 160m)],
+            [new PricePoint(From.AddDays(4), 158m), new PricePoint(To, 158m)],
+        ]);
+
+        Assert.Equal(150m, curve.At(From));
+        Assert.Equal(155m, curve.At(From.AddDays(1)));
+        Assert.Equal(160m, curve.At(From.AddDays(2)));
+        Assert.Null(curve.At(From.AddDays(3)));
+        Assert.Equal(158m, curve.At(To));
+        Assert.Null(curve.At(To.AddTicks(1)));
+    }
+
+    [Fact]
+    public void A_line_that_stopped_has_no_average_now()
+    {
+        PriceHistoryDto[] rows = [Row("Régulier", 150m, From.AddDays(-2), From.AddDays(5))];
+        var chart = HistorySeries.WithAverage(HistorySeries.Build(rows, From, To), "Régulier", rows, HistoryAverage.Day, "");
+
+        var curve = Assert.Single(chart.Curves);
+        Assert.Equal(150m, curve.At(From.AddDays(4)));
+        Assert.Null(curve.At(chart.To));
+    }
+
+    [Fact]
+    public void An_average_s_path_is_straight_between_its_points_and_breaks_between_runs()
+    {
+        var curve = new PriceCurve("Régulier", "", 0, [
+            [new PricePoint(From, 150m), new PricePoint(From.AddDays(2), 160m), new PricePoint(From.AddDays(3), 155m)],
+            [new PricePoint(From.AddDays(5), 158m), new PricePoint(To, 158m)],
+        ]);
+        var scale = new ChartScale(new PriceChartData(From, To, []) { Curves = [curve] }, 100, 60, 0, 0);
+
+        var path = scale.Path(curve);
+
+        Assert.StartsWith("M0 ", path);
+        Assert.Equal(2, path.Count(c => c == 'M'));
+        Assert.Equal(3, path.Count(c => c == 'L'));
+        Assert.Contains("M50 ", path);
+        Assert.Contains("L100 ", path);
+    }
+
+    [Fact]
+    public void The_axis_holds_an_average_beyond_the_prices()
+    {
+        var series = new PriceSeries("Régulier", "Régulier", 0, [new PriceStep(From, To, 150m)]);
+        var curve = new PriceCurve("Régulier", "", 0, [[new PricePoint(From, 170m), new PricePoint(From.AddDays(1), 150m)]]);
+        var scale = new ChartScale(new PriceChartData(From, To, [series]) { Curves = [curve] }, 100, 60, 0, 0);
+
+        Assert.True(scale.YMax > 170m);
+        Assert.True(scale.YMin < 150m);
+    }
+
+    [Fact]
+    public void An_average_s_points_are_changes()
+    {
+        var curve = new PriceCurve("1", "", 0, [[new PricePoint(From, 150m), new PricePoint(From.AddDays(3), 156m), new PricePoint(To, 158m)]]);
+        var scale = new ChartScale(new PriceChartData(From, To, []) { Curves = [curve] }, 100, 60, 0, 0);
+
+        Assert.Equal(From.AddDays(3), scale.NearestChange(0.32));
+        Assert.Equal(To.AddTicks(-1), scale.NearestChange(1));
+    }
+
     private static ChartScale Scale(params PriceHistoryDto[] rows) => new(HistorySeries.Build(rows, From, To), 100, 60, 0, 0);
 
     private static PriceHistoryDto Row(string fuel, decimal price, DateTimeOffset from, DateTimeOffset? to) =>

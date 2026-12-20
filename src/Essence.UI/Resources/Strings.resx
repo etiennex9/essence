@@ -102,11 +102,41 @@
   <data name="HistoryHigh" xml:space="preserve">
     <value>High {0}</value>
   </data>
-  <data name="HistoryFuels" xml:space="preserve">
-    <value>Fuels shown</value>
+  <data name="HistoryLines" xml:space="preserve">
+    <value>Lines shown</value>
   </data>
   <data name="HistoryMapFuel" xml:space="preserve">
     <value>The map’s fuel stays shown</value>
+  </data>
+  <data name="AverageDay" xml:space="preserve">
+    <value>24 h average</value>
+  </data>
+  <data name="AverageWeek" xml:space="preserve">
+    <value>7-day average</value>
+  </data>
+  <data name="AveragesDay" xml:space="preserve">
+    <value>24 h averages</value>
+  </data>
+  <data name="AveragesWeek" xml:space="preserve">
+    <value>7-day averages</value>
+  </data>
+  <data name="AverageDayShort" xml:space="preserve">
+    <value>24 h avg</value>
+  </data>
+  <data name="AverageWeekShort" xml:space="preserve">
+    <value>7-day avg</value>
+  </data>
+  <data name="AverageDayHelp" xml:space="preserve">
+    <value>The average price over the 24 hours before each moment: the trend under the daily rises</value>
+  </data>
+  <data name="AverageWeekHelp" xml:space="preserve">
+    <value>The average price over the 7 days before each moment: the trend under the weekly rises</value>
+  </data>
+  <data name="AverageNotYet" xml:space="preserve">
+    <value>Not enough prices yet for this average.</value>
+  </data>
+  <data name="PeriodAverage" xml:space="preserve">
+    <value>{0}-day avg {1}</value>
   </data>
   <data name="Independent" xml:space="preserve">
     <value>Independent</value>

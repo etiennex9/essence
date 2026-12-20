@@ -1,11 +1,13 @@
 @implements IDisposable
 @inject ComparedStations Comparison
 @inject HistoryCache History
+@inject ChartAverages Averages
 @inject TimeProvider Time
 @inject IStringLocalizer<Strings> L
 
-@* The compared stations' prices for the map's fuel, in a chart over the stations, cheapest first. The rows are the
-   chart's legend: a moment chosen on the chart shows each one's price then. *@
+@* The compared stations' prices for the map's fuel, in a chart over the stations, cheapest first; or, by default, their
+   averages, cheapest on average over the period first. The rows are the chart's legend: a moment chosen on the chart shows
+   each one's price, or average, then. *@
 <Pane TitleId="ess-comparison-title" OnClose="OnClose">
     <Header>
         <h2 id="ess-comparison-title" class="title">@L["Comparison"]</h2>
@@ -26,6 +28,10 @@
                     <h3 id="ess-comparison-prices">@L["FuelPrices", Fuel]</h3>
                     <PeriodSelector Value="_days" ValueChanged="SetPeriodAsync" />
                 </div>
+                <div class="chips">
+                    <AverageChip On="Averages.OnComparison" Label="@L[Weekly ? "AveragesWeek" : "AveragesDay"]"
+                                 Help="@L[Weekly ? "AverageWeekHelp" : "AverageDayHelp"]" OnToggle="ToggleAveragesAsync" />
+                </div>
                 @if (_chart is null)
                 {
                     <div class="skeleton chart-skeleton" aria-hidden="true"><span></span></div>
@@ -37,6 +43,7 @@
                 else
                 {
                     <PriceHistoryChart Data="_chart" Palette="compare" Highlight="@_highlight" ShowSeriesInReadout="false"
+                                       Caption="@(_averaged && _chart.Series.Count == 0 ? L[_weekly ? "AveragesWeek" : "AveragesDay"].Value : null)"
                                        HoverChanged="time => { _hover = time; }" />
                 }
                 @if (_errors.Values.Any(e => e != ApiError.NotFound))
@@ -54,13 +61,13 @@
                     var station = row.Station;
                     var key = Key(station.Id);
                     var name = StationRow.NameOf(station, L);
-                    var hovered = _hover is { } time && _lines.TryGetValue(key, out var line) ? line.At(time) : null;
+                    var hovered = _hover is { } time ? _chart?.At(key, time) : null;
                     <li @key="station.Id" class="@(_highlight == key ? "is-highlighted" : null)"
                         @onpointerenter="() => _highlight = key" @onpointerleave="() => _highlight = null"
                         @onfocusin="() => _highlight = key" @onfocusout="() => _highlight = null">
                         <i class="swatch compare-@row.Color" aria-hidden="true"></i>
                         <StationRow Station="station" UserLocation="UserLocation" Loaded="row.History is not null" Error="row.Error"
-                                    Price="row.Price" Hovering="_hover is not null" HoveredPriceCents="hovered?.PriceCents" Now="_now"
+                                    Price="row.Price" Hovering="_hover is not null" HoveredPriceCents="hovered" Now="_now" Detail="@Detail(row)"
                                     OnOpen="() => OnOpenStation.InvokeAsync(station.Id)" />
                         <button type="button" class="row-action" @onclick="() => Comparison.RemoveAsync(station.Id)"
                                 aria-label="@L["RemoveFromComparison", name]" title="@L["RemoveFromComparison", name]">
@@ -93,8 +100,19 @@
     /// <summary>One line per compared station with prices in the period; null until their histories are in.</summary>
     private PriceChartData? _chart;
 
-    /// <summary>The chart's lines by key: the rows show their price at the hovered time.</summary>
-    private Dictionary<string, PriceSeries> _lines = [];
+    /// <summary>
+    /// The chart was built with averages, over a week: what the caption, the rows' order and their detail follow until the
+    /// next build, even once the chip is flipped while a history is still loading.
+    /// </summary>
+    private bool _averaged;
+
+    private bool _weekly;
+
+    /// <summary>Each station's average price over the same time, when the chart draws averages: the rows' order and detail.</summary>
+    private PeriodMeans? _means;
+
+    /// <summary>The days that time lasts: the period's, or fewer when the history is shorter or a station had gaps.</summary>
+    private int _meanDays;
 
     private DateTimeOffset? _hover;
     private string? _highlight;
@@ -112,7 +130,10 @@
     [Parameter]
     public EventCallback<long> OnOpenStation { get; set; }
 
-    private sealed record Row(SavedStation Station, int Color, StationHistory? History, CurrentPriceDto? Price, ApiError Error);
+    private sealed record Row(SavedStation Station, int Color, StationHistory? History, CurrentPriceDto? Price, ApiError Error, decimal? Mean);
+
+    /// <summary>The chip's window, for the period chosen: a week over 90 days, a day otherwise.</summary>
+    private bool Weekly => HistoryAverage.WindowFor(_days) == HistoryAverage.Week;
 
     protected override async Task OnInitializedAsync()
     {
@@ -120,6 +141,7 @@
         _days = Comparison.ChartDays;
         _now = Time.GetUtcNow();
         Comparison.Changed += OnComparisonChanged;
+        await Averages.LoadAsync();
         await Comparison.LoadAsync();
         _ready = true;
         await LoadAsync();
@@ -135,17 +157,60 @@
         _shownFuel = Fuel;
     }
 
-    /// <summary>Cheapest first; stations without a price for the fuel after, in color order.</summary>
+    /// <summary>
+    /// Cheapest first, or cheapest on average over the period when the chart draws averages; stations without a price for
+    /// the fuel after, in color order.
+    /// </summary>
     private IEnumerable<Row> Rows() =>
         Comparison.Stations
             .Select(c =>
             {
                 var history = _histories.GetValueOrDefault(c.Station.Id);
                 var price = history is null ? null : HistorySeries.Current(history.Rows, Fuel);
-                return new Row(c.Station, c.Color, history, price, _errors.GetValueOrDefault(c.Station.Id));
+                var mean = _means is not null && _means.Cents.TryGetValue(Key(c.Station.Id), out var cents) ? cents : (decimal?)null;
+                return new Row(c.Station, c.Color, history, price, _errors.GetValueOrDefault(c.Station.Id), mean);
             })
-            .OrderBy(r => r.Price is { IsAvailable: true, PriceCents: not null } ? r.Price.PriceCents : decimal.MaxValue)
+            .OrderBy(Rank)
             .ThenBy(r => r.Color);
+
+    /// <summary>
+    /// Stations with an average over the stretch and a price now, by that average; then the others with a price, by it; then
+    /// those without.
+    /// </summary>
+    private static (int Group, decimal Cents) Rank(Row row) =>
+        (row.Price, row.Mean) switch
+        {
+            ({ IsAvailable: true, PriceCents: not null }, { } mean) => (0, mean),
+            ({ IsAvailable: true, PriceCents: { } cents }, _) => (1, cents),
+            _ => (2, 0),
+        };
+
+    /// <summary>
+    /// Under a row's price, while the chart draws averages: that it's an average, at a moment chosen on the chart (unless the
+    /// station has none yet and its prices are drawn), or else the station's average over the stretch. Otherwise when its
+    /// price changed.
+    /// </summary>
+    private string? Detail(Row row)
+    {
+        if (!_averaged)
+        {
+            return null;
+        }
+
+        if (_hover is not null)
+        {
+            var key = Key(row.Station.Id);
+            return _chart?.Curves.Any(c => c.Key == key) == true ? L[_weekly ? "AverageWeekShort" : "AverageDayShort"].Value : null;
+        }
+
+        return row.Mean is { } mean ? L["PeriodAverage", _meanDays, Formatting.Price(mean, CultureInfo.CurrentCulture)].Value : null;
+    }
+
+    private async Task ToggleAveragesAsync()
+    {
+        await Averages.ToggleComparisonAsync();
+        Rebuild();
+    }
 
     private async Task SetPeriodAsync(int days)
     {
@@ -156,7 +221,7 @@
         _errors.Clear();
         _inFlight.Clear();
         _chart = null;
-        _lines = [];
+        _means = null;
         _hover = null;
         await LoadAsync();
     }
@@ -227,11 +292,26 @@
         }
 
         var to = _histories.Count == 0 ? Time.GetUtcNow() : _histories.Values.Max(h => h.To);
-        var sources = Comparison.Stations
-            .Where(c => _histories.ContainsKey(c.Station.Id))
-            .Select(c => new SeriesSource(Key(c.Station.Id), StationRow.NameOf(c.Station, L), c.Color, _histories[c.Station.Id].Rows));
-        _chart = HistorySeries.Compare(sources, Fuel, to.AddDays(-_days), to);
-        _lines = _chart.Series.ToDictionary(s => s.Key);
+        var from = to.AddDays(-_days);
+        var loaded = Comparison.Stations.Where(c => _histories.ContainsKey(c.Station.Id)).ToList();
+        var sources = loaded
+            .Select(c => new SeriesSource(Key(c.Station.Id), StationRow.NameOf(c.Station, L), c.Color, _histories[c.Station.Id].Rows))
+            .ToList();
+        _averaged = Averages.OnComparison;
+        _weekly = Weekly;
+        if (_averaged)
+        {
+            var label = L[_weekly ? "AverageWeekShort" : "AverageDayShort"];
+            _chart = HistorySeries.CompareAverages(sources, Fuel, from, to, HistoryAverage.WindowFor(_days), label);
+            _means = HistoryAverage.Means(sources, Fuel, from, to);
+            _meanDays = Math.Max(1, (int)Math.Round(_means.Span.TotalDays));
+        }
+        else
+        {
+            _chart = HistorySeries.Compare(sources, Fuel, from, to);
+            _means = null;
+        }
+
         _hover = null;
     }
 

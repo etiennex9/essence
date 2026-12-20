@@ -69,6 +69,22 @@ public class HistoryCacheTests
         Assert.Same(refreshed.Value, reused.Value);
     }
 
+    [Theory]
+    [InlineData(7, 1)]
+    [InlineData(30, 1)]
+    [InlineData(90, 7)]
+    public async Task The_rows_reach_an_averaging_window_before_the_period(int days, int windowDays)
+    {
+        var cache = Cache();
+
+        var history = await cache.GetAsync(7, days, TestContext.Current.CancellationToken);
+
+        var now = _time.GetUtcNow();
+        var query = Uri.UnescapeDataString(Assert.Single(_requests).RequestUri!.Query);
+        Assert.Contains($"from={now.AddDays(-days - windowDays).UtcDateTime:O}", query);
+        Assert.Equal(now.AddDays(-days), history.Value!.From);
+    }
+
     [Fact]
     public async Task Failures_are_not_kept()
     {

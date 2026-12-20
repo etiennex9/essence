@@ -2,6 +2,7 @@
 @inject EssenceApiClient Api
 @inject HistoryCache History
 @inject HistoryFuels ChartFuels
+@inject ChartAverages Averages
 @inject FavoriteStations Favorites
 @inject ComparedStations Comparison
 @inject StationHoursView HoursViews
@@ -145,9 +146,9 @@
                 }
                 else if (_shownHistory is { } shown)
                 {
-                    @if (HistoryFuels.Applies(_history, Fuel))
-                    {
-                        <div class="chips" role="group" aria-label="@L["HistoryFuels"]">
+                    <div class="chips" role="group" aria-label="@L["HistoryLines"]">
+                        @if (HistoryFuels.Applies(_history, Fuel))
+                        {
                             @foreach (var series in _history.Series)
                             {
                                 var locked = HistoryFuels.IsMapFuel(series.Key, Fuel);
@@ -158,7 +159,14 @@
                                     <i class="swatch fuel-@series.Color"></i>@series.Label
                                 </button>
                             }
-                        </div>
+                        }
+                        @{ var weekly = HistoryAverage.WindowFor(_days) == HistoryAverage.Week; }
+                        <AverageChip On="Averages.OnStation" Label="@L[weekly ? "AverageWeek" : "AverageDay"]"
+                                     Help="@L[weekly ? "AverageWeekHelp" : "AverageDayHelp"]" OnToggle="ToggleAverageAsync" />
+                    </div>
+                    @if (Averages.OnStation && shown.Curves.Count == 0)
+                    {
+                        <p class="message">@L["AverageNotYet"]</p>
                     }
                     <PriceHistoryChart Data="shown" Highlight="@HistoryFuels.Highlight(shown, Fuel)" />
                 }
@@ -198,6 +206,9 @@
     private StationDetail? _station;
     private ApiError _error;
     private PriceChartData? _history;
+
+    /// <summary>The rows <see cref="_history"/> was built from, a window further back: its average starts at the chart's start.</summary>
+    private StationHistory? _historyRows;
 
     /// <summary>The lines of <see cref="_history"/> drawn. Kept, not worked out in the markup: a new chart drops the hover.</summary>
     private PriceChartData? _shownHistory;
@@ -396,6 +407,7 @@
         if (!refresh)
         {
             _history = null;
+            _historyRows = null;
             _historyError = ApiError.None;
             ShowHistory();
         }
@@ -404,8 +416,10 @@
         var cts = _historyCts = new CancellationTokenSource();
         try
         {
-            // Here and not on init: the map rendering meanwhile starts this load anyway, and a cached history could beat the saved fuels.
+            // Here and not on init: the map rendering meanwhile starts this load anyway, and a cached history could beat the saved
+            // fuels and average.
             await ChartFuels.LoadAsync();
+            await Averages.LoadAsync();
             var result = await History.GetAsync(StationId, _days, cts.Token, refresh);
             if (cts.IsCancellationRequested || (refresh && !result.IsSuccess))
             {
@@ -413,6 +427,7 @@
             }
 
             _historyError = result.Error;
+            _historyRows = result.Value;
             _history = result.Value is { } history ? HistorySeries.Build(history.Rows, history.From, history.To) : null;
             ShowHistory();
         }
@@ -422,7 +437,29 @@
         }
     }
 
-    private void ShowHistory() => _shownHistory = _history is { } chart ? ChartFuels.Filter(chart, Fuel) : null;
+    /// <summary>
+    /// The lines chosen, and when it's on, the average of the map's fuel over its prices, or of the first line when the
+    /// station doesn't sell it.
+    /// </summary>
+    private void ShowHistory()
+    {
+        if (_history is not { } chart || _historyRows is not { } rows)
+        {
+            _shownHistory = null;
+            return;
+        }
+
+        var shown = ChartFuels.Filter(chart, Fuel);
+        var averaged = HistoryFuels.Highlight(shown, Fuel) ?? shown.Series.FirstOrDefault()?.Key;
+        if (Averages.OnStation && averaged is not null)
+        {
+            var window = HistoryAverage.WindowFor(_days);
+            var label = L[window == HistoryAverage.Week ? "AverageWeekShort" : "AverageDayShort"];
+            shown = HistorySeries.WithAverage(shown, averaged, rows.Rows, window, label);
+        }
+
+        _shownHistory = shown;
+    }
 
     /// <summary>
     /// The station's hours as of now, and a timer for when they change next, which shows them again then: "Open until
@@ -460,6 +497,12 @@
 
     /// <summary>The user saved or undid a correction of the hours: shown at once, with "Your hours" as their source.</summary>
     private void OnHoursCorrected() => _ = InvokeAsync(OnHoursChanged);
+
+    private async Task ToggleAverageAsync()
+    {
+        await Averages.ToggleStationAsync();
+        ShowHistory();
+    }
 
     private async Task ToggleFuelAsync(string fuel)
     {

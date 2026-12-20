@@ -102,11 +102,41 @@
   <data name="HistoryHigh" xml:space="preserve">
     <value>Haut {0}</value>
   </data>
-  <data name="HistoryFuels" xml:space="preserve">
-    <value>Carburants affichés</value>
+  <data name="HistoryLines" xml:space="preserve">
+    <value>Courbes affichées</value>
   </data>
   <data name="HistoryMapFuel" xml:space="preserve">
     <value>Le carburant de la carte reste affiché</value>
+  </data>
+  <data name="AverageDay" xml:space="preserve">
+    <value>Moyenne 24 h</value>
+  </data>
+  <data name="AverageWeek" xml:space="preserve">
+    <value>Moyenne 7 jours</value>
+  </data>
+  <data name="AveragesDay" xml:space="preserve">
+    <value>Moyennes 24 h</value>
+  </data>
+  <data name="AveragesWeek" xml:space="preserve">
+    <value>Moyennes 7 jours</value>
+  </data>
+  <data name="AverageDayShort" xml:space="preserve">
+    <value>Moy. 24 h</value>
+  </data>
+  <data name="AverageWeekShort" xml:space="preserve">
+    <value>Moy. 7 jours</value>
+  </data>
+  <data name="AverageDayHelp" xml:space="preserve">
+    <value>Le prix moyen des 24 heures précédant chaque moment, la tendance sous les hausses quotidiennes</value>
+  </data>
+  <data name="AverageWeekHelp" xml:space="preserve">
+    <value>Le prix moyen des 7 jours précédant chaque moment, la tendance sous les hausses hebdomadaires</value>
+  </data>
+  <data name="AverageNotYet" xml:space="preserve">
+    <value>Pas encore assez de prix pour cette moyenne.</value>
+  </data>
+  <data name="PeriodAverage" xml:space="preserve">
+    <value>Moy. {0} jours {1}</value>
   </data>
   <data name="Independent" xml:space="preserve">
     <value>Indépendant</value>

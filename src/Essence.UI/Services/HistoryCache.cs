@@ -2,7 +2,10 @@ using Essence.Contracts;
 
 namespace Essence.UI.Services;
 
-/// <summary>A station's price history over [<see cref="From"/>, <see cref="To"/>), every fuel.</summary>
+/// <summary>
+/// A station's price history over [<see cref="From"/>, <see cref="To"/>), every fuel; its rows also cover an averaging window
+/// before <see cref="From"/> (<see cref="HistoryCache.GetAsync"/>).
+/// </summary>
 public sealed record StationHistory(IReadOnlyList<PriceHistoryDto> Rows, DateTimeOffset From, DateTimeOffset To);
 
 /// <summary>
@@ -16,7 +19,11 @@ public sealed class HistoryCache(EssenceApiClient api, TimeProvider time)
 
     private readonly Dictionary<(long StationId, int Days), StationHistory> _entries = [];
 
-    /// <summary>The last <paramref name="days"/> days of history, up to now.</summary>
+    /// <summary>
+    /// The last <paramref name="days"/> days of history, up to now. The rows reach one averaging window further back
+    /// (<see cref="HistoryAverage.WindowFor"/>), so the chart's averages start at its left edge; <see cref="StationHistory.From"/>
+    /// is still the period's start.
+    /// </summary>
     /// <param name="refresh">Fetches even if a fresh entry is kept: the caller knows a price changed since.</param>
     public async Task<ApiResult<StationHistory>> GetAsync(long stationId, int days, CancellationToken cancellationToken, bool refresh = false)
     {
@@ -27,7 +34,7 @@ public sealed class HistoryCache(EssenceApiClient api, TimeProvider time)
         }
 
         var from = now.AddDays(-days);
-        var result = await api.GetPriceHistoryAsync(stationId, from, now, cancellationToken);
+        var result = await api.GetPriceHistoryAsync(stationId, from - HistoryAverage.WindowFor(days), now, cancellationToken);
         if (result.Value is not { } rows)
         {
             return new ApiResult<StationHistory>(null, result.Error, result.RetryAfter);
