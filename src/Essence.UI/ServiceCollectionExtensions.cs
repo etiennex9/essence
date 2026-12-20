@@ -34,6 +34,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<HistoryCache>();
         services.AddScoped<HistoryFuels>();
+        services.AddScoped<ChartAverages>();
         services.AddScoped<FavoriteStations>();
         services.AddScoped<ComparedStations>();
         services.AddScoped<CarProfiles>();

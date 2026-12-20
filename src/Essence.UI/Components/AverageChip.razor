@@ -1,0 +1,24 @@
+@* Turns a price chart's averages on or off: beside the fuels in a station's details, above the comparison's chart. Looks
+   like the fuel chips, with a smooth line for a swatch. *@
+<button type="button" class="chip @(On ? "is-on" : null)" aria-pressed="@(On ? "true" : "false")" title="@Help" @onclick="OnToggle">
+    <svg viewBox="0 0 16 10" width="16" height="10" aria-hidden="true">
+        <path d="M1 7C4 7 5 3 8 3s4 4 7 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+    @Label
+</button>
+
+@code {
+    [Parameter]
+    public bool On { get; set; }
+
+    /// <summary>"24 h average", or "7-day averages" when comparing.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    /// <summary>What the average is, on hover.</summary>
+    [Parameter]
+    public string? Help { get; set; }
+
+    [Parameter]
+    public EventCallback OnToggle { get; set; }
+}

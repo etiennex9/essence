@@ -17,6 +17,14 @@
 .compare-6 { --series-color: var(--ess-compare-6); }
 .compare-7 { --series-color: var(--ess-compare-7); }
 
+/* The averages' chip, between the section's head and the chart. */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
 .clear {
     margin-top: 14px;
 }

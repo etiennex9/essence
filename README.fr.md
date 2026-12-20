@@ -28,11 +28,12 @@ sur un plein de 40 L par rapport à la station la plus proche, en comptant les 3
 - **Les prix dans le secteur.** Le prix le plus bas et le prix médian près de vous, par rapport à hier et à la semaine
   dernière, les dernières 24 heures, et quand les prix montent d'habitude et quand ils sont au plus bas. Les stations
   *souvent moins chères* sont signalées et, pendant une hausse, celles qui n'ont *pas encore monté*.
-- **Chaque station.** Ses prix et quand ils ont changé, leur historique sur 7, 30 ou 90 jours, et ses heures
-  d'ouverture, tirées des bannières et d'OpenStreetMap : quand sa bannière publie ses heures, une station qui sera fermée
-  à votre arrivée n'est pas proposée. Des heures erronées peuvent être corrigées sur l'appareil, et envoyées à
-  OpenStreetMap.
-- **Favoris et comparaison.** Ajoutez vos stations en favoris; comparez-en jusqu'à 8 sur un même graphique.
+- **Chaque station.** Ses prix et quand ils ont changé, leur historique sur 7, 30 ou 90 jours, avec leur moyenne si vous
+  le souhaitez, qui montre la tendance sous les hausses quotidiennes, et ses heures d'ouverture, tirées des bannières et
+  d'OpenStreetMap : quand sa bannière publie ses heures, une station qui sera fermée à votre arrivée n'est pas proposée.
+  Des heures erronées peuvent être corrigées sur l'appareil, et envoyées à OpenStreetMap.
+- **Favoris et comparaison.** Ajoutez vos stations en favoris; comparez-en jusqu'à 8 sur un même graphique, par leur
+  moyenne ou leurs prix.
 - **Votre voiture, vos lieux, vos cartes.** Combien vous achetez à un arrêt, votre consommation, le plus long détour que
   vous acceptez; Maison, Travail et vos autres lieux, à portée de main; un abonnement Costco, et les cents par litre que
   votre carte CAA-Québec, RBC ou CIBC vous fait économiser à la pompe, comptés dans le classement.

@@ -19,13 +19,72 @@ public sealed record PriceSeries(string Key, string Label, int Color, IReadOnlyL
     public PriceStep? At(DateTimeOffset time) => Steps.FirstOrDefault(s => s.From <= time && time < s.To);
 }
 
+/// <summary>A moment of an average's line: the average over the window up to <see cref="Time"/>.</summary>
+public sealed record PricePoint(DateTimeOffset Time, decimal PriceCents);
+
+/// <summary>
+/// A smooth line drawn with the stepped ones: the trailing average of a series (<see cref="HistoryAverage"/>), straight between
+/// its points, which follow its bends and curves. Between two runs of points the average isn't known (a gap in the prices).
+/// </summary>
+/// <param name="Key">The key of the series it averages: the fuel, or the station id when comparing.</param>
+/// <param name="Label">Shown in the chart's readout ("24 h avg").</param>
+/// <param name="Color">Index in the chart's palette, the series'.</param>
+public sealed record PriceCurve(string Key, string Label, int Color, IReadOnlyList<IReadOnlyList<PricePoint>> Runs)
+{
+    /// <summary>The average at <paramref name="time"/>, between the points around it; null outside the runs.</summary>
+    public decimal? At(DateTimeOffset time)
+    {
+        foreach (var run in Runs)
+        {
+            if (time < run[0].Time || time > run[^1].Time)
+            {
+                continue;
+            }
+
+            var after = 1;
+            while (run[after].Time < time)
+            {
+                after++;
+            }
+
+            var (a, b) = (run[after - 1], run[after]);
+            var share = (decimal)((time - a.Time) / (b.Time - a.Time));
+            return a.PriceCents + (b.PriceCents - a.PriceCents) * share;
+        }
+
+        return null;
+    }
+}
+
+/// <param name="Series">The stepped lines: the prices.</param>
 public sealed record PriceChartData(DateTimeOffset From, DateTimeOffset To, IReadOnlyList<PriceSeries> Series)
 {
-    public bool IsEmpty => Series.Count == 0;
+    /// <summary>The smooth lines: averages, drawn over the prices or, when comparing, in their place.</summary>
+    public IReadOnlyList<PriceCurve> Curves { get; init; } = [];
 
-    public decimal MinPrice => Series.SelectMany(s => s.Steps).Min(s => s.PriceCents);
+    public bool IsEmpty => Series.Count == 0 && Curves.Count == 0;
 
-    public decimal MaxPrice => Series.SelectMany(s => s.Steps).Max(s => s.PriceCents);
+    /// <summary>The lowest price, counting a line drawn as its average alone (when comparing) by its average.</summary>
+    public decimal MinPrice => LineValues.Min();
+
+    /// <summary>The highest price, counting a line drawn as its average alone (when comparing) by its average.</summary>
+    public decimal MaxPrice => LineValues.Max();
+
+    /// <summary>The value of the line keyed <paramref name="key"/> at <paramref name="time"/>: its price, or its average.</summary>
+    public decimal? At(string key, DateTimeOffset time) =>
+        Series.FirstOrDefault(s => s.Key == key) is { } series
+            ? series.At(time)?.PriceCents
+            : Curves.FirstOrDefault(c => c.Key == key)?.At(time);
+
+    /// <summary>Every price and average drawn: the y axis holds them all.</summary>
+    internal IEnumerable<decimal> DrawnPrices => Series.SelectMany(s => s.Steps).Select(s => s.PriceCents).Concat(CurvePrices);
+
+    private IEnumerable<decimal> CurvePrices => Curves.SelectMany(c => c.Runs).SelectMany(r => r).Select(p => p.PriceCents);
+
+    /// <summary>The prices, and the averages of lines without prices: an average over its own prices isn't a low or a high.</summary>
+    private IEnumerable<decimal> LineValues =>
+        Series.SelectMany(s => s.Steps).Select(s => s.PriceCents)
+            .Concat(Curves.Where(c => Series.All(s => s.Key != c.Key)).SelectMany(c => c.Runs).SelectMany(r => r).Select(p => p.PriceCents));
 }
 
 /// <summary>The history of one station, to compare with others: its rows and how its line looks.</summary>
@@ -66,6 +125,58 @@ public static class HistorySeries
         return Chart(series, from, to);
     }
 
+    /// <summary>
+    /// One average per station for <paramref name="fuel"/>, in place of its prices (<see cref="HistoryAverage"/>), in the order
+    /// given. The rows may start before <paramref name="from"/>: the window before it makes its first averages. A station
+    /// without an average in the range, newer than the window, is drawn by its prices; one without prices is left out. The
+    /// chart starts with the first line.
+    /// </summary>
+    public static PriceChartData CompareAverages(
+        IEnumerable<SeriesSource> stations, string fuel, DateTimeOffset from, DateTimeOffset to, TimeSpan window, string label)
+    {
+        var curves = new List<PriceCurve>();
+        var series = new List<PriceSeries>();
+        foreach (var station in stations)
+        {
+            if (Average(station.Key, label, station.Color, station.Rows, fuel, from, to, window) is { } curve)
+            {
+                curves.Add(curve);
+            }
+            else if (Steps(OfFuel(station.Rows, fuel), from, to) is { Count: > 0 } steps)
+            {
+                series.Add(new PriceSeries(station.Key, station.Label, station.Color, steps));
+            }
+        }
+
+        var starts = curves.Select(c => c.Runs[0][0].Time).Concat(series.Select(s => s.Steps[0].From)).ToList();
+        return new PriceChartData(starts.Count == 0 ? from : starts.Min(), to, series) { Curves = curves };
+    }
+
+    /// <summary>
+    /// The trailing average of <paramref name="fuel"/>'s prices in <paramref name="rows"/> over [from, to]
+    /// (<see cref="HistoryAverage.Runs"/>), as a line keyed <paramref name="key"/>; null when it has no average there.
+    /// </summary>
+    public static PriceCurve? Average(
+        string key, string label, int color, IEnumerable<PriceHistoryDto> rows, string fuel, DateTimeOffset from, DateTimeOffset to,
+        TimeSpan window)
+    {
+        var runs = HistoryAverage.Runs(OfFuel(rows, fuel), from, to, window);
+        return runs.Count == 0 ? null : new PriceCurve(key, label, color, runs);
+    }
+
+    /// <summary>
+    /// <paramref name="chart"/> with the average of its line keyed <paramref name="key"/> drawn over it, from the rows of that
+    /// fuel (which may start a window before the chart); the chart as it is when there's none.
+    /// </summary>
+    public static PriceChartData WithAverage(
+        PriceChartData chart, string key, IEnumerable<PriceHistoryDto> rows, TimeSpan window, string label)
+    {
+        var series = chart.Series.FirstOrDefault(s => s.Key == key);
+        return series is not null && Average(key, label, series.Color, rows, key, chart.From, chart.To, window) is { } curve
+            ? chart with { Curves = [curve] }
+            : chart;
+    }
+
     /// <summary>The lines of <paramref name="chart"/> that <paramref name="keep"/> accepts, starting with the first of them.</summary>
     public static PriceChartData Only(PriceChartData chart, Func<PriceSeries, bool> keep) =>
         Chart(chart.Series.Where(keep).ToList(), chart.From, chart.To);
@@ -83,8 +194,11 @@ public static class HistorySeries
         return new PriceChartData(start, to, series);
     }
 
+    private static IEnumerable<PriceHistoryDto> OfFuel(IEnumerable<PriceHistoryDto> rows, string fuel) =>
+        rows.Where(r => string.Equals(r.Fuel, fuel, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>The priced rows clamped to [from, to), in time order, with contiguous steps at the same price merged.</summary>
-    private static List<PriceStep> Steps(IEnumerable<PriceHistoryDto> rows, DateTimeOffset from, DateTimeOffset to)
+    internal static List<PriceStep> Steps(IEnumerable<PriceHistoryDto> rows, DateTimeOffset from, DateTimeOffset to)
     {
         var steps = rows
             .Where(r => r is { IsAvailable: true, PriceCents: not null })
@@ -180,17 +294,21 @@ public sealed class ChartScale
             return;
         }
 
-        var (min, max) = (data.MinPrice, data.MaxPrice);
+        // Prices and averages alike: an average can come from before the chart, outside its prices.
+        var drawn = data.DrawnPrices.ToList();
+        var (min, max) = (drawn.Min(), drawn.Max());
         var span = Math.Max(max - min, MinSpanCents);
         var middle = (min + max) / 2;
         (YMin, YMax) = (Math.Floor(middle - span * 0.6m), Math.Ceiling(middle + span * 0.6m));
 
-        // The right edge is the latest price, just short of To: a step ends there, so At would find no price.
+        // The right edge is the latest price, just short of To: a step ends there, so At would find no price. An average
+        // changes at each of its points, where it bends.
         _changes =
         [
             .. data.Series
                 .SelectMany(s => s.Steps)
                 .SelectMany(s => new[] { s.From, s.To })
+                .Concat(data.Curves.SelectMany(c => c.Runs).SelectMany(r => r).Select(p => p.Time))
                 .Where(t => t < data.To)
                 .Append(data.To.AddTicks(-1))
                 .Distinct()
@@ -259,6 +377,21 @@ public sealed class ChartScale
 
             path.Append(CultureInfo.InvariantCulture, $"H{X(step.To):0.##}");
             previous = step;
+        }
+
+        return path.ToString();
+    }
+
+    /// <summary>SVG path of an average: straight from point to point, broken between runs.</summary>
+    public string Path(PriceCurve curve)
+    {
+        var path = new StringBuilder();
+        foreach (var run in curve.Runs)
+        {
+            for (var k = 0; k < run.Count; k++)
+            {
+                path.Append(CultureInfo.InvariantCulture, $"{(k == 0 ? 'M' : 'L')}{X(run[k].Time):0.##} {Y(run[k].PriceCents):0.##}");
+            }
         }
 
         return path.ToString();

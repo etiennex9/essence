@@ -38,6 +38,18 @@
     background: var(--series-color);
 }
 
+/* An average's: a short line. */
+.swatch.is-line {
+    width: 12px;
+    height: 3px;
+    border-radius: 2px;
+}
+
+.readout .caption {
+    color: var(--ess-text);
+    font-weight: 500;
+}
+
 .plot {
     position: relative;
     height: 140px;
@@ -73,6 +85,21 @@ svg {
 .line.is-dimmed {
     stroke-width: 1.5;
     opacity: 0.55;
+}
+
+/* The prices behind their average. */
+.line.is-averaged {
+    stroke-width: 1.25;
+    opacity: 0.4;
+}
+
+.line.curve {
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+.line.curve.is-dimmed {
+    stroke-width: 1.75;
 }
 
 .guide {

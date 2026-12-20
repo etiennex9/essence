@@ -2,9 +2,9 @@
 @inject IJSRuntime JS
 @inject IStringLocalizer<Strings> L
 
-@* Stepped price lines drawn in SVG, without a chart library or JS so it renders the same in the browser and in MAUI; a small
-   module only says where the pointer is along it (essenceChart.js). Text sits in HTML around the SVG because the SVG stretches
-   to the panel's width. *@
+@* Stepped price lines, and smooth averages, drawn in SVG, without a chart library or JS so it renders the same in the browser
+   and in MAUI; a small module only says where the pointer is along it (essenceChart.js). Text sits in HTML around the SVG
+   because the SVG stretches to the panel's width. *@
 <div class="chart">
     <p class="readout">
         @if (_hover is { } time)
@@ -19,12 +19,33 @@
                         <strong>@Formatting.Price(series.At(time)?.PriceCents, CultureInfo.CurrentCulture)</strong>
                     </span>
                 }
+                @foreach (var curve in Data.Curves)
+                {
+                    <span class="item">
+                        <i class="swatch is-line @Palette-@curve.Color"></i>@curve.Label
+                        <strong>@Formatting.Price(curve.At(time), CultureInfo.CurrentCulture)</strong>
+                    </span>
+                }
             }
         }
         else
         {
+            @if (Caption is not null)
+            {
+                <span class="item caption">@Caption</span>
+            }
             <span class="item">@L["HistoryLow", Formatting.Price(Data.MinPrice, CultureInfo.CurrentCulture)]</span>
             <span class="item">@L["HistoryHigh", Formatting.Price(Data.MaxPrice, CultureInfo.CurrentCulture)]</span>
+            @if (ShowSeriesInReadout)
+            {
+                @foreach (var curve in Data.Curves)
+                {
+                    <span class="item">
+                        <i class="swatch is-line @Palette-@curve.Color"></i>@curve.Label
+                        <strong>@Formatting.Price(curve.At(Data.To), CultureInfo.CurrentCulture)</strong>
+                    </span>
+                }
+            }
         }
     </p>
 
@@ -37,7 +58,15 @@
             @foreach (var series in Data.Series.OrderBy(s => s.Key == Highlight))
             {
                 var emphasis = Highlight is null ? null : series.Key == Highlight ? "is-highlighted" : "is-dimmed";
-                <path class="line @Palette-@series.Color @emphasis" d="@_scale.Path(series)"
+                var averaged = Data.Curves.Any(c => c.Key == series.Key) ? "is-averaged" : null;
+                <path class="line @Palette-@series.Color @emphasis @averaged" d="@_paths[series.Key]"
+                      vector-effect="non-scaling-stroke" />
+            }
+            @* Over the prices: an average is what's read first once it's on. *@
+            @foreach (var curve in Data.Curves.OrderBy(c => c.Key == Highlight))
+            {
+                var emphasis = Highlight is null ? null : curve.Key == Highlight ? "is-highlighted" : "is-dimmed";
+                <path class="line curve @Palette-@curve.Color @emphasis" d="@_curvePaths[curve.Key]"
                       vector-effect="non-scaling-stroke" />
             }
             @if (_hover is { } hovered)
@@ -69,6 +98,11 @@
     private DotNetObjectReference<PriceHistoryChart>? _self;
     private bool _disposed;
     private ChartScale _scale = null!;
+
+    /// <summary>The lines' paths by key, made once per data: an average has a point wherever it bends, and the pointer re-renders.</summary>
+    private Dictionary<string, string> _paths = [];
+
+    private Dictionary<string, string> _curvePaths = [];
     private decimal[] _ticks = [];
     private string _axisFormat = "d MMM";
     private DateTimeOffset? _hover;
@@ -86,9 +120,16 @@
     [Parameter]
     public string? Highlight { get; set; }
 
-    /// <summary>Lists each series' price at the hovered time. Off when the parent shows those prices itself.</summary>
+    /// <summary>
+    /// Lists each series' price and each average at the hovered time, and the averages now otherwise ("—" for one that
+    /// stopped before now). Off when the parent shows those itself.
+    /// </summary>
     [Parameter]
     public bool ShowSeriesInReadout { get; set; } = true;
+
+    /// <summary>Said before the low and high, to name what they're of: "24 h averages" when only averages are drawn.</summary>
+    [Parameter]
+    public string? Caption { get; set; }
 
     /// <summary>The moment chosen on the chart: under a mouse, or kept once a finger lifts. Null when there's none.</summary>
     [Parameter]
@@ -105,6 +146,8 @@
         _shown = Data;
         _hover = null;
         _scale = new ChartScale(Data, Width, Height, padTop: 10, padBottom: 10);
+        _paths = Data.Series.ToDictionary(s => s.Key, _scale.Path);
+        _curvePaths = Data.Curves.ToDictionary(c => c.Key, _scale.Path);
         var middle = Math.Round((_scale.YMin + _scale.YMax) / 2);
         _ticks = [_scale.YMax, middle, _scale.YMin];
         _axisFormat = Data.To - Data.From < TimeSpan.FromDays(2) ? "d MMM HH:mm" : "d MMM";
