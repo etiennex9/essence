@@ -400,8 +400,11 @@ export function createMap(container, options, dotnet) {
         call("OnMapHeld", lat, lng);
     }
 
+    // A right-click, or a pen's press and hold. For a finger held 500 ms, MapLibre fires one it made itself, without a target
+    // even on a marker (and keeps the browser's own to itself): the touch timer below has that hold, and knows what's under it.
     function onContextMenu(e) {
-        if (e.originalEvent.target.closest?.(NOT_HELD)) {
+        const { target } = e.originalEvent;
+        if (!target || target.closest?.(NOT_HELD)) {
             return;
         }
 
