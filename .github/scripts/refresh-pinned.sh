@@ -25,7 +25,7 @@ trap 'rm -rf "$work"' EXIT
 
 maplibre=src/Essence.UI/wwwroot/lib/maplibre-gl
 # The version the folder holds. Renovate updates it (.github/renovate.json5).
-maplibre_version=6.22.0
+maplibre_version=6.23.1
 
 integrity=$(curl -fsSL "https://registry.npmjs.org/maplibre-gl/$maplibre_version" | grep -oE '"integrity":"sha512-[^"]+"' | head -n 1 \
     | sed -E 's/.*"sha512-([^"]+)"/\1/')
