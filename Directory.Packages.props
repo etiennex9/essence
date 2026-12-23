@@ -14,10 +14,10 @@
   </ItemGroup>
   <ItemGroup Label="API">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="3.4.4" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.5.2" />
     <!-- The API's metrics at /metrics, for Prometheus (docs/monitoring.md). The exporter is still a beta, as it has been
          for years; the SDK under it is stable. -->
-    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.21.0-beta.1" />
   </ItemGroup>
   <ItemGroup Label="Web">
