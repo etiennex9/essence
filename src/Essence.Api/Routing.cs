@@ -42,12 +42,8 @@ public static class OsrmRouting
                 client.Timeout = Timeout.InfiniteTimeSpan; // The resilience pipeline owns timeouts.
                 client.MaxResponseContentBufferSize = 16 * 1024 * 1024;
             })
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-            {
-                // The server is a container away: one that doesn't answer a connection fails the attempt early.
-                ConnectTimeout = ConnectTimeout,
-                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-            })
+            // The server is a container away: one that doesn't answer a connection fails the attempt early.
+            .UseSocketsHttpHandler((handler, _) => handler.ConnectTimeout = ConnectTimeout)
             .AddStandardResilienceHandler(o =>
             {
                 o.AttemptTimeout.Timeout = AttemptTimeout;

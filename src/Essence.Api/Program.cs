@@ -24,6 +24,8 @@ builder.Services.AddSingleton<StationSnapshot>();
 builder.Services.AddSingleton<PriceTimeline>();
 builder.Services.AddSingleton<TrendPatterns>();
 builder.Services.AddSingleton<UsuallyCheapCache>();
+// Each HTTP client below keeps its handler and renews its connections (HttpHandlers.cs).
+builder.Services.AddLastingHttpHandlers();
 builder.Services.AddOsrmRouting(builder.Configuration);
 builder.Services.AddPhotonGeocoding(builder.Configuration);
 builder.Services.AddDataServiceMonitor(

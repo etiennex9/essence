@@ -78,7 +78,13 @@ builder.Services.AddHttpClient<FeedClient>(client =>
         // Keep the raw gzip bytes for the archive; FeedClient decompresses itself.
         AutomaticDecompression = DecompressionMethods.None,
         PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+        // Kept as long as the ingest runs (below), and so would any cookie be: the feed sets none.
+        UseCookies = false,
     })
+    // The connections are renewed above. A new handler every few minutes (about one per file), as the factory would make,
+    // is never fully released on .NET 11 (https://github.com/dotnet/runtime/issues/136418). The clients below run too
+    // seldom for it to matter.
+    .SetHandlerLifetime(Timeout.InfiniteTimeSpan)
     .AddStandardResilienceHandler(o =>
     {
         o.AttemptTimeout.Timeout = feed.RequestTimeout;

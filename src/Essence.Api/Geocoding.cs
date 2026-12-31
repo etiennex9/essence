@@ -39,11 +39,7 @@ public static class PhotonGeocoding
                 client.Timeout = Timeout;
                 client.MaxResponseContentBufferSize = 1024 * 1024;
             })
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-            {
-                ConnectTimeout = ConnectTimeout,
-                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-            });
+            .UseSocketsHttpHandler((handler, _) => handler.ConnectTimeout = ConnectTimeout);
         return services;
     }
 }
